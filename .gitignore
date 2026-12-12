@@ -1,0 +1,10 @@
+# data and large outputs stay local
+av2/
+scenes/
+results/
+out/
+*.ply
+*.pth
+*.db
+__pycache__/
+*.pyc
