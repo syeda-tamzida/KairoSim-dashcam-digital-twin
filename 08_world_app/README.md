@@ -1,0 +1,47 @@
+# Stage 8: Pittsburgh what-if world (type to change the street)
+
+An interactive page: a 3D street rebuilt from the real drive, where **anyone types a what-if** in plain
+words. Claude turns it into simulation settings, the stage 5 simulator runs **in the visitor's browser**
+(Python via Pyodide), and the 3D street replays what happens. Inspired by Seoul Drive Model's
+"programmable world": here every outcome comes from the calibrated simulator, never from guessing.
+
+![Driver looks away for 2.6 s: crash at 11.0 s, 30 km/h](screenshot_crash.webp)
+
+*Local render (software graphics, fallback fonts). The white box is where the real camera car was at
+that moment; the red ring marks the impact.*
+
+## What a visitor can do
+
+- **Ask the world**: "What if the driver checks their phone for 2.5 seconds?", "On a wet road, how long can
+  the driver look away before a crash?". The agent runs the simulator (up to 4 times, e.g. to find a
+  threshold) through a `run_scenario` tool, then explains: who crashed, when, how fast, how close.
+  It says so when a request is outside what the scene can change.
+- **3D views**: orbit, from above, the camera car's dashcam, following the white SUV; timeline and playback
+  speed; the real drive shown as a ghost; live speed and gap to the maroon car.
+- **Settings and ten ready-made futures** (precomputed, so the page works before the simulator has loaded).
+
+## How it is built
+
+| Part | Source |
+|---|---|
+| Street | Argoverse 2 HD map: 92 lanes with their markings, 9 crosswalks, drivable area; ground height from the log's ground-height raster (only where measured) |
+| Road users | all 60 recorded road users; camera car, maroon car, white SUV and pedestrian `dfaf0eb4` are simulated, the rest replay |
+| Simulator | `03_pghsim` (`reactive.py`, `web_api.py`) running in Pyodide 0.26.4 with numpy and shapely, about 0.4 s per run natively |
+| Agent | Claude through the page's `sample` capability, with one tool (`run_scenario`); the visitor is asked for consent on first use |
+| 3D | three.js 0.160 (MIT, in `lib/`) |
+
+Checks: the browser engine gives the same results as the stage 5 code (e.g. the distracted-driver crash at
+8.34 m/s, the icy-road CAV stopping 3.35 m short); the precomputed futures are identical when rebuilt; the
+page keeps working without WebGL (no 3D, everything else).
+
+## Files
+
+| File | What it is |
+|---|---|
+| `index.html` | the page (3D view, agent, settings) |
+| `scene.json`, `scene_states.json`, `py_src.json`, `presets.json` | data the page loads; rebuild with `scripts/make_web_data.py <av2 log folder> .` |
+| `scripts/build_scene.py` | street, terrain and road users for the 3D view |
+| `lib/` | three.js and OrbitControls |
+
+Limits: buildings and trees are not modelled (the HD map has none); road users are simple shapes; the
+photoreal look of stage 7 is not in the browser yet.

@@ -38,7 +38,8 @@ maroon car). Details in [04_whatif](04_whatif/).
 | [5. Interactions](05_interactions/) | four road users react to each other (with anticipation and yielding); vary 7 hidden settings and rank which ones cause crashes | done | rear-end crash decided by looking away from the road (threshold 2.25 s, near the 2 s found in naturalistic driving data); pedestrian crash by the pedestrian's speed and timing |
 | [6. Probability](06_probability/) | realistic beliefs about each setting + importance sampling: how likely is a crash, and which belief matters | done | human driver: 2.6 % rear-end, 2.5 % pedestrian in this encounter; automated camera car: 0 rear-end crashes in 770 runs, pedestrian risk unchanged |
 | [7. Photoreal](07_photoreal/) | simulated futures rendered in the 3D twin, made photoreal with NVIDIA Cosmos-Transfer2.5, then checked by a detector against the simulation | built, GPU run pending | checker: twin vs. real camera agree 0.88 |
-| Next | learn the beliefs from many scenes; CAV actions that also protect others (the pedestrian) | planned | |
+| [8. What-if world](08_world_app/) | interactive 3D street: anyone types a what-if, Claude sets up and runs the simulator in the browser, the 3D scene replays it | done | same results as the stage 5 code; works without WebGL (no 3D) |
+| Next | learn the beliefs from many scenes; CAV actions that also protect others (the pedestrian); real 3D look in the browser | planned | |
 
 Each stage folder has its own README (method and results), setup guide and scripts.
 
@@ -58,6 +59,7 @@ road user. No account is needed to download it.
 05_interactions/  four reacting road users, sensitivity study: scripts, results/{data,figures}
 06_probability/   beliefs + importance sampling: scripts, results/{data,figures}
 07_photoreal/     futures for the 3D twin, Cosmos photoreal pipeline, video checker: scripts, futures, specs
+08_world_app/     interactive what-if page: 3D street, in-browser simulator, AI agent
 archive/      earlier exploration (ctxsim v0.7 with ScenarioAgent)
 ```
 
@@ -72,7 +74,7 @@ Not included: raw data, trained models (`*.pth`, `*.ply`) and other large files.
 
 - Methods: Vid2Sim (Xie et al., CVPR 2025), OmniRe and drivestudio (Chen et al., ICLR 2025), Intelligent Driver Model
   and Human Driver Model (Treiber et al.), NVIDIA Cosmos-Transfer2.5 (NVIDIA Open Model License), Ultralytics YOLOv8
-  (AGPL-3.0). Their code is not included; see their repositories and licenses. The idea of painting simulated
+  (AGPL-3.0), three.js (MIT), Pyodide (MPL-2.0). Their code is not included; see their repositories and licenses. The idea of painting simulated
   futures with a video model follows generative driving world models such as Seoul Drive Model (KAIST / NAVER AI Lab).
 - Data: Argoverse 2 (Wilson et al., NeurIPS Datasets and Benchmarks 2021), CC BY-NC-SA 4.0. All images, videos
   and logs derived from it are shared under the same license, for non-commercial use.

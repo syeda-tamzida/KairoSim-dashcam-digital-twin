@@ -12,7 +12,6 @@ import os
 from dataclasses import dataclass, field
 
 import numpy as np
-import pandas as pd
 
 from .geometry import rotmat_from_quat, wrap, yaw_from_quat
 
@@ -135,6 +134,7 @@ def load_av2_log(log_dir: str, name: str | None = None, parked_speed=0.3, parked
     Needs annotations.feather (boxes in the ego frame) and
     city_SE3_egovehicle.feather (ego poses in the city frame).
     """
+    import pandas as pd   # only needed to read Argoverse logs (not in the browser build)
     ann = pd.read_feather(os.path.join(log_dir, "annotations.feather"))
     pose = pd.read_feather(os.path.join(log_dir, "city_SE3_egovehicle.feather")).sort_values("timestamp_ns")
     times = np.sort(ann["timestamp_ns"].unique())
