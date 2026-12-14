@@ -35,7 +35,8 @@ maroon car). Details in [04_whatif](04_whatif/).
 | [2. OmniRe](02_omnire/) | 3D world where every car and pedestrian is a separate, movable object | done | vehicles 28.9 dB, pedestrians 29.6 dB; 46 min on a rented RTX 4090 |
 | [3. pghsim](03_pghsim/) | simulation engine on the real road map: physics, simulated drivers, collision and time-to-collision checks | done | real drive replayed on the HD map, 95.3 % in-lane |
 | [4. What if](04_whatif/) | change hidden factors (speed, road friction) for one real car, simulate the futures, render them in the 3D twin | done | speed alone: near miss; speed + ice: crash into the camera car |
-| Next | weight each future by its probability; let the camera car (a CAV) react | planned | |
+| [5. Interactions](05_interactions/) | four road users react to each other; vary 7 hidden settings and rank which ones cause crashes | done | rear-end crash decided by the camera car's reaction time; pedestrian crash by the pedestrian's timing; a 0.2 s CAV avoids the icy-road crash |
+| Next | weight each setting by how likely it really is; render the key futures in 3D; let the CAV choose actions | planned | |
 
 Each stage folder has its own README (method and results), setup guide and scripts.
 

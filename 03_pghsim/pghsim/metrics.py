@@ -28,7 +28,10 @@ def time_to_collision(a, b, horizon=TTC_HORIZON, step=TTC_STEP):
     reach = (a["length"] + b["length"] + a["width"] + b["width"]) / 2
     if rel - reach > closing_max * horizon:
         return np.inf
-    for t in np.arange(0.0, horizon + 1e-9, step):
+    ts = np.arange(0.0, horizon + 1e-9, step)
+    d = np.hypot(a["x"] - b["x"] + (a["vx"] - b["vx"]) * ts, a["y"] - b["y"] + (a["vy"] - b["vy"]) * ts)
+    r = 0.5 * (np.hypot(a["length"], a["width"]) + np.hypot(b["length"], b["width"]))
+    for t in ts[d <= r]:          # bounding circles must touch before the boxes can
         ca = box_corners(a["x"] + a["vx"] * t, a["y"] + a["vy"] * t, a["yaw"], a["length"], a["width"])
         cb = box_corners(b["x"] + b["vx"] * t, b["y"] + b["vy"] * t, b["yaw"], b["length"], b["width"])
         if boxes_overlap(ca, cb):
@@ -64,7 +67,8 @@ class EventLog:
         }
 
 
-def check_step(step, snap, prev_speed, roadmap, log: EventLog, dt, check_lanes=True, controlled=()):
+def check_step(step, snap, prev_speed, roadmap, log: EventLog, dt, check_lanes=True, controlled=(),
+               only_controlled=False):
     """snap: list of dict states of valid agents at this step.
 
     An overlap counts as a collision only if a simulated (controlled) agent is involved.
@@ -78,6 +82,8 @@ def check_step(step, snap, prev_speed, roadmap, log: EventLog, dt, check_lanes=T
     for i, a in enumerate(movers):
         for b in allbox:
             if b["id"] == a["id"] or (b in movers and movers.index(b) < i):
+                continue
+            if only_controlled and a["id"] not in controlled and b["id"] not in controlled:
                 continue
             if np.hypot(a["x"] - b["x"], a["y"] - b["y"]) > 10:
                 continue
@@ -97,12 +103,14 @@ def check_step(step, snap, prev_speed, roadmap, log: EventLog, dt, check_lanes=T
                 continue
             if b in movers and movers.index(b) < i and b["kind"] != "pedestrian":
                 continue
+            if only_controlled and a["id"] not in controlled and b["id"] not in controlled:
+                continue
             t = time_to_collision(a, b)
             if np.isfinite(t) and t > 0:
                 log.ttc.append((step, *sorted((a["id"], b["id"])), t))
     # hard braking and lanes (moving vehicles only)
     for s in movers:
-        if s["kind"] != "vehicle":
+        if s["kind"] != "vehicle" or (only_controlled and s["id"] not in controlled):
             continue
         v = np.hypot(s["vx"], s["vy"])
         if s["id"] in prev_speed:

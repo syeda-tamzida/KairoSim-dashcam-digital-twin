@@ -18,34 +18,43 @@ class Simulator:
     """
 
     def __init__(self, scenario: Scenario, roadmap=None, policies: dict | None = None,
-                 start_step: int = 0, n_steps: int | None = None, check_lanes=True):
+                 start_step: int = 0, n_steps: int | None = None, check_lanes=True,
+                 only_controlled_pairs=False):
         self.sc = scenario
         self.map = roadmap
         self.policies = policies or {}
         self.start = start_step
         self.n = n_steps if n_steps is not None else scenario.n_steps - start_step
         self.check_lanes = check_lanes
+        self.only_controlled_pairs = only_controlled_pairs
 
     def run(self) -> tuple[Scenario, EventLog]:
+        """A controlled agent joins at its first logged step at or after start_step
+        (some road users appear later in the scene) and is then simulated to the end."""
         sc = self.sc
         dt = sc.dt
         out = copy.deepcopy(sc)
         log = EventLog()
-        states = {}
-        for aid, pol in self.policies.items():
+        states, join = {}, {}
+        for aid in self.policies:
             a = sc.by_id(aid)
-            k = self.start
-            if not a.valid[k]:
-                raise ValueError(f"agent {aid} not valid at step {k}")
-            states[aid] = VehicleState(a.x[k], a.y[k], a.yaw[k], float(a.speed[k]))
-            # controlled agents exist from start onward
-            oa = out.by_id(aid)
-            oa.valid[k:] = True
+            ks = np.flatnonzero(a.valid[self.start:])
+            if not len(ks):
+                raise ValueError(f"agent {aid} never valid after step {self.start}")
+            join[aid] = self.start + int(ks[0])
+            out.by_id(aid).valid[join[aid]:] = True
         prev_speed = {}
         crashed = {}
         self.crashed = crashed
+        self.join = join
+        controlled = set(self.policies)
         end = min(self.start + self.n, sc.n_steps)
         for k in range(self.start, end):
+            for aid, pol in self.policies.items():
+                if join[aid] == k:
+                    a = sc.by_id(aid)
+                    states[aid] = (pol.step() if getattr(pol, "kinematic", False)
+                                   else VehicleState(a.x[k], a.y[k], a.yaw[k], float(a.speed[k])))
             # 1) write current controlled states into the output
             for aid, st in states.items():
                 oa = out.by_id(aid)
@@ -54,16 +63,21 @@ class Simulator:
             snap = [self._snap(a, k) for a in out.agents if a.valid[k]]
             n_before = len(log.collisions)
             prev_speed = check_step(k, snap, prev_speed, self.map, log, dt, self.check_lanes,
-                                    controlled=set(self.policies))
+                                    controlled=controlled, only_controlled=self.only_controlled_pairs)
             for _, ia, ib in log.collisions[n_before:]:
                 for aid in (ia, ib):
                     if aid in states and aid not in crashed:
                         crashed[aid] = k
             # 2) advance controlled agents (a crashed vehicle stays where it hit)
             for aid, pol in self.policies.items():
+                if aid not in states:
+                    continue
                 me = states[aid]
                 if aid in crashed:
                     states[aid] = VehicleState(me.x, me.y, me.yaw, 0.0, me.steer)
+                    continue
+                if getattr(pol, "kinematic", False):
+                    states[aid] = pol.step()
                     continue
                 others = [s for s in snap if s["id"] != aid]
                 acc, steer = pol.act(me, others, dt)

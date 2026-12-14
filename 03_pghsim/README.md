@@ -6,7 +6,7 @@ and checks every step for collisions, time-to-collision, hard braking and lane k
 view, which is fast enough for thousands of "what if" futures; the 3D world from [Stage 2](../02_omnire/) is the
 realistic view on top.
 
-Status: 11 tests pass on a synthetic street saved in the exact Argoverse 2 format. On the real Pittsburgh drive,
+Status: 14 tests pass on a synthetic street saved in the exact Argoverse 2 format. On the real Pittsburgh drive,
 moving vehicles sit inside a lane and point its way 95.3 % of the time, with no vehicle off the road. Learned
 drivers (SMART) will replace the placeholder drivers.
 
@@ -14,7 +14,9 @@ Two rules came from the real log: a rider and their bicycle, wheelchair or strol
 boxes them separately), and an overlap between two *recorded* road users is a recorded contact (box tolerance:
 mirrors, turning trucks), not a collision. Only overlaps involving a simulated driver count as collisions.
 `pghsim/whatif.py` adds a driver that follows a recorded path with hidden-factor knobs (speed, road friction,
-distraction, lateral offset); see [Stage 4](../04_whatif/).
+distraction, lateral offset); see [Stage 4](../04_whatif/). `pghsim/reactive.py` adds road users that react to each
+other through a reaction delay (car-following, recorded-motion tracking with emergency braking, pedestrians shifted in
+time and speed); see [Stage 5](../05_interactions/).
 
 ![A driver with a 2 s reaction delay hits the braking car ahead; dashed box = where the real driver stopped](media/synthetic_whatif_crash.jpg)
 
@@ -30,7 +32,8 @@ Videos: [synthetic what-if, 2 s reaction](media/synthetic_whatif_reaction_2s.mp4
 | Physics | `pghsim/policies.py` | Kinematic bicycle model with limits on braking (-8 m/s^2), acceleration and steering |
 | Drivers | `pghsim/policies.py` | `LogReplay` (exactly what happened) and `IDMDriver` (placeholder human driver with adjustable reaction time) |
 | Checks | `pghsim/metrics.py` | Collisions, time-to-collision, hard braking, off-road, lane conformity |
-| Simulator | `pghsim/sim.py` | Runs a rollout; any agent can be handed to a simulated driver; a crashed car stops |
+| Reacting road users | `pghsim/reactive.py` | `CarFollower`, `TrackDriver`, `Walker`: reaction delay, eyes-off-road window, friction-limited braking and steering |
+| Simulator | `pghsim/sim.py` | Runs a rollout; any agent can be handed to a simulated driver, also one that appears mid-scene; a crashed car stops |
 | View | `pghsim/render.py` | Bird's-eye video; in what-if runs the real path is drawn dashed |
 
 ## Install (Ubuntu / WSL)
