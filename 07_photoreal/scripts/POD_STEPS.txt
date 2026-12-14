@@ -1,0 +1,31 @@
+Photoreal futures pilot: 3D twin render -> NVIDIA Cosmos-Transfer2.5
+=====================================================================
+
+BEFORE (5 min, on huggingface.co, your own account):
+  a) Settings > Access Tokens > create a token with "Read" permission. Keep it private.
+  b) Open https://huggingface.co/nvidia/Cosmos-Guardrail1 and accept the NVIDIA Open Model License.
+
+1. In WSL on your laptop (light work: only copies files, no GPU):
+     cd ~/drivestudio
+     [ -f ~/pgh_render_pack.tar ] || tar -cf ~/pgh_render_pack.tar data/argoverse/processed/training/700 output/pittsburgh/full_30k
+     ls -lh ~/pgh_render_pack.tar
+
+2. RunPod: deploy a pod with ONE H100 80GB (or A100 80GB), template "PyTorch 2.8",
+   volume disk 200 GB. In the filter, pick CUDA 12.8 or newer.
+
+3. Send two files to the pod (runpodctl send on the laptop, runpodctl receive <code> in the pod, in /workspace):
+     ~/pgh_render_pack.tar
+     futures_bundle.tgz            (from Documents\Digital-Twin-Research\03_Code)
+   In the pod:  cd /workspace && tar -xzf futures_bundle.tgz
+
+4. In the pod terminal, one line at a time:
+     cd /workspace && bash futures_bundle/setup_pod.sh 2>&1 | tee setup.log      (~20 min, ends with "ALL OK")
+     cd /workspace && bash futures_bundle/run_render.sh                             (~15 min, 5 futures)
+     cd /workspace && bash futures_bundle/setup_cosmos.sh 2>&1 | tee cosmos_setup.log
+          (~15 min; it asks for your Hugging Face token: paste it yourself)
+     cd /workspace && bash futures_bundle/run_cosmos.sh                             (~30 min: model download + 2 clips + checks)
+
+5. Send the result back:  runpodctl send /workspace/futures_out.tar
+   Then TERMINATE the pod (stopping is not enough; it keeps charging for the disk).
+
+Expected cost: about 1.5-2 hours of an H100 pod. Check the hourly price RunPod shows before you deploy.

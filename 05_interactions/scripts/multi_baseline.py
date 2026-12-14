@@ -9,14 +9,14 @@ sc=load_av2_log(L); rm=RoadMap.from_av2_json(L+'/map')
 def find(p): return next(a.id for a in sc.agents if a.id.startswith(p))
 SUV,MAR,PED=find('d73dc255'),find('94dede14'),find('dfaf0eb4')
 
-CAM_FIT = dict(T=0.8, b=1.5, s0=3.0, reaction_time=1.4, a=1.0, v0=11.0)
+CAM_FIT = dict(T=0.5, b=1.5, s0=4.0, reaction_time=1.4, a=1.5, v0=11.0)
 
 def build(cam=None, suv=None, mar=None, ped=None, mu=0.9):
     """Policies for the four road users. Each dict overrides that user's defaults."""
     cam, suv, mar, ped = cam or {}, suv or {}, mar or {}, ped or {}
     pc = DriverParams(**{**CAM_FIT, 'friction': mu, **{k: v for k, v in cam.items() if k in DriverParams.__dataclass_fields__}})
-    ps = DriverParams(**{'reaction_time': 1.0, 'friction': mu, **{k: v for k, v in suv.items() if k in DriverParams.__dataclass_fields__}})
-    pm = DriverParams(**{'reaction_time': 1.0, 'friction': mu, **{k: v for k, v in mar.items() if k in DriverParams.__dataclass_fields__}})
+    ps = DriverParams(**{'reaction_time': 1.0, 'friction': mu, 'anticipation': False, **{k: v for k, v in suv.items() if k in DriverParams.__dataclass_fields__}})
+    pm = DriverParams(**{'reaction_time': 1.0, 'friction': mu, 'anticipation': False, **{k: v for k, v in mar.items() if k in DriverParams.__dataclass_fields__}})
     return {
         'AV': CarFollower(sc.ego, 0, sc.dt, pc),
         MAR: TrackDriver(sc.by_id(MAR), 0, sc.dt, pm, stop_shift=mar.get('stop_shift', 0.0)),

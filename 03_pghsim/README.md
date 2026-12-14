@@ -6,7 +6,7 @@ and checks every step for collisions, time-to-collision, hard braking and lane k
 view, which is fast enough for thousands of "what if" futures; the 3D world from [Stage 2](../02_omnire/) is the
 realistic view on top.
 
-Status: 14 tests pass on a synthetic street saved in the exact Argoverse 2 format. On the real Pittsburgh drive,
+Status: 15 tests pass on a synthetic street saved in the exact Argoverse 2 format. On the real Pittsburgh drive,
 moving vehicles sit inside a lane and point its way 95.3 % of the time, with no vehicle off the road. Learned
 drivers (SMART) will replace the placeholder drivers.
 
@@ -32,7 +32,7 @@ Videos: [synthetic what-if, 2 s reaction](media/synthetic_whatif_reaction_2s.mp4
 | Physics | `pghsim/policies.py` | Kinematic bicycle model with limits on braking (-8 m/s^2), acceleration and steering |
 | Drivers | `pghsim/policies.py` | `LogReplay` (exactly what happened) and `IDMDriver` (placeholder human driver with adjustable reaction time) |
 | Checks | `pghsim/metrics.py` | Collisions, time-to-collision, hard braking, off-road, lane conformity |
-| Reacting road users | `pghsim/reactive.py` | `CarFollower`, `TrackDriver`, `Walker`: reaction delay, eyes-off-road window, friction-limited braking and steering |
+| Reacting road users | `pghsim/reactive.py` | `CarFollower`, `TrackDriver`, `Walker`: reaction delay with anticipation, eyes-off-road window, yielding to pedestrians, friction-limited braking and steering |
 | Simulator | `pghsim/sim.py` | Runs a rollout; any agent can be handed to a simulated driver, also one that appears mid-scene; a crashed car stops |
 | View | `pghsim/render.py` | Bird's-eye video; in what-if runs the real path is drawn dashed |
 

@@ -29,7 +29,11 @@ def _recorded(agent, k0):
     k = np.flatnonzero(agent.valid)
     k = k[k >= k0]
     pts = np.stack([agent.x[k], agent.y[k]], 1)
-    path = Polyline(pts)
+    # extend the path 80 m beyond the last recorded point (along the last heading), so that
+    # anything ahead of where the road user stopped is still measured correctly
+    h = agent.yaw[k[-1]]
+    ext = pts[-1] + np.outer(np.arange(1, 17) * 5.0, [np.cos(h), np.sin(h)])
+    path = Polyline(np.vstack([pts, ext]))
     s = np.array([path.project(x, y)[0] for x, y in pts])
     s = np.maximum.accumulate(s)                       # monotone arc length along the path
     return k, path, s
@@ -46,6 +50,11 @@ class DriverParams:
     b: float = 2.5                  # comfortable deceleration, m/s^2
     v0: float = 11.0                # free speed (CarFollower), m/s
     distraction: tuple | None = None  # (t0, t1) s: eyes off the road, no new perception, coasting
+    anticipation: bool = True       # extrapolate the delayed picture (Human Driver Model)
+    yield_to_vru: bool = True       # slow for pedestrians/cyclists predicted to cross my path
+    yield_margin: float = 0.5       # m of extra space the driver wants around a crossing pedestrian
+    yield_horizon: float = 3.0      # s the driver looks ahead for crossings
+    friction_aware: bool = False    # plans braking within the grip the road offers (automated car)
 
 
 class _Perception:
@@ -58,13 +67,18 @@ class _Perception:
         self.t = 0.0
 
     def observe(self, st: VehicleState, others):
+        """Returns (obstacle seen `reaction_time` ago, own speed then, vulnerable road users then,
+        distracted now). obstacle = (gap, speed along my path, id) or None."""
         s_me, _, _ = self.path.project(st.x, st.y)
         best = None
+        vrus = []
         for o in others:
             if o["kind"] in ("static", "device"):
                 continue
             if abs(o["x"] - st.x) > self.horizon or abs(o["y"] - st.y) > self.horizon:
                 continue
+            if o["kind"] in ("pedestrian", "cyclist"):
+                vrus.append((o["x"], o["y"], o["vx"], o["vy"], o["width"], o["id"]))
             s_o, lat, hd = self.path.project(o["x"], o["y"])
             ds = s_o - s_me
             if ds <= 0 or ds > self.horizon:
@@ -77,13 +91,49 @@ class _Perception:
                 best = (gap, max(0.0, v_along), o["id"])
         distracted = self.p.distraction is not None and self.p.distraction[0] <= self.t < self.p.distraction[1]
         if distracted and self.buf:
-            best = self.buf[-1][1]          # eyes off the road: keeps the last picture
-        self.buf.append((self.t, best))
+            snap = self.buf[-1][1]          # eyes off the road: keeps the last picture
+        else:
+            snap = (best, st.v, vrus)
+        self.buf.append((self.t, snap))
         self.t += self.dt
         lag = self.p.reaction_time
         while len(self.buf) > 1 and self.buf[1][0] <= self.t - self.dt - lag + 1e-9:
             self.buf.popleft()
-        return self.buf[0][1], distracted
+        obs, v_then, vrus_then = self.buf[0][1]
+        return obs, v_then, vrus_then, distracted
+
+
+def _anticipate(obs, v_then, p):
+    """Gap now, estimated from a picture `reaction_time` old: it shrank by the closing speed
+    seen then times the delay (Treiber et al. 2006, Human Driver Model)."""
+    if obs is None or not p.anticipation:
+        return obs
+    gap, vl, oid = obs
+    return (gap - p.reaction_time * (v_then - vl), vl, oid)
+
+
+def _yield_brake(st, path, me, vrus, v_now, mu, horizon=4.0, margin=1.0, standoff=2.0):
+    """Slows for a pedestrian or cyclist predicted (constant velocity) to cross my path within
+    `horizon` s: deceleration needed to stop `standoff` m short of the conflict, or None."""
+    if not vrus or v_now < 0.3:
+        return None
+    s_me, _, _ = path.project(st.x, st.y)
+    best = None
+    for (x, y, vx, vy, w, _) in vrus:
+        hx, hy, _ = path.point_at(s_me + 0.5 * me.length)
+        if np.hypot(hx - x, hy - y) < 0.5 * (me.width + w) + margin:
+            continue        # already beside my front: the emergency rule handles it
+        for t in np.arange(0.2, horizon + 1e-9, 0.2):
+            px, py, _ = path.point_at(s_me + v_now * t + 0.5 * me.length)
+            if np.hypot(px - (x + vx * t), py - (y + vy * t)) < 0.5 * (me.width + w) + margin:
+                if best is None or t < best[0]:
+                    best = (t, v_now * t - standoff)
+                break
+    if best is None:
+        return None
+    lim = min(A_MAX_BRAKE, mu * G)
+    d = best[1]
+    return -lim if d <= 0.3 else -min(v_now * v_now / (2 * d), lim)
 
 
 def _idm_brake(v, gap, v_lead, p: DriverParams):
@@ -135,12 +185,17 @@ class CarFollower:
         self.last_gap = None
 
     def act(self, st, others, dt):
-        obs, distracted = self.per.observe(st, others)
+        obs, v_then, vrus, distracted = self.per.observe(st, others)
+        obs = _anticipate(obs, v_then, self.p)
         p = self.p
         acc = p.a * (1 - (st.v / p.v0) ** 4)
         if obs is not None:
             gap, vl, _ = obs
-            acc = min(acc, _idm_brake(st.v, gap, vl, p))
+            pp = p
+            if p.friction_aware:          # comfortable braking at most half the available grip
+                from dataclasses import replace
+                pp = replace(p, b=min(p.b, 0.5 * p.friction * G))
+            acc = min(acc, _idm_brake(st.v, gap, vl, pp))
         if distracted:
             acc = 0.0                     # foot off both pedals
         if st.v < 0.05 and acc < 0:
@@ -184,7 +239,8 @@ class TrackDriver:
         return s, v
 
     def act(self, st, others, dt):
-        obs, distracted = self.per.observe(st, others)
+        obs, v_then, vrus, distracted = self.per.observe(st, others)
+        obs = _anticipate(obs, v_then, self.p)
         s_me, _, _ = self.path.project(st.x, st.y)
         s_t, v_t = self._ref(self.t + dt)
         self.t += dt
@@ -196,6 +252,11 @@ class TrackDriver:
             ab = _safety_brake(st.v, gap, vl)
             if ab is not None and ab < acc:
                 acc, self.braking_for = ab, oid
+        if self.p.yield_to_vru and not distracted:
+            ay = _yield_brake(st, self.path, self.agent, vrus, st.v, self.p.friction,
+                             horizon=self.p.yield_horizon, margin=self.p.yield_margin)
+            if ay is not None and ay < acc:
+                acc, self.braking_for = ay, "yield"
         if distracted:
             acc = 0.0
         if st.v < 0.05 and acc < 0:

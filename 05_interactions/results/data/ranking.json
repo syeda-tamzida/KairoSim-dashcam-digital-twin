@@ -2,47 +2,47 @@
  "n_runs": 519,
  "excluded_replayed": 81,
  "crash_rate": {
-  "rear_end": 0.705,
-  "pedestrian": 0.264,
-  "any_crash": 0.788
+  "rear_end": 0.434,
+  "pedestrian": 0.069,
+  "any_crash": 0.468
  },
  "importance": {
   "rear_end": {
-   "cam_reaction": 0.411,
-   "cam_distract": 0.161,
-   "friction": 0.053,
-   "mar_stop": 0.016,
-   "ped_speed": 0.013,
-   "suv_speed": 0.01,
-   "ped_delay": 0.001
+   "cam_distract": 0.595,
+   "friction": 0.107,
+   "mar_stop": 0.025,
+   "cam_reaction": 0.009,
+   "ped_speed": 0.005,
+   "ped_delay": 0.003,
+   "suv_speed": 0.002
   },
   "pedestrian": {
-   "ped_delay": 0.116,
-   "ped_speed": 0.115,
-   "suv_speed": 0.018,
-   "cam_reaction": 0.012,
-   "friction": 0.011,
-   "cam_distract": 0.009,
-   "mar_stop": 0.009
+   "ped_speed": 0.11,
+   "ped_delay": 0.047,
+   "friction": 0.035,
+   "cam_reaction": 0.03,
+   "cam_distract": 0.005,
+   "mar_stop": 0.002,
+   "suv_speed": 0.002
   },
   "any_crash": {
-   "cam_reaction": 0.263,
-   "cam_distract": 0.087,
-   "friction": 0.04,
-   "mar_stop": 0.026,
-   "ped_delay": 0.017,
-   "suv_speed": 0.013,
-   "ped_speed": 0.012
+   "cam_distract": 0.512,
+   "friction": 0.107,
+   "mar_stop": 0.023,
+   "ped_speed": 0.019,
+   "cam_reaction": 0.009,
+   "ped_delay": 0.005,
+   "suv_speed": 0.002
   }
  },
- "rear_end_by_reaction_x_friction": {
-  "reaction_edges": [
-   0.2,
-   0.66,
-   1.12,
-   1.58,
-   2.04,
-   2.5
+ "rear_end_by_glance_x_friction": {
+  "glance_edges": [
+   0.0,
+   0.6,
+   1.2,
+   1.8,
+   2.4,
+   3.0
   ],
   "friction_edges": [
    0.15,
@@ -55,90 +55,68 @@
   "rate_and_n": [
    [
     [
-     0.64,
-     25
+     0.37,
+     19
     ],
     [
-     0.41,
+     0.0,
+     19
+    ],
+    [
+     0.0,
      22
     ],
     [
-     0.23,
+     0.0,
      26
     ],
     [
-     0.21,
-     24
-    ],
-    [
-     0.05,
-     19
+     0.0,
+     30
     ]
    ],
    [
     [
-     0.8,
-     15
-    ],
-    [
-     0.58,
-     19
-    ],
-    [
-     0.5,
-     22
-    ],
-    [
-     0.25,
-     20
-    ],
-    [
-     0.11,
-     19
-    ]
-   ],
-   [
-    [
-     1.0,
-     14
-    ],
-    [
-     0.86,
-     14
-    ],
-    [
-     0.75,
-     20
-    ],
-    [
-     0.71,
-     24
-    ],
-    [
-     0.81,
-     31
-    ]
-   ],
-   [
-    [
-     1.0,
-     23
-    ],
-    [
-     1.0,
-     23
-    ],
-    [
-     1.0,
-     15
-    ],
-    [
-     1.0,
+     0.33,
      21
     ],
     [
+     0.0,
+     15
+    ],
+    [
+     0.0,
+     17
+    ],
+    [
+     0.0,
+     19
+    ],
+    [
+     0.0,
+     28
+    ]
+   ],
+   [
+    [
      1.0,
+     18
+    ],
+    [
+     0.4,
+     25
+    ],
+    [
+     0.18,
+     34
+    ],
+    [
+     0.0,
      22
+    ],
+    [
+     0.0,
+     15
     ]
    ],
    [
@@ -148,11 +126,29 @@
     ],
     [
      1.0,
-     21
+     17
     ],
     [
      1.0,
-     28
+     19
+    ],
+    [
+     0.75,
+     20
+    ],
+    [
+     0.65,
+     20
+    ]
+   ],
+   [
+    [
+     1.0,
+     19
+    ],
+    [
+     1.0,
+     23
     ],
     [
      1.0,
@@ -160,14 +156,18 @@
     ],
     [
      1.0,
-     16
+     21
+    ],
+    [
+     1.0,
+     14
     ]
    ]
   ]
  },
  "impact_speed_m_s": {
-  "median": 6.84,
-  "p90": 9.33,
-  "max": 10.56
+  "median": 6.61,
+  "p90": 9.0,
+  "max": 9.64
  }
 }

@@ -35,8 +35,10 @@ maroon car). Details in [04_whatif](04_whatif/).
 | [2. OmniRe](02_omnire/) | 3D world where every car and pedestrian is a separate, movable object | done | vehicles 28.9 dB, pedestrians 29.6 dB; 46 min on a rented RTX 4090 |
 | [3. pghsim](03_pghsim/) | simulation engine on the real road map: physics, simulated drivers, collision and time-to-collision checks | done | real drive replayed on the HD map, 95.3 % in-lane |
 | [4. What if](04_whatif/) | change hidden factors (speed, road friction) for one real car, simulate the futures, render them in the 3D twin | done | speed alone: near miss; speed + ice: crash into the camera car |
-| [5. Interactions](05_interactions/) | four road users react to each other; vary 7 hidden settings and rank which ones cause crashes | done | rear-end crash decided by the camera car's reaction time; pedestrian crash by the pedestrian's timing; a 0.2 s CAV avoids the icy-road crash |
-| Next | weight each setting by how likely it really is; render the key futures in 3D; let the CAV choose actions | planned | |
+| [5. Interactions](05_interactions/) | four road users react to each other (with anticipation and yielding); vary 7 hidden settings and rank which ones cause crashes | done | rear-end crash decided by looking away from the road (threshold 2.25 s, near the 2 s found in naturalistic driving data); pedestrian crash by the pedestrian's speed and timing |
+| [6. Probability](06_probability/) | realistic beliefs about each setting + importance sampling: how likely is a crash, and which belief matters | done | human driver: 2.6 % rear-end, 2.5 % pedestrian in this encounter; automated camera car: 0 rear-end crashes in 770 runs, pedestrian risk unchanged |
+| [7. Photoreal](07_photoreal/) | simulated futures rendered in the 3D twin, made photoreal with NVIDIA Cosmos-Transfer2.5, then checked by a detector against the simulation | built, GPU run pending | checker: twin vs. real camera agree 0.88 |
+| Next | learn the beliefs from many scenes; CAV actions that also protect others (the pedestrian) | planned | |
 
 Each stage folder has its own README (method and results), setup guide and scripts.
 
@@ -53,6 +55,9 @@ road user. No account is needed to download it.
 02_omnire/    README, SETUP (laptop + rented GPU), scripts, configs, results/{videos,figures,logs}
 03_pghsim/    simulation engine (Python package), tests, README, media
 04_whatif/    what-if experiment: scripts, results/{data,videos,figures}
+05_interactions/  four reacting road users, sensitivity study: scripts, results/{data,figures}
+06_probability/   beliefs + importance sampling: scripts, results/{data,figures}
+07_photoreal/     futures for the 3D twin, Cosmos photoreal pipeline, video checker: scripts, futures, specs
 archive/      earlier exploration (ctxsim v0.7 with ScenarioAgent)
 ```
 
@@ -65,8 +70,10 @@ Not included: raw data, trained models (`*.pth`, `*.ply`) and other large files.
 
 ## Credits and licenses
 
-- Methods: Vid2Sim (Xie et al., CVPR 2025), OmniRe and drivestudio (Chen et al., ICLR 2025). Their code is not
-  included; see their repositories and licenses.
+- Methods: Vid2Sim (Xie et al., CVPR 2025), OmniRe and drivestudio (Chen et al., ICLR 2025), Intelligent Driver Model
+  and Human Driver Model (Treiber et al.), NVIDIA Cosmos-Transfer2.5 (NVIDIA Open Model License), Ultralytics YOLOv8
+  (AGPL-3.0). Their code is not included; see their repositories and licenses. The idea of painting simulated
+  futures with a video model follows generative driving world models such as Seoul Drive Model (KAIST / NAVER AI Lab).
 - Data: Argoverse 2 (Wilson et al., NeurIPS Datasets and Benchmarks 2021), CC BY-NC-SA 4.0. All images, videos
   and logs derived from it are shared under the same license, for non-commercial use.
 - Code in this repository: MIT License, see [LICENSE](LICENSE).

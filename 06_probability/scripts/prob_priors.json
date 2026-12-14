@@ -1,0 +1,14 @@
+{
+ "_about": "How likely each setting is for this encounter. 'source' says where the spread comes from; 'assumption' entries are placeholders to be learned from many scenes.",
+ "cam_reaction": {"dist": "lognormal", "median": 1.4, "sigma": 0.15,
+   "source": "median = this driver's fitted value (stage 5); sigma = within-driver variation, ASSUMPTION (population spread is wider: Johansson & Rumar, median 0.9 s, 25% above 1.2 s)"},
+ "cam_distract": {"dist": "glance", "p_glance": 0.2, "median": 1.0, "sigma": 0.5,
+   "source": "ASSUMPTION: chance that a glance away overlaps the approach, and its length; most glances end within 2 s (100-Car study: glances over 2 s raise crash risk)"},
+ "friction": {"dist": "classes", "classes": [[0.80, 0.7, 0.9], [0.15, 0.4, 0.6], [0.04, 0.2, 0.3], [0.01, 0.15, 0.15]],
+   "source": "class friction ranges: typical tyre-road values (dry ~0.7-0.9, wet ~0.4-0.6, snow ~0.2-0.3, ice ~0.1-0.15); class shares (dry/wet/snow/ice) ASSUMPTION for Pittsburgh"},
+ "mar_stop": {"dist": "halfnormal_neg", "sigma": 2.0, "source": "ASSUMPTION: lead car stops up to a few metres earlier than it did"},
+ "suv_speed": {"dist": "normal", "mean": 1.0, "sigma": 0.12, "source": "ASSUMPTION: 12% speed variation in the turn"},
+ "ped_delay": {"dist": "normal", "mean": 0.0, "sigma": 1.5, "source": "ASSUMPTION: pedestrian start time varies by about 1.5 s"},
+ "ped_speed": {"dist": "normal", "mean": 1.0, "sigma": 0.134,
+   "source": "crossing speed 1.354 +- 0.181 m/s for single pedestrians (observational study, arXiv 1711.00728) -> factor sd 0.134"}
+}

@@ -32,7 +32,7 @@ OUT = os.environ.get('OUT', os.path.join(os.path.dirname(os.path.abspath(__file_
 
 
 def simulate(f):
-    cam = {'reaction_time': f['cam_reaction']}
+    cam = {'reaction_time': f['cam_reaction'], 'friction_aware': bool(f.get('cam_friction_aware', False))}
     if f['cam_distract'] > 0:
         cam['distraction'] = (7.0, 7.0 + f['cam_distract'])
     out, log, sim = run(cam=cam, suv={'speed_factor': f['suv_speed']}, mar={'stop_shift': f['mar_stop']},

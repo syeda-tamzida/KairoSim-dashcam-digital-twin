@@ -24,10 +24,10 @@ for s in ('top', 'right', 'left'): a1.spines[s].set_visible(False)
 a1.tick_params(left=False)
 a1.legend(frameon=False, loc='lower right')
 a1.set_title('Which setting matters most?', loc='left', fontsize=12, fontweight='bold')
-g = rk['rear_end_by_reaction_x_friction']
+g = rk['rear_end_by_glance_x_friction']
 M = np.array([[c[0] for c in row] for row in g['rate_and_n']], float)
 cmap = LinearSegmentedColormap.from_list('b', RAMP)
-re, fe = g['reaction_edges'], g['friction_edges']
+re, fe = g['glance_edges'], g['friction_edges']
 a2.imshow(M * 100, cmap=cmap, vmin=0, vmax=100, origin='lower', aspect='auto', extent=[0, 5, 0, 5])
 for i in range(5):
     for j in range(5):
@@ -35,12 +35,12 @@ for i in range(5):
                 color='white' if M[i, j] > 0.45 else TXT)
 a2.set_xticks(np.arange(5) + 0.5); a2.set_xticklabels([f'{fe[j]:.2f}–{fe[j+1]:.2f}' for j in range(5)], fontsize=9)
 a2.set_yticks(np.arange(5) + 0.5); a2.set_yticklabels([f'{re[i]:.1f}–{re[i+1]:.1f} s' for i in range(5)], fontsize=9)
-a2.set_xlabel('Road friction  (ice ← → dry)'); a2.set_ylabel('Camera car reaction time')
+a2.set_xlabel('Road friction  (ice ← → dry)'); a2.set_ylabel('Camera car driver looks away for')
 for s in a2.spines.values(): s.set_visible(False)
 a2.tick_params(length=0)
-a2.set_title('Rear-end crash rate: reaction time × friction', loc='left', fontsize=12, fontweight='bold')
+a2.set_title('Rear-end crash rate: looking away × friction', loc='left', fontsize=12, fontweight='bold')
 fig.text(0.01, 0.005, f"{rk['n_runs']} random combinations of all 7 settings, each drawn evenly across its range "
-         "(a stress test, not real-world odds). Calibrated real driver: 1.4 s reaction.", fontsize=8.5, color=TXT2)
+         "(a stress test, not real-world odds; real-world odds: stage 6).", fontsize=8.5, color=TXT2)
 fig.tight_layout(rect=(0, 0.03, 1, 1))
 fig.savefig(os.path.join(OUT, '..', 'figures', 'factor_ranking.png'), dpi=130, facecolor='white')
 print('ok')
