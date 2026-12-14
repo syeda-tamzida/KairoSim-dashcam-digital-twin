@@ -44,7 +44,7 @@ conda deactivate && conda activate vid2sim
 ```bash
 git clone https://github.com/Vid2Sim/Vid2Sim.git --recursive ~/Vid2Sim
 git clone https://github.com/hkchengrex/Grounded-Segment-Anything.git ~/Grounded-Segment-Anything
-bash scripts/apply_vid2sim_patches.sh
+bash <this repo>/01_vid2sim/scripts/apply_vid2sim_patches.sh
 cd ~/Vid2Sim && pip install -e . --no-deps
 pip install --no-build-isolation -e submodules/vid2sim-rasterizer
 pip install --no-build-isolation ./submodules/simple-knn          # non-editable: editable install is not importable

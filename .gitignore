@@ -1,10 +1,13 @@
-# data and large outputs stay local
-av2/
-scenes/
-results/
-out/
+# data and large outputs stay local (rules anchored to the repository root,
+# so 02_omnire/results/ is still included)
+/av2/
+/scenes/
+/results/
+/out/
 *.ply
 *.pth
+*.tar
 *.db
 __pycache__/
 *.pyc
+.pytest_cache/

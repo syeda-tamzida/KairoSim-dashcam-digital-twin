@@ -1,0 +1,600 @@
+I20261213 21:12:30 root train.py:84] config_file: configs/omnire_pgh.yaml
+enable_viewer: False
+enable_wandb: False
+entity: ziyc
+opts: ['dataset=argoverse/1cams', 'data.scene_idx=700', 'data.start_timestep=0', 'data.end_timestep=-1', 'data.preload_device=cpu', 'data.pixel_source.load_smpl=False', 'trainer.optim.num_iters=2000']
+output_root: output
+project: pittsburgh
+render_video_postfix: None
+resume_from: None
+run_name: test_2k
+viewer_port: 8080
+I20261213 21:12:30 root train.py:87] Config:
+seed: 0
+trainer:
+  type: models.trainers.MultiTrainer
+  optim:
+    num_iters: 2000
+    use_grad_scaler: false
+    cache_buffer_freq: -1
+  render:
+    near_plane: 0.1
+    far_plane: 10000000000.0
+    antialiased: false
+    packed: false
+    absgrad: true
+    sparse_grad: false
+    batch_size: 1
+  losses:
+    rgb:
+      w: 0.8
+    ssim:
+      w: 0.2
+    mask:
+      w: 0.05
+      opacity_loss_type: bce
+    depth:
+      w: 0.01
+      inverse_depth: false
+      normalize: false
+      loss_type: l1
+    affine:
+      w: 1.0e-05
+  res_schedule:
+    double_steps: 250
+    downscale_times: 2
+  gaussian_optim_general_cfg:
+    xyz:
+      lr: 0.00016
+      lr_final: 1.6e-06
+      scale_factor: scene_radius
+    sh_dc:
+      lr: 0.0025
+    sh_rest:
+      lr: 0.000125
+    opacity:
+      lr: 0.05
+    scaling:
+      lr: 0.005
+    rotation:
+      lr: 0.001
+  gaussian_ctrl_general_cfg:
+    warmup_steps: 500
+    reset_alpha_interval: 3000
+    refine_interval: 100
+    sh_degree_interval: 1000
+    n_split_samples: 2
+    reset_alpha_value: 0.01
+    densify_grad_thresh: 0.0005
+    densify_size_thresh: 0.003
+    cull_alpha_thresh: 0.005
+    cull_scale_thresh: 0.5
+    cull_screen_size: 0.15
+    split_screen_size: 0.05
+    stop_screen_size_at: 4000
+    stop_split_at: 15000
+    sh_degree: 3
+model:
+  Background:
+    type: models.gaussians.VanillaGaussians
+    init:
+      from_lidar:
+        num_samples: 800000
+        return_color: true
+      near_randoms: 100000
+      far_randoms: 100000
+    reg:
+      sharp_shape_reg:
+        w: 1.0
+        step_interval: 10
+        max_gauss_ratio: 10.0
+  RigidNodes:
+    type: models.nodes.RigidNodes
+    init:
+      instance_max_pts: 5000
+      only_moving: true
+      traj_length_thres: 1.0
+    ctrl:
+      cull_scale_thresh: 0.1
+      stop_screen_size_at: 30000
+      stop_split_at: 20000
+      cull_out_of_bound: true
+    reg:
+      sharp_shape_reg:
+        w: 1.0
+        step_interval: 10
+        max_gauss_ratio: 10.0
+      temporal_smooth_reg:
+        trans:
+          w: 0.01
+          smooth_range: 5
+    optim:
+      ins_rotation:
+        lr: 1.0e-05
+        lr_final: 5.0e-06
+      ins_translation:
+        lr: 0.0005
+        lr_final: 0.0001
+  DeformableNodes:
+    type: models.nodes.DeformableNodes
+    init:
+      instance_max_pts: 5000
+      only_moving: true
+      traj_length_thres: 0.5
+    networks:
+      D: 8
+      W: 256
+      embed_dim: 16
+      x_multires: 10
+      t_multires: 10
+      deform_quat: true
+      deform_scale: false
+    ctrl:
+      reset_alpha_value: 0.1
+      cull_scale_thresh: 0.1
+      stop_screen_size_at: 30000
+      stop_split_at: 20000
+      sh_degree: 3
+      cull_out_of_bound: false
+      use_deformgs_for_nonrigid: true
+      use_deformgs_after: 3000
+      stop_optimizing_canonical_xyz: true
+    reg:
+      sharp_shape_reg:
+        w: 1.0
+        step_interval: 10
+        max_gauss_ratio: 10.0
+      out_of_bound_loss:
+        w: 1.0
+        stop_after: 30000
+      temporal_smooth_reg:
+        trans:
+          w: 0.01
+          smooth_range: 5
+    optim:
+      xyz:
+        lr: 0.00016
+        lr_final: 1.6e-06
+        scale_factor: 2.0
+      embedding:
+        lr: 0.001
+        lr_final: 0.0001
+      deform_network:
+        lr: 0.0016
+        lr_final: 0.00016
+        scale_factor: 5.0
+      ins_rotation:
+        lr: 1.0e-05
+        lr_final: 5.0e-06
+      ins_translation:
+        lr: 0.0005
+        lr_final: 0.0001
+  Sky:
+    type: models.modules.EnvLight
+    params:
+      resolution: 1024
+    optim:
+      all:
+        lr: 0.01
+  Affine:
+    type: models.modules.AffineTransform
+    params:
+      embedding_dim: 4
+      base_mlp_layer_width: 64
+      pixel_affine: false
+    optim:
+      all:
+        lr: 1.0e-05
+        weight_decay: 1.0e-06
+  CamPose:
+    type: models.modules.CameraOptModule
+    optim:
+      all:
+        lr: 1.0e-05
+        weight_decay: 1.0e-06
+render:
+  fps: 10
+  render_full: true
+  render_test: true
+  render_novel:
+    traj_types:
+    - front_center_interp
+    fps: 24
+  vis_lidar: false
+  vis_sky: false
+  vis_error: false
+logging:
+  vis_freq: 2000
+  print_freq: 500
+  saveckpt_freq: 15000
+  save_seperate_video: true
+data:
+  data_root: data/argoverse/processed/training
+  dataset: argoverse
+  scene_idx: 700
+  start_timestep: 0
+  end_timestep: -1
+  preload_device: cpu
+  pixel_source:
+    type: datasets.argoverse.argoverse_sourceloader.ArgoVersePixelSource
+    cameras:
+    - 0
+    downscale_when_loading:
+    - 2
+    downscale: 1
+    undistort: false
+    test_image_stride: 0
+    load_sky_mask: true
+    load_dynamic_mask: true
+    load_objects: true
+    load_smpl: false
+    sampler:
+      buffer_downscale: 8
+      buffer_ratio: 0.5
+      start_enhance_weight: 3
+  lidar_source:
+    type: datasets.argoverse.argoverse_sourceloader.ArgoVerseLiDARSource
+    load_lidar: true
+    lidar_downsample_factor: 4
+    lidar_percentile: 0.02
+log_dir: output/pittsburgh/test_2k
+
+I20261213 21:12:30 root train.py:96] Full config saved to output/pittsburgh/test_2k/config.yaml, and output/pittsburgh/test_2k/configs_bk/config_2026-12-13_21-12-30.yaml
+I20261213 21:12:30 root backup.py:47] => Backing up from ./ to output/pittsburgh/test_2k/backup...
+I20261213 21:12:30 root backup.py:55] done.
+I20261213 21:12:30 root argoverse_sourceloader.py:204] Loading camera 0
+I20261213 21:12:30 root pixel_source.py:204] Using coarse dynamic masks
+I20261213 21:12:41 root argoverse_sourceloader.py:224] Camera ring_front_center loaded.
+I20261213 21:12:41 root pixel_source.py:723] [Pixel] All Pixel Data loaded.
+I20261213 21:12:41 root pixel_source.py:727] [Pixel] All Object Annotations loaded.
+W20261213 21:12:41 py.warnings warnings.py:109] /home/syeda/drivestudio/datasets/argoverse/argoverse_sourceloader.py:442: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at /pytorch/torch/csrc/utils/tensor_numpy.cpp:213.)
+  lidar_points = torch.from_numpy(lidar_info[:, :3]).float()
+
+I20261213 21:12:48 root argoverse_sourceloader.py:471] Number of lidar rays: 14189617 (100.00% of 14189617 original rays)
+I20261213 21:12:51 root lidar_source.py:62] [Lidar] All Lidar Data loaded.
+I20261213 21:13:23 root argoverse_sourceloader.py:519] [Lidar] 12368817 out of 14189617 points are cleared. 1820800 points left.
+I20261213 21:13:23 root lidar_source.py:118] [Lidar] Computing auto AABB based on downsampled lidar points....
+I20261213 21:13:24 root lidar_source.py:138] [Lidar] Auto AABB from LiDAR: tensor([ 24.5700, -21.9515,  -4.2490, 245.0470,  31.8583,  20.0000])
+I20261213 21:13:24 root driving_dataset.py:597] Train timesteps: 
+[  0   1   2   3   4   5   6   7   8   9  10  11  12  13  14  15  16  17
+  18  19  20  21  22  23  24  25  26  27  28  29  30  31  32  33  34  35
+  36  37  38  39  40  41  42  43  44  45  46  47  48  49  50  51  52  53
+  54  55  56  57  58  59  60  61  62  63  64  65  66  67  68  69  70  71
+  72  73  74  75  76  77  78  79  80  81  82  83  84  85  86  87  88  89
+  90  91  92  93  94  95  96  97  98  99 100 101 102 103 104 105 106 107
+ 108 109 110 111 112 113 114 115 116 117 118 119 120 121 122 123 124 125
+ 126 127 128 129 130 131 132 133 134 135 136 137 138 139 140 141 142 143
+ 144 145 146 147 148 149 150 151 152 153 154 155]
+I20261213 21:13:24 root driving_dataset.py:600] Test timesteps: 
+[]
+I20261213 21:13:24 root driving_dataset.py:613] Number of train indices: 156
+I20261213 21:13:24 root driving_dataset.py:614] Train indices: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115, 116, 117, 118, 119, 120, 121, 122, 123, 124, 125, 126, 127, 128, 129, 130, 131, 132, 133, 134, 135, 136, 137, 138, 139, 140, 141, 142, 143, 144, 145, 146, 147, 148, 149, 150, 151, 152, 153, 154, 155]
+I20261213 21:13:24 root driving_dataset.py:615] Number of test indices: 0
+I20261213 21:13:24 root driving_dataset.py:616] Test indices: []
+I20261213 21:13:24 root lidar_source.py:118] [Lidar] Computing auto AABB based on downsampled lidar points....
+I20261213 21:13:24 root lidar_source.py:138] [Lidar] Auto AABB from LiDAR: tensor([ 24.6057, -21.8288,  -4.2588, 245.0297,  31.9276,  20.0000])
+I20261213 21:13:24 root base.py:168] scene origin: tensor([134.8177,   5.0494,   7.8706], device='cuda:0')
+I20261213 21:13:24 root base.py:169] scene radius: 121.23323059082031
+I20261213 21:13:25 root scene_graph.py:62] Initialized models: dict_keys(['Background', 'RigidNodes', 'DeformableNodes', 'Sky', 'Affine', 'CamPose'])
+W20261213 21:13:25 py.warnings warnings.py:109] /home/syeda/miniconda3/envs/omnire/lib/python3.10/site-packages/torchvision/models/_utils.py:208: UserWarning: The parameter 'pretrained' is deprecated since 0.13 and may be removed in the future, please use 'weights' instead.
+  warnings.warn(
+
+W20261213 21:13:25 py.warnings warnings.py:109] /home/syeda/miniconda3/envs/omnire/lib/python3.10/site-packages/torchvision/models/_utils.py:223: UserWarning: Arguments other than a weight enum or `None` for 'weights' are deprecated since 0.13 and may be removed in the future. The current behavior is equivalent to passing `weights=AlexNet_Weights.IMAGENET1K_V1`. You can also use `weights=AlexNet_Weights.DEFAULT` to get the most up-to-date weights.
+  warnings.warn(msg)
+
+I20261213 21:14:58 root driving_dataset.py:344] Aggregating lidar points across 156 frames
+I20261213 21:14:58 root driving_dataset.py:357] Instance 4 has 258 lidar sample points
+I20261213 21:14:58 root driving_dataset.py:357] Instance 5 has 0 lidar sample points
+I20261213 21:14:58 root driving_dataset.py:357] Instance 6 has 0 lidar sample points
+I20261213 21:14:58 root driving_dataset.py:357] Instance 7 has 0 lidar sample points
+I20261213 21:14:58 root driving_dataset.py:357] Instance 8 has 0 lidar sample points
+I20261213 21:14:58 root driving_dataset.py:357] Instance 9 has 0 lidar sample points
+I20261213 21:14:58 root driving_dataset.py:357] Instance 10 has 0 lidar sample points
+I20261213 21:14:58 root driving_dataset.py:357] Instance 11 has 0 lidar sample points
+I20261213 21:14:58 root driving_dataset.py:357] Instance 12 has 0 lidar sample points
+I20261213 21:14:58 root driving_dataset.py:357] Instance 13 has 274 lidar sample points
+I20261213 21:14:58 root driving_dataset.py:357] Instance 14 has 5000 lidar sample points
+I20261213 21:14:58 root driving_dataset.py:357] Instance 15 has 0 lidar sample points
+I20261213 21:14:58 root driving_dataset.py:357] Instance 16 has 0 lidar sample points
+I20261213 21:14:58 root driving_dataset.py:357] Instance 17 has 0 lidar sample points
+I20261213 21:14:58 root driving_dataset.py:357] Instance 18 has 0 lidar sample points
+I20261213 21:14:58 root driving_dataset.py:357] Instance 19 has 0 lidar sample points
+I20261213 21:14:58 root driving_dataset.py:357] Instance 20 has 0 lidar sample points
+I20261213 21:14:58 root driving_dataset.py:357] Instance 21 has 0 lidar sample points
+I20261213 21:14:58 root driving_dataset.py:357] Instance 22 has 0 lidar sample points
+I20261213 21:14:58 root driving_dataset.py:357] Instance 25 has 0 lidar sample points
+I20261213 21:14:58 root driving_dataset.py:357] Instance 26 has 0 lidar sample points
+I20261213 21:14:58 root driving_dataset.py:357] Instance 30 has 5000 lidar sample points
+I20261213 21:14:58 root driving_dataset.py:357] Instance 31 has 87 lidar sample points
+I20261213 21:14:58 root driving_dataset.py:357] Instance 32 has 2274 lidar sample points
+I20261213 21:14:58 root driving_dataset.py:357] Instance 33 has 847 lidar sample points
+I20261213 21:14:58 root driving_dataset.py:357] Instance 34 has 1191 lidar sample points
+I20261213 21:14:58 root driving_dataset.py:357] Instance 35 has 4671 lidar sample points
+I20261213 21:14:58 root driving_dataset.py:357] Instance 38 has 522 lidar sample points
+I20261213 21:14:58 root driving_dataset.py:357] Instance 39 has 0 lidar sample points
+I20261213 21:14:58 root driving_dataset.py:357] Instance 42 has 150 lidar sample points
+I20261213 21:14:58 root driving_dataset.py:357] Instance 43 has 4522 lidar sample points
+I20261213 21:14:58 root driving_dataset.py:357] Instance 44 has 310 lidar sample points
+I20261213 21:14:58 root driving_dataset.py:357] Instance 45 has 5000 lidar sample points
+I20261213 21:14:58 root driving_dataset.py:357] Instance 46 has 192 lidar sample points
+I20261213 21:14:58 root driving_dataset.py:357] Instance 47 has 96 lidar sample points
+I20261213 21:14:58 root driving_dataset.py:357] Instance 48 has 284 lidar sample points
+I20261213 21:14:58 root driving_dataset.py:357] Instance 49 has 5000 lidar sample points
+I20261213 21:14:58 root driving_dataset.py:357] Instance 50 has 83 lidar sample points
+I20261213 21:14:58 root driving_dataset.py:357] Instance 51 has 132 lidar sample points
+I20261213 21:14:58 root driving_dataset.py:357] Instance 52 has 0 lidar sample points
+I20261213 21:14:58 root driving_dataset.py:357] Instance 53 has 160 lidar sample points
+I20261213 21:14:58 root driving_dataset.py:357] Instance 54 has 13 lidar sample points
+I20261213 21:14:58 root driving_dataset.py:357] Instance 55 has 10 lidar sample points
+I20261213 21:14:58 root driving_dataset.py:361] Filtering out the instances with non-moving trajectories
+I20261213 21:14:58 root driving_dataset.py:378] Instance 4 has 258 lidar sample points
+I20261213 21:14:58 root driving_dataset.py:378] Instance 14 has 5000 lidar sample points
+I20261213 21:14:58 root driving_dataset.py:378] Instance 30 has 5000 lidar sample points
+I20261213 21:14:58 root driving_dataset.py:378] Instance 31 has 87 lidar sample points
+I20261213 21:14:58 root driving_dataset.py:378] Instance 32 has 2274 lidar sample points
+I20261213 21:14:58 root driving_dataset.py:378] Instance 34 has 1191 lidar sample points
+I20261213 21:14:58 root driving_dataset.py:378] Instance 35 has 4671 lidar sample points
+I20261213 21:14:58 root driving_dataset.py:378] Instance 38 has 522 lidar sample points
+I20261213 21:14:58 root driving_dataset.py:378] Instance 42 has 150 lidar sample points
+I20261213 21:14:58 root driving_dataset.py:378] Instance 43 has 4522 lidar sample points
+I20261213 21:14:58 root driving_dataset.py:378] Instance 44 has 310 lidar sample points
+I20261213 21:14:58 root driving_dataset.py:378] Instance 46 has 192 lidar sample points
+I20261213 21:14:58 root driving_dataset.py:378] Instance 48 has 284 lidar sample points
+I20261213 21:14:58 root driving_dataset.py:378] Instance 49 has 5000 lidar sample points
+I20261213 21:14:58 root driving_dataset.py:378] Instance 50 has 83 lidar sample points
+I20261213 21:14:58 root driving_dataset.py:378] Instance 51 has 132 lidar sample points
+I20261213 21:14:58 root driving_dataset.py:378] Instance 53 has 160 lidar sample points
+I20261213 21:14:58 root driving_dataset.py:378] Instance 54 has 13 lidar sample points
+I20261213 21:15:50 root driving_dataset.py:344] Aggregating lidar points across 156 frames
+I20261213 21:15:50 root driving_dataset.py:357] Instance 0 has 2260 lidar sample points
+I20261213 21:15:50 root driving_dataset.py:357] Instance 1 has 909 lidar sample points
+I20261213 21:15:50 root driving_dataset.py:357] Instance 2 has 0 lidar sample points
+I20261213 21:15:50 root driving_dataset.py:357] Instance 3 has 0 lidar sample points
+I20261213 21:15:50 root driving_dataset.py:357] Instance 23 has 790 lidar sample points
+I20261213 21:15:50 root driving_dataset.py:357] Instance 24 has 1164 lidar sample points
+I20261213 21:15:50 root driving_dataset.py:357] Instance 27 has 1521 lidar sample points
+I20261213 21:15:50 root driving_dataset.py:357] Instance 28 has 0 lidar sample points
+I20261213 21:15:50 root driving_dataset.py:357] Instance 29 has 4552 lidar sample points
+I20261213 21:15:50 root driving_dataset.py:357] Instance 36 has 152 lidar sample points
+I20261213 21:15:50 root driving_dataset.py:357] Instance 37 has 442 lidar sample points
+I20261213 21:15:50 root driving_dataset.py:357] Instance 40 has 1720 lidar sample points
+I20261213 21:15:50 root driving_dataset.py:357] Instance 41 has 2277 lidar sample points
+I20261213 21:15:50 root driving_dataset.py:361] Filtering out the instances with non-moving trajectories
+I20261213 21:15:50 root driving_dataset.py:378] Instance 0 has 2260 lidar sample points
+I20261213 21:15:50 root driving_dataset.py:378] Instance 1 has 909 lidar sample points
+I20261213 21:15:50 root driving_dataset.py:378] Instance 23 has 790 lidar sample points
+I20261213 21:15:50 root driving_dataset.py:378] Instance 24 has 1164 lidar sample points
+I20261213 21:15:50 root driving_dataset.py:378] Instance 27 has 1521 lidar sample points
+I20261213 21:15:50 root driving_dataset.py:378] Instance 29 has 4552 lidar sample points
+I20261213 21:15:50 root driving_dataset.py:378] Instance 36 has 152 lidar sample points
+I20261213 21:15:50 root driving_dataset.py:378] Instance 37 has 442 lidar sample points
+I20261213 21:15:50 root driving_dataset.py:378] Instance 40 has 1720 lidar sample points
+I20261213 21:15:50 root driving_dataset.py:378] Instance 41 has 2277 lidar sample points
+I20261213 21:16:11 root scene_graph.py:184] Initialized Background gaussians
+I20261213 21:16:12 root scene_graph.py:184] Initialized RigidNodes gaussians
+I20261213 21:16:12 root scene_graph.py:184] Initialized DeformableNodes gaussians
+I20261213 21:16:12 root scene_graph.py:193] Initialized gaussians from pcd
+I20261213 21:16:12 root train.py:137] Training from scratch, initializing gaussians from dataset, starting at step 0
+W20261213 21:16:12 py.warnings warnings.py:109] /home/syeda/drivestudio/models/trainers/base.py:228: FutureWarning: `torch.cuda.amp.GradScaler(args...)` is deprecated. Please use `torch.amp.GradScaler('cuda', args...)` instead.
+  self.grad_scaler = torch.cuda.amp.GradScaler(enabled=self.optim_general.get("use_grad_scaler", False))
+
+I20261213 21:16:12 root train.py:191] Visualizing...
+I20261213 21:16:13 root video_utils.py:243] Frame 0: PSNR 13.6168, SSIM 0.6509
+I20261213 21:16:14 root video_utils.py:71] Eval over 1 images:
+I20261213 21:16:14 root video_utils.py:72] 	 Full Image  PSNR: 13.6168
+I20261213 21:16:14 root video_utils.py:73] 	 Full Image  SSIM: 0.6509
+I20261213 21:16:14 root video_utils.py:74] 	 Full Image LPIPS: 0.7604
+I20261213 21:16:14 root video_utils.py:75] 	     Non-Sky PSNR: 15.6497
+I20261213 21:16:14 root video_utils.py:76] 	     Non-Sky SSIM: 0.5895
+I20261213 21:16:14 root video_utils.py:77] 	Dynamic-Only PSNR: 15.2920
+I20261213 21:16:14 root video_utils.py:78] 	Dynamic-Only SSIM: 0.2282
+I20261213 21:16:14 root video_utils.py:79] 	  Human-Only PSNR: 15.9685
+I20261213 21:16:14 root video_utils.py:80] 	  Human-Only SSIM: 0.1865
+I20261213 21:16:14 root video_utils.py:81] 	Vehicle-Only PSNR: 15.1501
+I20261213 21:16:14 root video_utils.py:82] 	Vehicle-Only SSIM: 0.2378
+I20261213 21:16:16 root logging.py:111]   [   0/2001]  eta: 2:10:21  elapsed: 0:00:03  train_metrics/psnr: 14.443361 (14.443361)  train_stats/gaussian_num_Background: 921653.000000 (921653.000000)  train_stats/gaussian_num_RigidNodes: 29849.000000 (29849.000000)  train_stats/gaussian_num_DeformableNodes: 15787.000000 (15787.000000)  losses/rgb_loss: 0.118009 (0.118009)  losses/ssim_loss: 0.084098 (0.084098)  losses/sky_loss_opacity: 0.138923 (0.138923)  losses/depth_loss: 0.224721 (0.224721)  losses/affine_loss: 0.000000 (0.000000)  losses/Background_sharp_shape_reg: 0.000000 (0.000000)  losses/RigidNodes_sharp_shape_reg: 0.000000 (0.000000)  losses/RigidNodes_trans_temporal_smooth: 0.000025 (0.000025)  losses/DeformableNodes_sharp_shape_reg: 0.000000 (0.000000)  losses/DeformableNodes_trans_temporal_smooth: 0.000045 (0.000045)  train_stats/lr_Background#xyz: 0.019397 (0.019397)  train_stats/lr_Background#sh_dc: 0.002500 (0.002500)  train_stats/lr_Background#sh_rest: 0.000125 (0.000125)  train_stats/lr_Background#opacity: 0.050000 (0.050000)  train_stats/lr_Background#scaling: 0.005000 (0.005000)  train_stats/lr_Background#rotation: 0.001000 (0.001000)  train_stats/lr_RigidNodes#xyz: 0.019397 (0.019397)  train_stats/lr_RigidNodes#sh_dc: 0.002500 (0.002500)  train_stats/lr_RigidNodes#sh_rest: 0.000125 (0.000125)  train_stats/lr_RigidNodes#opacity: 0.050000 (0.050000)  train_stats/lr_RigidNodes#scaling: 0.005000 (0.005000)  train_stats/lr_RigidNodes#rotation: 0.001000 (0.001000)  train_stats/lr_RigidNodes#ins_rotation: 0.000010 (0.000010)  train_stats/lr_RigidNodes#ins_translation: 0.000500 (0.000500)  train_stats/lr_DeformableNodes#xyz: 0.000320 (0.000320)  train_stats/lr_DeformableNodes#sh_dc: 0.002500 (0.002500)  train_stats/lr_DeformableNodes#sh_rest: 0.000125 (0.000125)  train_stats/lr_DeformableNodes#opacity: 0.050000 (0.050000)  train_stats/lr_DeformableNodes#scaling: 0.005000 (0.005000)  train_stats/lr_DeformableNodes#rotation: 0.001000 (0.001000)  train_stats/lr_DeformableNodes#embedding: 0.001000 (0.001000)  train_stats/lr_DeformableNodes#deform_network: 0.008000 (0.008000)  train_stats/lr_Sky#all: 0.010000 (0.010000)  train_stats/lr_Affine#all: 0.000010 (0.000010)  train_stats/lr_CamPose#all: 0.000010 (0.000010)  time: 3.908950  data: 0.000044  max mem: 1351
+I20261213 21:19:22 root logging.py:111]   [ 500/2001]  eta: 0:09:31  elapsed: 0:03:10  train_metrics/psnr: 20.650589 (19.542479)  train_stats/gaussian_num_Background: 921653.000000 (921653.000000)  train_stats/gaussian_num_RigidNodes: 29849.000000 (29849.000000)  train_stats/gaussian_num_DeformableNodes: 15787.000000 (15787.000000)  losses/rgb_loss: 0.017173 (0.033731)  losses/ssim_loss: 0.030373 (0.039238)  losses/sky_loss_opacity: 0.005799 (0.040627)  losses/depth_loss: 0.017606 (0.045005)  losses/affine_loss: 0.000000 (0.000000)  losses/Background_sharp_shape_reg: 0.000000 (0.000000)  losses/RigidNodes_sharp_shape_reg: 0.000000 (0.000000)  losses/RigidNodes_trans_temporal_smooth: 0.000151 (0.000216)  losses/DeformableNodes_sharp_shape_reg: 0.000000 (0.000000)  losses/DeformableNodes_trans_temporal_smooth: 0.000027 (0.000056)  train_stats/lr_Background#xyz: 0.006262 (0.011523)  train_stats/lr_Background#sh_dc: 0.002500 (0.002500)  train_stats/lr_Background#sh_rest: 0.000125 (0.000125)  train_stats/lr_Background#opacity: 0.050000 (0.050000)  train_stats/lr_Background#scaling: 0.005000 (0.005000)  train_stats/lr_Background#rotation: 0.001000 (0.001000)  train_stats/lr_RigidNodes#xyz: 0.006262 (0.011523)  train_stats/lr_RigidNodes#sh_dc: 0.002500 (0.002500)  train_stats/lr_RigidNodes#sh_rest: 0.000125 (0.000125)  train_stats/lr_RigidNodes#opacity: 0.050000 (0.050000)  train_stats/lr_RigidNodes#scaling: 0.005000 (0.005000)  train_stats/lr_RigidNodes#rotation: 0.001000 (0.001000)  train_stats/lr_RigidNodes#ins_rotation: 0.000008 (0.000009)  train_stats/lr_RigidNodes#ins_translation: 0.000337 (0.000412)  train_stats/lr_DeformableNodes#xyz: 0.000103 (0.000190)  train_stats/lr_DeformableNodes#sh_dc: 0.002500 (0.002500)  train_stats/lr_DeformableNodes#sh_rest: 0.000125 (0.000125)  train_stats/lr_DeformableNodes#opacity: 0.050000 (0.050000)  train_stats/lr_DeformableNodes#scaling: 0.005000 (0.005000)  train_stats/lr_DeformableNodes#rotation: 0.001000 (0.001000)  train_stats/lr_DeformableNodes#embedding: 0.000568 (0.000760)  train_stats/lr_DeformableNodes#deform_network: 0.004546 (0.006083)  train_stats/lr_Sky#all: 0.010000 (0.010000)  train_stats/lr_Affine#all: 0.000010 (0.000010)  train_stats/lr_CamPose#all: 0.000010 (0.000010)  time: 0.363373  data: 0.000007  max mem: 2102
+I20261213 21:22:03 root logging.py:111]   [1000/2001]  eta: 0:05:51  elapsed: 0:05:51  train_metrics/psnr: 20.817720 (20.075080)  train_stats/gaussian_num_Background: 891734.000000 (900377.510490)  train_stats/gaussian_num_RigidNodes: 28511.000000 (28958.856144)  train_stats/gaussian_num_DeformableNodes: 14272.000000 (15189.430569)  losses/rgb_loss: 0.016615 (0.025780)  losses/ssim_loss: 0.028346 (0.034943)  losses/sky_loss_opacity: 0.002100 (0.021949)  losses/depth_loss: 0.014063 (0.030807)  losses/affine_loss: 0.000000 (0.000000)  losses/Background_sharp_shape_reg: 0.000293 (0.000106)  losses/RigidNodes_sharp_shape_reg: 0.000000 (0.000000)  losses/RigidNodes_trans_temporal_smooth: 0.000168 (0.000216)  losses/DeformableNodes_sharp_shape_reg: 0.000000 (0.000003)  losses/DeformableNodes_trans_temporal_smooth: 0.000022 (0.000054)  train_stats/lr_Background#xyz: 0.001980 (0.007585)  train_stats/lr_Background#sh_dc: 0.002500 (0.002500)  train_stats/lr_Background#sh_rest: 0.000125 (0.000125)  train_stats/lr_Background#opacity: 0.050000 (0.050000)  train_stats/lr_Background#scaling: 0.005000 (0.005000)  train_stats/lr_Background#rotation: 0.001000 (0.001000)  train_stats/lr_RigidNodes#xyz: 0.001980 (0.007585)  train_stats/lr_RigidNodes#sh_dc: 0.002500 (0.002500)  train_stats/lr_RigidNodes#sh_rest: 0.000125 (0.000125)  train_stats/lr_RigidNodes#opacity: 0.050000 (0.050000)  train_stats/lr_RigidNodes#scaling: 0.005000 (0.005000)  train_stats/lr_RigidNodes#rotation: 0.001000 (0.001000)  train_stats/lr_RigidNodes#ins_rotation: 0.000007 (0.000008)  train_stats/lr_RigidNodes#ins_translation: 0.000225 (0.000343)  train_stats/lr_DeformableNodes#xyz: 0.000033 (0.000125)  train_stats/lr_DeformableNodes#sh_dc: 0.002500 (0.002500)  train_stats/lr_DeformableNodes#sh_rest: 0.000125 (0.000125)  train_stats/lr_DeformableNodes#opacity: 0.050000 (0.050000)  train_stats/lr_DeformableNodes#scaling: 0.005000 (0.005000)  train_stats/lr_DeformableNodes#rotation: 0.001000 (0.001000)  train_stats/lr_DeformableNodes#embedding: 0.000320 (0.000594)  train_stats/lr_DeformableNodes#deform_network: 0.002556 (0.004752)  train_stats/lr_Sky#all: 0.010000 (0.010000)  train_stats/lr_Affine#all: 0.000010 (0.000010)  train_stats/lr_CamPose#all: 0.000010 (0.000010)  time: 0.319990  data: 0.000006  max mem: 2732
+I20261213 21:24:42 root logging.py:111]   [1500/2001]  eta: 0:02:50  elapsed: 0:08:29  train_metrics/psnr: 21.059250 (20.360753)  train_stats/gaussian_num_Background: 976336.000000 (914592.828781)  train_stats/gaussian_num_RigidNodes: 32244.000000 (29545.548967)  train_stats/gaussian_num_DeformableNodes: 14099.000000 (14851.610926)  losses/rgb_loss: 0.012629 (0.022139)  losses/ssim_loss: 0.019980 (0.031253)  losses/sky_loss_opacity: 0.001826 (0.015350)  losses/depth_loss: 0.014374 (0.025402)  losses/affine_loss: 0.000000 (0.000000)  losses/Background_sharp_shape_reg: 0.000358 (0.000203)  losses/RigidNodes_sharp_shape_reg: 0.000019 (0.000005)  losses/RigidNodes_trans_temporal_smooth: 0.000230 (0.000215)  losses/DeformableNodes_sharp_shape_reg: 0.000015 (0.000011)  losses/DeformableNodes_trans_temporal_smooth: 0.000040 (0.000054)  train_stats/lr_Background#xyz: 0.000626 (0.005442)  train_stats/lr_Background#sh_dc: 0.002500 (0.002500)  train_stats/lr_Background#sh_rest: 0.000125 (0.000125)  train_stats/lr_Background#opacity: 0.050000 (0.050000)  train_stats/lr_Background#scaling: 0.005000 (0.005000)  train_stats/lr_Background#rotation: 0.001000 (0.001000)  train_stats/lr_RigidNodes#xyz: 0.000626 (0.005442)  train_stats/lr_RigidNodes#sh_dc: 0.002500 (0.002500)  train_stats/lr_RigidNodes#sh_rest: 0.000125 (0.000125)  train_stats/lr_RigidNodes#opacity: 0.050000 (0.050000)  train_stats/lr_RigidNodes#scaling: 0.005000 (0.005000)  train_stats/lr_RigidNodes#rotation: 0.001000 (0.001000)  train_stats/lr_RigidNodes#ins_rotation: 0.000006 (0.000008)  train_stats/lr_RigidNodes#ins_translation: 0.000151 (0.000290)  train_stats/lr_DeformableNodes#xyz: 0.000010 (0.000090)  train_stats/lr_DeformableNodes#sh_dc: 0.002500 (0.002500)  train_stats/lr_DeformableNodes#sh_rest: 0.000125 (0.000125)  train_stats/lr_DeformableNodes#opacity: 0.050000 (0.050000)  train_stats/lr_DeformableNodes#scaling: 0.005000 (0.005000)  train_stats/lr_DeformableNodes#rotation: 0.001000 (0.001000)  train_stats/lr_DeformableNodes#embedding: 0.000180 (0.000476)  train_stats/lr_DeformableNodes#deform_network: 0.001437 (0.003809)  train_stats/lr_Sky#all: 0.010000 (0.010000)  train_stats/lr_Affine#all: 0.000010 (0.000010)  train_stats/lr_CamPose#all: 0.000010 (0.000010)  time: 0.321940  data: 0.000006  max mem: 2855
+I20261213 21:27:26 root train.py:191] Visualizing...
+I20261213 21:27:27 root video_utils.py:243] Frame 78: PSNR 21.2690, SSIM 0.8749
+I20261213 21:27:27 root video_utils.py:71] Eval over 1 images:
+I20261213 21:27:27 root video_utils.py:72] 	 Full Image  PSNR: 21.2690
+I20261213 21:27:27 root video_utils.py:73] 	 Full Image  SSIM: 0.8749
+I20261213 21:27:27 root video_utils.py:74] 	 Full Image LPIPS: 0.2725
+I20261213 21:27:27 root video_utils.py:75] 	     Non-Sky PSNR: 19.4588
+I20261213 21:27:27 root video_utils.py:76] 	     Non-Sky SSIM: 0.8430
+I20261213 21:27:27 root video_utils.py:77] 	Dynamic-Only PSNR: 23.6455
+I20261213 21:27:27 root video_utils.py:78] 	Dynamic-Only SSIM: 0.7257
+I20261213 21:27:27 root video_utils.py:79] 	  Human-Only PSNR: 23.8077
+I20261213 21:27:27 root video_utils.py:80] 	  Human-Only SSIM: 0.7073
+I20261213 21:27:27 root video_utils.py:81] 	Vehicle-Only PSNR: 23.4618
+I20261213 21:27:27 root video_utils.py:82] 	Vehicle-Only SSIM: 0.7258
+I20261213 21:27:30 root base.py:714] Saved a checkpoint to output/pittsburgh/test_2k/checkpoint_final.pth
+I20261213 21:27:30 root logging.py:111]   [2000/2001]  eta: 0:00:00  elapsed: 0:11:18  train_metrics/psnr: 21.239321 (20.539776)  train_stats/gaussian_num_Background: 1055622.000000 (942206.196902)  train_stats/gaussian_num_RigidNodes: 35900.000000 (30786.595702)  train_stats/gaussian_num_DeformableNodes: 13986.000000 (14644.598201)  losses/rgb_loss: 0.011837 (0.019863)  losses/ssim_loss: 0.018780 (0.028530)  losses/sky_loss_opacity: 0.001666 (0.012000)  losses/depth_loss: 0.012332 (0.022360)  losses/affine_loss: 0.000000 (0.000000)  losses/Background_sharp_shape_reg: 0.000306 (0.000258)  losses/RigidNodes_sharp_shape_reg: 0.000037 (0.000016)  losses/RigidNodes_trans_temporal_smooth: 0.000110 (0.000209)  losses/DeformableNodes_sharp_shape_reg: 0.000019 (0.000018)  losses/DeformableNodes_trans_temporal_smooth: 0.000056 (0.000054)  train_stats/lr_Background#xyz: 0.000198 (0.004173)  train_stats/lr_Background#sh_dc: 0.002500 (0.002500)  train_stats/lr_Background#sh_rest: 0.000125 (0.000125)  train_stats/lr_Background#opacity: 0.050000 (0.050000)  train_stats/lr_Background#scaling: 0.005000 (0.005000)  train_stats/lr_Background#rotation: 0.001000 (0.001000)  train_stats/lr_RigidNodes#xyz: 0.000198 (0.004173)  train_stats/lr_RigidNodes#sh_dc: 0.002500 (0.002500)  train_stats/lr_RigidNodes#sh_rest: 0.000125 (0.000125)  train_stats/lr_RigidNodes#opacity: 0.050000 (0.050000)  train_stats/lr_RigidNodes#scaling: 0.005000 (0.005000)  train_stats/lr_RigidNodes#rotation: 0.001000 (0.001000)  train_stats/lr_RigidNodes#ins_rotation: 0.000005 (0.000007)  train_stats/lr_RigidNodes#ins_translation: 0.000101 (0.000249)  train_stats/lr_DeformableNodes#xyz: 0.000003 (0.000069)  train_stats/lr_DeformableNodes#sh_dc: 0.002500 (0.002500)  train_stats/lr_DeformableNodes#sh_rest: 0.000125 (0.000125)  train_stats/lr_DeformableNodes#opacity: 0.050000 (0.050000)  train_stats/lr_DeformableNodes#scaling: 0.005000 (0.005000)  train_stats/lr_DeformableNodes#rotation: 0.001000 (0.001000)  train_stats/lr_DeformableNodes#embedding: 0.000101 (0.000391)  train_stats/lr_DeformableNodes#deform_network: 0.000808 (0.003128)  train_stats/lr_Sky#all: 0.010000 (0.010000)  train_stats/lr_Affine#all: 0.000010 (0.000010)  train_stats/lr_CamPose#all: 0.000010 (0.000010)  time: 0.495817  data: 0.000007  max mem: 2976
+I20261213 21:27:30 root logging.py:140]  Total time: 0:11:18 (0.338910 s / it)
+I20261213 21:27:30 root train.py:336] Training done!
+I20261213 21:27:30 root eval.py:36] Evaluating Pixels...
+I20261213 21:27:30 root eval.py:95] Evaluating Full Set...
+I20261213 21:27:31 root video_utils.py:243] Frame 0: PSNR 19.0408, SSIM 0.7979
+I20261213 21:27:32 root video_utils.py:243] Frame 1: PSNR 19.6572, SSIM 0.8134
+I20261213 21:27:33 root video_utils.py:243] Frame 2: PSNR 20.0906, SSIM 0.8288
+I20261213 21:27:34 root video_utils.py:243] Frame 3: PSNR 19.9320, SSIM 0.8331
+I20261213 21:27:36 root video_utils.py:243] Frame 4: PSNR 20.6828, SSIM 0.8451
+I20261213 21:27:37 root video_utils.py:243] Frame 5: PSNR 20.3509, SSIM 0.8395
+I20261213 21:27:38 root video_utils.py:243] Frame 6: PSNR 20.1019, SSIM 0.8319
+I20261213 21:27:39 root video_utils.py:243] Frame 7: PSNR 21.0531, SSIM 0.8476
+I20261213 21:27:41 root video_utils.py:243] Frame 8: PSNR 21.8695, SSIM 0.8634
+I20261213 21:27:42 root video_utils.py:243] Frame 9: PSNR 20.7148, SSIM 0.8652
+I20261213 21:27:43 root video_utils.py:243] Frame 10: PSNR 21.2689, SSIM 0.8755
+I20261213 21:27:44 root video_utils.py:243] Frame 11: PSNR 21.2389, SSIM 0.8600
+I20261213 21:27:46 root video_utils.py:243] Frame 12: PSNR 20.8618, SSIM 0.8668
+I20261213 21:27:47 root video_utils.py:243] Frame 13: PSNR 20.8672, SSIM 0.8675
+I20261213 21:27:48 root video_utils.py:243] Frame 14: PSNR 21.2904, SSIM 0.8693
+I20261213 21:27:50 root video_utils.py:243] Frame 15: PSNR 21.0600, SSIM 0.8674
+I20261213 21:27:51 root video_utils.py:243] Frame 16: PSNR 20.9509, SSIM 0.8642
+I20261213 21:27:52 root video_utils.py:243] Frame 17: PSNR 21.0118, SSIM 0.8519
+I20261213 21:27:54 root video_utils.py:243] Frame 18: PSNR 20.8043, SSIM 0.8454
+I20261213 21:27:55 root video_utils.py:243] Frame 19: PSNR 20.8890, SSIM 0.8406
+I20261213 21:27:56 root video_utils.py:243] Frame 20: PSNR 20.4689, SSIM 0.8300
+I20261213 21:27:57 root video_utils.py:243] Frame 21: PSNR 20.4506, SSIM 0.8105
+I20261213 21:27:59 root video_utils.py:243] Frame 22: PSNR 20.2836, SSIM 0.7975
+I20261213 21:28:00 root video_utils.py:243] Frame 23: PSNR 20.1595, SSIM 0.7921
+I20261213 21:28:01 root video_utils.py:243] Frame 24: PSNR 20.5651, SSIM 0.7948
+I20261213 21:28:02 root video_utils.py:243] Frame 25: PSNR 21.0235, SSIM 0.8171
+I20261213 21:28:04 root video_utils.py:243] Frame 26: PSNR 20.0379, SSIM 0.8200
+I20261213 21:28:05 root video_utils.py:243] Frame 27: PSNR 19.7156, SSIM 0.8345
+I20261213 21:28:06 root video_utils.py:243] Frame 28: PSNR 20.3873, SSIM 0.8563
+I20261213 21:28:07 root video_utils.py:243] Frame 29: PSNR 20.8885, SSIM 0.8601
+I20261213 21:28:09 root video_utils.py:243] Frame 30: PSNR 21.0531, SSIM 0.8555
+I20261213 21:28:10 root video_utils.py:243] Frame 31: PSNR 21.0871, SSIM 0.8517
+I20261213 21:28:11 root video_utils.py:243] Frame 32: PSNR 21.1556, SSIM 0.8547
+I20261213 21:28:12 root video_utils.py:243] Frame 33: PSNR 21.4111, SSIM 0.8564
+I20261213 21:28:13 root video_utils.py:243] Frame 34: PSNR 21.1808, SSIM 0.8520
+I20261213 21:28:15 root video_utils.py:243] Frame 35: PSNR 21.4207, SSIM 0.8606
+I20261213 21:28:16 root video_utils.py:243] Frame 36: PSNR 21.1644, SSIM 0.8547
+I20261213 21:28:17 root video_utils.py:243] Frame 37: PSNR 21.0986, SSIM 0.8528
+I20261213 21:28:18 root video_utils.py:243] Frame 38: PSNR 21.0549, SSIM 0.8479
+I20261213 21:28:20 root video_utils.py:243] Frame 39: PSNR 20.7938, SSIM 0.8456
+I20261213 21:28:21 root video_utils.py:243] Frame 40: PSNR 20.8632, SSIM 0.8421
+I20261213 21:28:23 root video_utils.py:243] Frame 41: PSNR 21.2307, SSIM 0.8435
+I20261213 21:28:24 root video_utils.py:243] Frame 42: PSNR 21.6573, SSIM 0.8403
+I20261213 21:28:25 root video_utils.py:243] Frame 43: PSNR 21.4070, SSIM 0.8450
+I20261213 21:28:27 root video_utils.py:243] Frame 44: PSNR 21.2934, SSIM 0.8510
+I20261213 21:28:28 root video_utils.py:243] Frame 45: PSNR 21.2235, SSIM 0.8518
+I20261213 21:28:29 root video_utils.py:243] Frame 46: PSNR 21.2789, SSIM 0.8539
+I20261213 21:28:30 root video_utils.py:243] Frame 47: PSNR 20.7414, SSIM 0.8544
+I20261213 21:28:32 root video_utils.py:243] Frame 48: PSNR 20.2222, SSIM 0.8471
+I20261213 21:28:33 root video_utils.py:243] Frame 49: PSNR 19.8258, SSIM 0.8456
+I20261213 21:28:34 root video_utils.py:243] Frame 50: PSNR 19.8386, SSIM 0.8482
+I20261213 21:28:36 root video_utils.py:243] Frame 51: PSNR 20.2227, SSIM 0.8587
+I20261213 21:28:37 root video_utils.py:243] Frame 52: PSNR 20.8407, SSIM 0.8663
+I20261213 21:28:38 root video_utils.py:243] Frame 53: PSNR 20.7410, SSIM 0.8711
+I20261213 21:28:40 root video_utils.py:243] Frame 54: PSNR 20.6295, SSIM 0.8645
+I20261213 21:28:41 root video_utils.py:243] Frame 55: PSNR 20.7647, SSIM 0.8646
+I20261213 21:28:43 root video_utils.py:243] Frame 56: PSNR 20.9495, SSIM 0.8630
+I20261213 21:28:44 root video_utils.py:243] Frame 57: PSNR 20.7925, SSIM 0.8619
+I20261213 21:28:45 root video_utils.py:243] Frame 58: PSNR 20.8626, SSIM 0.8583
+I20261213 21:28:47 root video_utils.py:243] Frame 59: PSNR 20.7322, SSIM 0.8515
+I20261213 21:28:48 root video_utils.py:243] Frame 60: PSNR 20.9258, SSIM 0.8420
+I20261213 21:28:49 root video_utils.py:243] Frame 61: PSNR 21.1521, SSIM 0.8332
+I20261213 21:28:51 root video_utils.py:243] Frame 62: PSNR 22.2113, SSIM 0.8381
+I20261213 21:28:54 root video_utils.py:243] Frame 63: PSNR 21.0415, SSIM 0.8310
+I20261213 21:28:56 root video_utils.py:243] Frame 64: PSNR 20.9779, SSIM 0.8324
+I20261213 21:28:58 root video_utils.py:243] Frame 65: PSNR 21.3752, SSIM 0.8249
+I20261213 21:29:00 root video_utils.py:243] Frame 66: PSNR 21.0486, SSIM 0.8284
+I20261213 21:29:03 root video_utils.py:243] Frame 67: PSNR 22.0612, SSIM 0.8467
+I20261213 21:29:05 root video_utils.py:243] Frame 68: PSNR 22.0735, SSIM 0.8526
+I20261213 21:29:07 root video_utils.py:243] Frame 69: PSNR 21.2066, SSIM 0.8546
+I20261213 21:29:09 root video_utils.py:243] Frame 70: PSNR 21.3919, SSIM 0.8467
+I20261213 21:29:12 root video_utils.py:243] Frame 71: PSNR 20.8700, SSIM 0.8384
+I20261213 21:29:15 root video_utils.py:243] Frame 72: PSNR 20.8885, SSIM 0.8388
+I20261213 21:29:17 root video_utils.py:243] Frame 73: PSNR 21.9298, SSIM 0.8468
+I20261213 21:29:20 root video_utils.py:243] Frame 74: PSNR 22.7426, SSIM 0.8502
+I20261213 21:29:23 root video_utils.py:243] Frame 75: PSNR 21.5025, SSIM 0.8473
+I20261213 21:29:25 root video_utils.py:243] Frame 76: PSNR 20.4838, SSIM 0.8486
+I20261213 21:29:27 root video_utils.py:243] Frame 77: PSNR 20.9724, SSIM 0.8608
+I20261213 21:29:30 root video_utils.py:243] Frame 78: PSNR 21.2297, SSIM 0.8732
+I20261213 21:29:35 root video_utils.py:243] Frame 79: PSNR 20.7395, SSIM 0.8664
+I20261213 21:29:38 root video_utils.py:243] Frame 80: PSNR 20.8770, SSIM 0.8717
+I20261213 21:29:41 root video_utils.py:243] Frame 81: PSNR 21.0189, SSIM 0.8718
+I20261213 21:29:43 root video_utils.py:243] Frame 82: PSNR 21.0482, SSIM 0.8635
+I20261213 21:29:46 root video_utils.py:243] Frame 83: PSNR 21.4697, SSIM 0.8668
+I20261213 21:29:48 root video_utils.py:243] Frame 84: PSNR 21.6767, SSIM 0.8623
+I20261213 21:29:51 root video_utils.py:243] Frame 85: PSNR 21.3482, SSIM 0.8635
+I20261213 21:29:53 root video_utils.py:243] Frame 86: PSNR 20.3634, SSIM 0.8586
+I20261213 21:29:55 root video_utils.py:243] Frame 87: PSNR 20.5209, SSIM 0.8599
+I20261213 21:29:58 root video_utils.py:243] Frame 88: PSNR 20.6290, SSIM 0.8597
+I20261213 21:30:01 root video_utils.py:243] Frame 89: PSNR 21.1383, SSIM 0.8593
+I20261213 21:30:04 root video_utils.py:243] Frame 90: PSNR 22.0326, SSIM 0.8627
+I20261213 21:30:06 root video_utils.py:243] Frame 91: PSNR 21.8814, SSIM 0.8620
+I20261213 21:30:08 root video_utils.py:243] Frame 92: PSNR 21.3131, SSIM 0.8623
+I20261213 21:30:11 root video_utils.py:243] Frame 93: PSNR 21.0637, SSIM 0.8609
+I20261213 21:30:13 root video_utils.py:243] Frame 94: PSNR 21.0420, SSIM 0.8566
+I20261213 21:30:16 root video_utils.py:243] Frame 95: PSNR 21.3478, SSIM 0.8641
+I20261213 21:30:18 root video_utils.py:243] Frame 96: PSNR 21.3036, SSIM 0.8726
+I20261213 21:30:21 root video_utils.py:243] Frame 97: PSNR 21.1351, SSIM 0.8617
+I20261213 21:30:24 root video_utils.py:243] Frame 98: PSNR 21.2458, SSIM 0.8625
+I20261213 21:30:26 root video_utils.py:243] Frame 99: PSNR 21.2450, SSIM 0.8610
+I20261213 21:30:31 root video_utils.py:243] Frame 100: PSNR 21.1931, SSIM 0.8520
+I20261213 21:30:33 root video_utils.py:243] Frame 101: PSNR 21.3242, SSIM 0.8532
+I20261213 21:30:35 root video_utils.py:243] Frame 102: PSNR 21.3094, SSIM 0.8509
+I20261213 21:30:37 root video_utils.py:243] Frame 103: PSNR 21.2324, SSIM 0.8591
+I20261213 21:30:40 root video_utils.py:243] Frame 104: PSNR 21.2775, SSIM 0.8609
+I20261213 21:30:42 root video_utils.py:243] Frame 105: PSNR 21.3411, SSIM 0.8612
+I20261213 21:30:44 root video_utils.py:243] Frame 106: PSNR 21.4417, SSIM 0.8615
+I20261213 21:30:46 root video_utils.py:243] Frame 107: PSNR 21.4070, SSIM 0.8631
+I20261213 21:30:48 root video_utils.py:243] Frame 108: PSNR 21.3919, SSIM 0.8639
+I20261213 21:30:51 root video_utils.py:243] Frame 109: PSNR 21.4107, SSIM 0.8642
+I20261213 21:30:54 root video_utils.py:243] Frame 110: PSNR 21.5279, SSIM 0.8680
+I20261213 21:30:56 root video_utils.py:243] Frame 111: PSNR 21.6159, SSIM 0.8705
+I20261213 21:30:59 root video_utils.py:243] Frame 112: PSNR 21.5933, SSIM 0.8689
+I20261213 21:31:02 root video_utils.py:243] Frame 113: PSNR 21.5729, SSIM 0.8685
+I20261213 21:31:05 root video_utils.py:243] Frame 114: PSNR 21.5053, SSIM 0.8662
+I20261213 21:31:07 root video_utils.py:243] Frame 115: PSNR 21.4675, SSIM 0.8700
+I20261213 21:31:10 root video_utils.py:243] Frame 116: PSNR 21.4167, SSIM 0.8725
+I20261213 21:31:12 root video_utils.py:243] Frame 117: PSNR 21.3894, SSIM 0.8760
+I20261213 21:31:14 root video_utils.py:243] Frame 118: PSNR 21.3524, SSIM 0.8746
+I20261213 21:31:16 root video_utils.py:243] Frame 119: PSNR 21.3769, SSIM 0.8774
+I20261213 21:31:18 root video_utils.py:243] Frame 120: PSNR 21.3830, SSIM 0.8763
+I20261213 21:31:20 root video_utils.py:243] Frame 121: PSNR 21.4131, SSIM 0.8793
+I20261213 21:31:22 root video_utils.py:243] Frame 122: PSNR 21.4284, SSIM 0.8820
+I20261213 21:31:24 root video_utils.py:243] Frame 123: PSNR 21.4105, SSIM 0.8750
+I20261213 21:31:27 root video_utils.py:243] Frame 124: PSNR 21.3956, SSIM 0.8740
+I20261213 21:31:29 root video_utils.py:243] Frame 125: PSNR 21.4302, SSIM 0.8743
+I20261213 21:31:31 root video_utils.py:243] Frame 126: PSNR 21.4177, SSIM 0.8706
+I20261213 21:31:33 root video_utils.py:243] Frame 127: PSNR 21.3805, SSIM 0.8645
+I20261213 21:31:35 root video_utils.py:243] Frame 128: PSNR 21.4422, SSIM 0.8724
+I20261213 21:31:37 root video_utils.py:243] Frame 129: PSNR 21.4434, SSIM 0.8810
+I20261213 21:31:39 root video_utils.py:243] Frame 130: PSNR 21.3507, SSIM 0.8811
+I20261213 21:31:41 root video_utils.py:243] Frame 131: PSNR 21.4671, SSIM 0.8892
+I20261213 21:31:43 root video_utils.py:243] Frame 132: PSNR 21.4861, SSIM 0.8917
+I20261213 21:31:44 root video_utils.py:243] Frame 133: PSNR 21.4820, SSIM 0.8943
+I20261213 21:31:46 root video_utils.py:243] Frame 134: PSNR 21.4680, SSIM 0.8951
+I20261213 21:31:48 root video_utils.py:243] Frame 135: PSNR 20.7097, SSIM 0.8222
+I20261213 21:31:50 root video_utils.py:243] Frame 136: PSNR 21.3948, SSIM 0.8835
+I20261213 21:31:51 root video_utils.py:243] Frame 137: PSNR 21.4370, SSIM 0.8897
+I20261213 21:31:53 root video_utils.py:243] Frame 138: PSNR 21.4993, SSIM 0.8964
+I20261213 21:31:55 root video_utils.py:243] Frame 139: PSNR 21.4741, SSIM 0.8927
+I20261213 21:31:56 root video_utils.py:243] Frame 140: PSNR 21.4741, SSIM 0.8926
+I20261213 21:31:58 root video_utils.py:243] Frame 141: PSNR 21.4413, SSIM 0.8867
+I20261213 21:32:00 root video_utils.py:243] Frame 142: PSNR 21.4367, SSIM 0.8918
+I20261213 21:32:01 root video_utils.py:243] Frame 143: PSNR 21.4321, SSIM 0.8880
+I20261213 21:32:03 root video_utils.py:243] Frame 144: PSNR 21.3806, SSIM 0.8844
+I20261213 21:32:05 root video_utils.py:243] Frame 145: PSNR 21.3561, SSIM 0.8835
+I20261213 21:32:06 root video_utils.py:243] Frame 146: PSNR 21.2897, SSIM 0.8795
+I20261213 21:32:08 root video_utils.py:243] Frame 147: PSNR 21.3475, SSIM 0.8801
+I20261213 21:32:10 root video_utils.py:243] Frame 148: PSNR 21.2450, SSIM 0.8739
+I20261213 21:32:12 root video_utils.py:243] Frame 149: PSNR 21.2757, SSIM 0.8769
+I20261213 21:32:14 root video_utils.py:243] Frame 150: PSNR 21.1640, SSIM 0.8692
+I20261213 21:32:16 root video_utils.py:243] Frame 151: PSNR 21.1526, SSIM 0.8670
+I20261213 21:32:18 root video_utils.py:243] Frame 152: PSNR 21.0400, SSIM 0.8605
+I20261213 21:32:20 root video_utils.py:243] Frame 153: PSNR 21.0242, SSIM 0.8583
+I20261213 21:32:22 root video_utils.py:243] Frame 154: PSNR 20.9159, SSIM 0.8506
+I20261213 21:32:24 root video_utils.py:243] Frame 155: PSNR 20.8838, SSIM 0.8477
+I20261213 21:32:24 root video_utils.py:71] Eval over 156 images:
+I20261213 21:32:24 root video_utils.py:72] 	 Full Image  PSNR: 21.1006
+I20261213 21:32:24 root video_utils.py:73] 	 Full Image  SSIM: 0.8580
+I20261213 21:32:24 root video_utils.py:74] 	 Full Image LPIPS: 0.2688
+I20261213 21:32:24 root video_utils.py:75] 	     Non-Sky PSNR: 19.6886
+I20261213 21:32:24 root video_utils.py:76] 	     Non-Sky SSIM: 0.8336
+I20261213 21:32:24 root video_utils.py:77] 	Dynamic-Only PSNR: 25.1128
+I20261213 21:32:24 root video_utils.py:78] 	Dynamic-Only SSIM: 0.7738
+I20261213 21:32:24 root video_utils.py:79] 	  Human-Only PSNR: 24.6151
+I20261213 21:32:24 root video_utils.py:80] 	  Human-Only SSIM: 0.7567
+I20261213 21:32:24 root video_utils.py:81] 	Vehicle-Only PSNR: 24.4217
+I20261213 21:32:24 root video_utils.py:82] 	Vehicle-Only SSIM: 0.7082
+I20261213 21:32:24 root eval.py:125] Image evaluation metrics saved to output/pittsburgh/test_2k/metrics/images_full_2026-12-13_21-12-30.json
+W20261213 21:32:26 imageio_ffmpeg _io.py:573] IMAGEIO FFMPEG_WRITER WARNING: input image is not divisible by macro_block_size=16, resizing from (774, 774) to (784, 784) to ensure video compatibility with most codecs and players. To prevent resizing, make your input image divisible by the macro_block_size or set the macro_block_size to 1 (risking incompatibility).
+I20261213 21:32:43 root video_utils.py:609] saved video to output/pittsburgh/test_2k/videos/full_set_2000_gt_rgbs.mp4
+W20261213 21:32:43 imageio_ffmpeg _io.py:573] IMAGEIO FFMPEG_WRITER WARNING: input image is not divisible by macro_block_size=16, resizing from (774, 774) to (784, 784) to ensure video compatibility with most codecs and players. To prevent resizing, make your input image divisible by the macro_block_size or set the macro_block_size to 1 (risking incompatibility).
+I20261213 21:33:02 root video_utils.py:609] saved video to output/pittsburgh/test_2k/videos/full_set_2000_rgbs.mp4
+W20261213 21:33:02 imageio_ffmpeg _io.py:573] IMAGEIO FFMPEG_WRITER WARNING: input image is not divisible by macro_block_size=16, resizing from (774, 774) to (784, 784) to ensure video compatibility with most codecs and players. To prevent resizing, make your input image divisible by the macro_block_size or set the macro_block_size to 1 (risking incompatibility).
+I20261213 21:33:20 root video_utils.py:609] saved video to output/pittsburgh/test_2k/videos/full_set_2000_Background_rgbs.mp4
+W20261213 21:33:20 imageio_ffmpeg _io.py:573] IMAGEIO FFMPEG_WRITER WARNING: input image is not divisible by macro_block_size=16, resizing from (774, 774) to (784, 784) to ensure video compatibility with most codecs and players. To prevent resizing, make your input image divisible by the macro_block_size or set the macro_block_size to 1 (risking incompatibility).
+I20261213 21:33:38 root video_utils.py:609] saved video to output/pittsburgh/test_2k/videos/full_set_2000_Dynamic_rgbs.mp4
+W20261213 21:33:39 imageio_ffmpeg _io.py:573] IMAGEIO FFMPEG_WRITER WARNING: input image is not divisible by macro_block_size=16, resizing from (774, 774) to (784, 784) to ensure video compatibility with most codecs and players. To prevent resizing, make your input image divisible by the macro_block_size or set the macro_block_size to 1 (risking incompatibility).
+I20261213 21:33:56 root video_utils.py:609] saved video to output/pittsburgh/test_2k/videos/full_set_2000_RigidNodes_rgbs.mp4
+W20261213 21:33:56 imageio_ffmpeg _io.py:573] IMAGEIO FFMPEG_WRITER WARNING: input image is not divisible by macro_block_size=16, resizing from (774, 774) to (784, 784) to ensure video compatibility with most codecs and players. To prevent resizing, make your input image divisible by the macro_block_size or set the macro_block_size to 1 (risking incompatibility).
+I20261213 21:34:13 root video_utils.py:609] saved video to output/pittsburgh/test_2k/videos/full_set_2000_DeformableNodes_rgbs.mp4
+I20261213 21:34:13 root eval.py:152] Rendering novel views...

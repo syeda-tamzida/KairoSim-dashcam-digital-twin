@@ -1,0 +1,176 @@
+{
+  "results": {
+    "C: road only": {
+      "sprawl_grid": {
+        "spacing_rmse_m": 6.056076526641846,
+        "speed_rmse_mps": 0.7325602769851685,
+        "accel_rmse_mps2": 0.3740156590938568,
+        "sim_collision_rate": 0.0
+      },
+      "dense_old_core": {
+        "spacing_rmse_m": 2.993724822998047,
+        "speed_rmse_mps": 0.8120445609092712,
+        "accel_rmse_mps2": 0.8055520057678223,
+        "sim_collision_rate": 0.0
+      },
+      "freeway": {
+        "spacing_rmse_m": 5.896235942840576,
+        "speed_rmse_mps": 0.7322614789009094,
+        "accel_rmse_mps2": 0.34034955501556396,
+        "sim_collision_rate": 0.0
+      },
+      "mixed_midsize": {
+        "spacing_rmse_m": 3.5036561489105225,
+        "speed_rmse_mps": 0.7220438718795776,
+        "accel_rmse_mps2": 0.5654072761535645,
+        "sim_collision_rate": 0.0
+      }
+    },
+    "L: + literature": {
+      "sprawl_grid": {
+        "spacing_rmse_m": 5.961406707763672,
+        "speed_rmse_mps": 0.7126618027687073,
+        "accel_rmse_mps2": 0.3950905501842499,
+        "sim_collision_rate": 0.0
+      },
+      "dense_old_core": {
+        "spacing_rmse_m": 2.9782185554504395,
+        "speed_rmse_mps": 0.8085015416145325,
+        "accel_rmse_mps2": 0.82450932264328,
+        "sim_collision_rate": 0.0
+      },
+      "freeway": {
+        "spacing_rmse_m": 5.136664867401123,
+        "speed_rmse_mps": 0.713743269443512,
+        "accel_rmse_mps2": 0.37697210907936096,
+        "sim_collision_rate": 0.0
+      },
+      "mixed_midsize": {
+        "spacing_rmse_m": 4.254978179931641,
+        "speed_rmse_mps": 0.7504225373268127,
+        "accel_rmse_mps2": 0.590693473815918,
+        "sim_collision_rate": 0.0
+      }
+    },
+    "D: + learned": {
+      "sprawl_grid": {
+        "spacing_rmse_m": 5.651313304901123,
+        "speed_rmse_mps": 0.6851043105125427,
+        "accel_rmse_mps2": 0.36722907423973083,
+        "sim_collision_rate": 0.0
+      },
+      "dense_old_core": {
+        "spacing_rmse_m": 2.8025448322296143,
+        "speed_rmse_mps": 0.799536406993866,
+        "accel_rmse_mps2": 0.7929388284683228,
+        "sim_collision_rate": 0.0
+      },
+      "freeway": {
+        "spacing_rmse_m": 4.633840560913086,
+        "speed_rmse_mps": 0.6344821453094482,
+        "accel_rmse_mps2": 0.3162100911140442,
+        "sim_collision_rate": 0.0
+      },
+      "mixed_midsize": {
+        "spacing_rmse_m": 3.940108299255371,
+        "speed_rmse_mps": 0.6992544531822205,
+        "accel_rmse_mps2": 0.5439981818199158,
+        "sim_collision_rate": 0.0
+      }
+    },
+    "S: shuffled control": {
+      "sprawl_grid": {
+        "spacing_rmse_m": 6.00662899017334,
+        "speed_rmse_mps": 0.7319638729095459,
+        "accel_rmse_mps2": 0.37884557247161865,
+        "sim_collision_rate": 0.0
+      },
+      "dense_old_core": {
+        "spacing_rmse_m": 3.0346486568450928,
+        "speed_rmse_mps": 0.8227561116218567,
+        "accel_rmse_mps2": 0.8234641551971436,
+        "sim_collision_rate": 0.0
+      },
+      "freeway": {
+        "spacing_rmse_m": 5.989894390106201,
+        "speed_rmse_mps": 0.7287047505378723,
+        "accel_rmse_mps2": 0.33137670159339905,
+        "sim_collision_rate": 0.0
+      },
+      "mixed_midsize": {
+        "spacing_rmse_m": 3.659332513809204,
+        "speed_rmse_mps": 0.7377808690071106,
+        "accel_rmse_mps2": 0.5773326754570007,
+        "sim_collision_rate": 0.0
+      }
+    }
+  },
+  "distribution_realism": {
+    "oracle (true params)": {
+      "all:W1_headway_s": 0.06251604110002518,
+      "all:W1_accel_mps2": 0.014203522354364395,
+      "under 25:W1_headway_s": 0.11627530306577682,
+      "under 25:W1_accel_mps2": 0.03332989662885666,
+      "25-64:W1_headway_s": 0.058064769953489304,
+      "25-64:W1_accel_mps2": 0.014499214477837086,
+      "65+:W1_headway_s": 0.12343015521764755,
+      "65+:W1_accel_mps2": 0.032431792467832565
+    },
+    "C: road only": {
+      "all:W1_headway_s": 0.23122051358222961,
+      "all:W1_accel_mps2": 0.0801592618227005,
+      "under 25:W1_headway_s": 0.3402470350265503,
+      "under 25:W1_accel_mps2": 0.0956057608127594,
+      "25-64:W1_headway_s": 0.18072788417339325,
+      "25-64:W1_accel_mps2": 0.052064038813114166,
+      "65+:W1_headway_s": 0.3380938768386841,
+      "65+:W1_accel_mps2": 0.17825740575790405
+    },
+    "L: + literature": {
+      "all:W1_headway_s": 0.22010843455791473,
+      "all:W1_accel_mps2": 0.10159404575824738,
+      "under 25:W1_headway_s": 0.12583954632282257,
+      "under 25:W1_accel_mps2": 0.12525199353694916,
+      "25-64:W1_headway_s": 0.1462872475385666,
+      "25-64:W1_accel_mps2": 0.0760592520236969,
+      "65+:W1_headway_s": 0.5742612481117249,
+      "65+:W1_accel_mps2": 0.17594802379608154
+    },
+    "D: + learned": {
+      "all:W1_headway_s": 0.20830032229423523,
+      "all:W1_accel_mps2": 0.07199089974164963,
+      "under 25:W1_headway_s": 0.11449716240167618,
+      "under 25:W1_accel_mps2": 0.0839301198720932,
+      "25-64:W1_headway_s": 0.17811545729637146,
+      "25-64:W1_accel_mps2": 0.05735559016466141,
+      "65+:W1_headway_s": 0.43710625171661377,
+      "65+:W1_accel_mps2": 0.12427722662687302
+    },
+    "S: shuffled control": {
+      "all:W1_headway_s": 0.23679889738559723,
+      "all:W1_accel_mps2": 0.09744260460138321,
+      "under 25:W1_headway_s": 0.35103920102119446,
+      "under 25:W1_accel_mps2": 0.10825677216053009,
+      "25-64:W1_headway_s": 0.17334884405136108,
+      "25-64:W1_accel_mps2": 0.06469739973545074,
+      "65+:W1_headway_s": 0.3765845000743866,
+      "65+:W1_accel_mps2": 0.198054701089859
+    }
+  },
+  "true_effects": {
+    "tau_r<-age_old": 0.4789426922798157,
+    "tau_r<-novice": 0.05861770361661911,
+    "tau_r<-male": -0.08290686458349228,
+    "T<-age_old": 0.08953329920768738,
+    "T<-novice": -0.22521352767944336,
+    "T<-male": -0.017563849687576294,
+    "T<-time_pressure": -0.18924787640571594,
+    "v0<-time_pressure": 0.15392091870307922,
+    "v0<-unfamiliar": -0.1093817949295044,
+    "v0<-age_old": 0.024364206939935684,
+    "a<-time_pressure": 0.28008005023002625,
+    "a<-age_young": 0.10026025027036667,
+    "b<-age_young": 0.22791245579719543,
+    "a<-age_old": -0.05604107305407524
+  }
+}
