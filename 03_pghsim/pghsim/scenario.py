@@ -18,8 +18,11 @@ from .geometry import rotmat_from_quat, wrap, yaw_from_quat
 
 VEHICLE = {"REGULAR_VEHICLE", "LARGE_VEHICLE", "BUS", "BOX_TRUCK", "TRUCK", "VEHICULAR_TRAILER",
            "TRUCK_CAB", "SCHOOL_BUS", "ARTICULATED_BUS", "MESSAGE_BOARD_TRAILER", "RAILED_VEHICLE"}
-CYCLIST = {"BICYCLIST", "MOTORCYCLIST", "WHEELED_RIDER", "BICYCLE", "MOTORCYCLE"}
-PEDESTRIAN = {"PEDESTRIAN", "WHEELCHAIR", "STROLLER", "OFFICIAL_SIGNALER", "WHEELED_DEVICE"}
+CYCLIST = {"BICYCLIST", "MOTORCYCLIST", "WHEELED_RIDER"}
+PEDESTRIAN = {"PEDESTRIAN", "OFFICIAL_SIGNALER"}
+# Argoverse boxes the rider and the device separately; the rider stands for both,
+# so devices are drawn but left out of collision and time-to-collision checks.
+DEVICE = {"BICYCLE", "MOTORCYCLE", "WHEELCHAIR", "STROLLER", "WHEELED_DEVICE"}
 ANIMAL = {"DOG", "ANIMAL"}
 
 # Argoverse 2 ego vehicle (Ford Fusion Hybrid); approximate box.
@@ -33,13 +36,15 @@ def kind_of(category: str) -> str:
         return "cyclist"
     if category in PEDESTRIAN or category in ANIMAL:
         return "pedestrian"
+    if category in DEVICE:
+        return "device"
     return "static"
 
 
 @dataclass
 class Agent:
     id: str
-    kind: str            # vehicle / cyclist / pedestrian / static
+    kind: str            # vehicle / cyclist / pedestrian / device / static
     category: str
     length: float
     width: float

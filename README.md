@@ -19,14 +19,23 @@ resolution. Every frame on the right is generated from the 3D model, not copied 
 High-quality video (784 x 784 per side, 15.6 s):
 [02_omnire/results/videos/real_vs_omnire_side_by_side.mp4](02_omnire/results/videos/real_vs_omnire_side_by_side.mp4)
 
+## One moment, four futures
+
+The same real moment rendered four ways in the 3D twin: the real drive, and a white SUV taking its turn faster
+on a dry road (near miss), 45 % faster on ice (slides into the camera car) and 60 % faster on ice (slides into the
+maroon car). Details in [04_whatif](04_whatif/).
+
+![Real drive and three what-if futures rendered in the 3D twin](04_whatif/results/figures/four_futures.webp)
+
 ## Stages
 
 | Stage | What it does | Status | Key result |
 |---|---|---|---|
 | [1. Vid2Sim](01_vid2sim/) | static 3D world from one dashcam drive (Gaussian Splatting) | done | 319/319 frames registered, 31.0 dB on training views, laptop GPU |
 | [2. OmniRe](02_omnire/) | 3D world where every car and pedestrian is a separate, movable object | done | vehicles 28.9 dB, pedestrians 29.6 dB; 46 min on a rented RTX 4090 |
-| [3. pghsim](03_pghsim/) | simulation engine on the real road map: physics, simulated drivers, collision and time-to-collision checks | engine built and tested | synthetic test: a 2 s reaction delay turns a safe stop into a crash |
-| Next | move reconstructed cars along simulated paths and render them; weight futures by probability | planned | |
+| [3. pghsim](03_pghsim/) | simulation engine on the real road map: physics, simulated drivers, collision and time-to-collision checks | done | real drive replayed on the HD map, 95.3 % in-lane |
+| [4. What if](04_whatif/) | change hidden factors (speed, road friction) for one real car, simulate the futures, render them in the 3D twin | done | speed alone: near miss; speed + ice: crash into the camera car |
+| Next | weight each future by its probability; let the camera car (a CAV) react | planned | |
 
 Each stage folder has its own README (method and results), setup guide and scripts.
 
@@ -42,6 +51,7 @@ road user. No account is needed to download it.
 01_vid2sim/   README, SETUP (RTX 50-series + WSL2), scripts, media
 02_omnire/    README, SETUP (laptop + rented GPU), scripts, configs, results/{videos,figures,logs}
 03_pghsim/    simulation engine (Python package), tests, README, media
+04_whatif/    what-if experiment: scripts, results/{data,videos,figures}
 archive/      earlier exploration (ctxsim v0.7 with ScenarioAgent)
 ```
 
@@ -50,7 +60,7 @@ Not included: raw data, trained models (`*.pth`, `*.ply`) and other large files.
 ## Hardware
 
 - RTX 5070 Laptop GPU (8 GB), Windows 11 + WSL2: Vid2Sim training, OmniRe preprocessing and a short test.
-- Rented RTX 4090 (RunPod): OmniRe full training, under $2.
+- Rented RTX 4090 (RunPod): OmniRe full training (under $2) and what-if rendering (under $1).
 
 ## Credits and licenses
 

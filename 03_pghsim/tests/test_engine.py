@@ -125,3 +125,28 @@ def test_reaction_delay_raises_risk(world):
         gaps = np.hypot(l.x - e.x, l.y - e.y) - (e.length + l.length) / 2
         res[rt] = (gaps.min(), log.summary(sc.dt))
     assert res[2.0][0] < res[0.0][0]          # slower reaction -> closer approach
+
+
+def test_recorded_overlap_is_contact_not_collision():
+    from pghsim.metrics import EventLog, check_step
+    a = {"id": "A", "kind": "vehicle", "parked": False, "x": 0.0, "y": 0.0, "yaw": 0.0,
+         "vx": 5.0, "vy": 0.0, "length": 4.5, "width": 1.9}
+    b = dict(a, id="B", x=3.0)                       # overlaps A by 1.5 m
+    log = EventLog()
+    check_step(0, [a, b], {}, None, log, 0.1)
+    assert log.collisions == [] and len(log.contacts) == 1
+    log = EventLog()
+    check_step(0, [a, b], {}, None, log, 0.1, controlled={"A"})
+    assert len(log.collisions) == 1
+
+
+def test_rider_and_device_are_one_road_user():
+    from pghsim.metrics import EventLog, check_step
+    from pghsim.scenario import kind_of
+    assert kind_of("BICYCLE") == "device" and kind_of("BICYCLIST") == "cyclist"
+    rider = {"id": "R", "kind": "cyclist", "parked": False, "x": 0.0, "y": 0.0, "yaw": 0.0,
+             "vx": 4.0, "vy": 0.0, "length": 1.8, "width": 0.7}
+    bike = dict(rider, id="B", kind="device")
+    log = EventLog()
+    check_step(0, [rider, bike], {}, None, log, 0.1, controlled={"R"})
+    assert log.collisions == [] and log.contacts == [] and log.ttc == []

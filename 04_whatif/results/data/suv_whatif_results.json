@@ -1,0 +1,81 @@
+[
+ {
+  "name": "real_replay",
+  "label": "Real drive (recorded)",
+  "hidden_factor": "none",
+  "speed_factor": 1.0,
+  "friction": 0.9,
+  "clearance_to_camera_car_m": 1.5,
+  "clearance_to_maroon_car_m": 2.97,
+  "min_ttc_s": 2.2,
+  "min_ttc_with": "94dede14",
+  "ttc_under_1p5s": false,
+  "collides_with": [],
+  "crash_time_s": null,
+  "max_shift_from_real_m": 0.0
+ },
+ {
+  "name": "baseline",
+  "label": "Simulated driver, same turn",
+  "hidden_factor": "none: checks the simulator",
+  "speed_factor": 1.0,
+  "friction": 0.9,
+  "clearance_to_camera_car_m": 1.53,
+  "clearance_to_maroon_car_m": 2.95,
+  "min_ttc_s": 2.0,
+  "min_ttc_with": "94dede14",
+  "ttc_under_1p5s": false,
+  "collides_with": [],
+  "crash_time_s": null,
+  "max_shift_from_real_m": 0.34
+ },
+ {
+  "name": "fast_dry",
+  "label": "30% faster, dry road",
+  "hidden_factor": "speed",
+  "speed_factor": 1.3,
+  "friction": 0.9,
+  "clearance_to_camera_car_m": 1.51,
+  "clearance_to_maroon_car_m": 2.89,
+  "min_ttc_s": 1.4,
+  "min_ttc_with": "AV",
+  "ttc_under_1p5s": true,
+  "collides_with": [],
+  "crash_time_s": null,
+  "max_shift_from_real_m": 9.02
+ },
+ {
+  "name": "faster_icy",
+  "label": "45% faster, icy road",
+  "hidden_factor": "speed + friction",
+  "speed_factor": 1.45,
+  "friction": 0.2,
+  "clearance_to_camera_car_m": 0.0,
+  "clearance_to_maroon_car_m": 0.0,
+  "min_ttc_s": 0.1,
+  "min_ttc_with": "94dede14",
+  "ttc_under_1p5s": true,
+  "collides_with": [
+   "camera car"
+  ],
+  "crash_time_s": 13.6,
+  "max_shift_from_real_m": 10.63
+ },
+ {
+  "name": "much_faster_icy",
+  "label": "60% faster, icy road",
+  "hidden_factor": "speed + friction",
+  "speed_factor": 1.6,
+  "friction": 0.2,
+  "clearance_to_camera_car_m": 8.09,
+  "clearance_to_maroon_car_m": 0.0,
+  "min_ttc_s": 0.1,
+  "min_ttc_with": "94dede14",
+  "ttc_under_1p5s": true,
+  "collides_with": [
+   "maroon car"
+  ],
+  "crash_time_s": 12.4,
+  "max_shift_from_real_m": 10.76
+ }
+]

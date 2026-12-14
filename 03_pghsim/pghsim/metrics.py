@@ -40,7 +40,8 @@ class EventLog:
     """Collects events over a rollout."""
 
     def __init__(self):
-        self.collisions = []      # (step, id_a, id_b)
+        self.collisions = []      # (step, id_a, id_b) overlaps involving a simulated agent
+        self.contacts = []        # (step, id_a, id_b) overlaps between two recorded agents (annotation tolerance)
         self.ttc = []             # (step, id_a, id_b, ttc)
         self.hard_brakes = []     # (step, id, accel)
         self.offroad = []         # (step, id)
@@ -52,6 +53,7 @@ class EventLog:
         return {
             "collisions": len({(a, b) for _, a, b in self.collisions}),
             "collision_pairs": sorted({f"{a}-{b}" for _, a, b in self.collisions}),
+            "recorded_contact_pairs": len({(a, b) for _, a, b in self.contacts}),
             "min_ttc_s": None if np.isinf(min_ttc) else round(min_ttc, 2),
             "ttc_under_3s_pairs": len({(a, b) for _, a, b, t in self.ttc if t < 3.0}),
             "ttc_under_1p5s_pairs": len({(a, b) for _, a, b, t in self.ttc if t < 1.5}),
@@ -62,8 +64,14 @@ class EventLog:
         }
 
 
-def check_step(step, snap, prev_speed, roadmap, log: EventLog, dt, check_lanes=True):
-    """snap: list of dict states of valid agents at this step."""
+def check_step(step, snap, prev_speed, roadmap, log: EventLog, dt, check_lanes=True, controlled=()):
+    """snap: list of dict states of valid agents at this step.
+
+    An overlap counts as a collision only if a simulated (controlled) agent is involved.
+    Overlaps between two recorded agents cannot be real crashes in a log without crashes;
+    they come from box tolerance (mirrors, turning trucks) and are logged as contacts.
+    """
+    snap = [s for s in snap if s["kind"] != "device"]
     movers = [s for s in snap if s["kind"] != "static" and not s.get("parked", False)]
     allbox = [s for s in snap]
     # collisions: only pairs involving a moving road user
@@ -74,7 +82,11 @@ def check_step(step, snap, prev_speed, roadmap, log: EventLog, dt, check_lanes=T
             if np.hypot(a["x"] - b["x"], a["y"] - b["y"]) > 10:
                 continue
             if collision(a, b):
-                log.collisions.append((step, *sorted((a["id"], b["id"]))))
+                pair = (step, *sorted((a["id"], b["id"])))
+                if a["id"] in controlled or b["id"] in controlled:
+                    log.collisions.append(pair)
+                else:
+                    log.contacts.append(pair)
     # TTC between moving road users and vehicles (parked included)
     vehs = [s for s in snap if s["kind"] in ("vehicle", "cyclist", "pedestrian")]
     for i, a in enumerate(movers):

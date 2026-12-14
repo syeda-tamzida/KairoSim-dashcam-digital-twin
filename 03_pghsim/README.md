@@ -6,8 +6,15 @@ and checks every step for collisions, time-to-collision, hard braking and lane k
 view, which is fast enough for thousands of "what if" futures; the 3D world from [Stage 2](../02_omnire/) is the
 realistic view on top.
 
-Status: tested on a synthetic street saved in the exact Argoverse 2 format (9 tests pass). Replaying the real
-Pittsburgh log is the next step. Learned drivers (SMART) will replace the placeholder IDM driver.
+Status: 11 tests pass on a synthetic street saved in the exact Argoverse 2 format. On the real Pittsburgh drive,
+moving vehicles sit inside a lane and point its way 95.3 % of the time, with no vehicle off the road. Learned
+drivers (SMART) will replace the placeholder drivers.
+
+Two rules came from the real log: a rider and their bicycle, wheelchair or stroller are one road user (Argoverse
+boxes them separately), and an overlap between two *recorded* road users is a recorded contact (box tolerance:
+mirrors, turning trucks), not a collision. Only overlaps involving a simulated driver count as collisions.
+`pghsim/whatif.py` adds a driver that follows a recorded path with hidden-factor knobs (speed, road friction,
+distraction, lateral offset); see [Stage 4](../04_whatif/).
 
 ![A driver with a 2 s reaction delay hits the braking car ahead; dashed box = where the real driver stopped](media/synthetic_whatif_crash.jpg)
 

@@ -53,7 +53,8 @@ class Simulator:
                 oa.vx[k], oa.vy[k] = st.v * np.cos(st.yaw), st.v * np.sin(st.yaw)
             snap = [self._snap(a, k) for a in out.agents if a.valid[k]]
             n_before = len(log.collisions)
-            prev_speed = check_step(k, snap, prev_speed, self.map, log, dt, self.check_lanes)
+            prev_speed = check_step(k, snap, prev_speed, self.map, log, dt, self.check_lanes,
+                                    controlled=set(self.policies))
             for _, ia, ib in log.collisions[n_before:]:
                 for aid in (ia, ib):
                     if aid in states and aid not in crashed:
