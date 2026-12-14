@@ -9,6 +9,16 @@ changes lanes, and how a connected and automated vehicle (CAV) should respond.
 *Top: real Argoverse 2 camera and the 3D reconstruction from the same view. Bottom: the street with cars removed,
 and the cars as separate objects.*
 
+## How realistic is the simulation?
+
+The real camera (left) next to the OmniRe 3D simulation rendered from the same camera pose (right), at full
+resolution. Every frame on the right is generated from the 3D model, not copied from the video.
+
+![Real camera vs. OmniRe 3D simulation, side by side](02_omnire/results/figures/real_vs_omnire.webp)
+
+High-quality video (784 x 784 per side, 15.6 s):
+[02_omnire/results/videos/real_vs_omnire_side_by_side.mp4](02_omnire/results/videos/real_vs_omnire_side_by_side.mp4)
+
 ## Stages
 
 | Stage | What it does | Status | Key result |

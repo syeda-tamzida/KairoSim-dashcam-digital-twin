@@ -9,6 +9,12 @@ from the real camera.
 
 Full video: [results/videos/Pittsburgh_OmniRe_3D_world.mp4](results/videos/Pittsburgh_OmniRe_3D_world.mp4)
 
+### Real camera vs. 3D simulation (full resolution)
+
+![Real camera vs. OmniRe 3D simulation](results/figures/real_vs_omnire.webp)
+
+High-quality video: [results/videos/real_vs_omnire_side_by_side.mp4](results/videos/real_vs_omnire_side_by_side.mp4)
+
 ## Data
 
 - Argoverse 2 Sensor Dataset, **validation** log `02678d04-cc9f-3148-9f95-1ba66347dff9` (Pittsburgh): 156 frames,
@@ -57,7 +63,7 @@ Scores are on the training views (no held-out frames) and come from
 | `scripts/prepare_pittsburgh.sh` | downloads only this log (1.1 GB), preprocesses it, makes sky masks |
 | `scripts/make_sky_masks.py` | SegFormer-B5 sky masks without drivestudio's 2021 environment |
 | `scripts/train_pittsburgh.sh` | test run, full run or resume, in the background |
-| `scripts/make_results_video.sh` | the labelled 2 x 2 video |
+| `scripts/make_results_video.sh` | the labelled 2 x 2 video and the full-resolution side-by-side |
 | `configs/omnire_pgh.yaml` | training config used here |
 | `results/videos/` | drivestudio's renders at step 30,000: real (`gt`), full render, background, vehicles (`RigidNodes`), pedestrians (`DeformableNodes`), all moving objects (`Dynamic`) |
 | `results/figures/` | stills from the 2,000-step test and the final model |

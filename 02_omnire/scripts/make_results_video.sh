@@ -13,3 +13,11 @@ ffmpeg -loglevel error -y \
 [a][b]hstack[top];[c][d]hstack[bot];[top][bot]vstack,format=yuv420p" \
   -r 10 -c:v libx264 -preset veryfast -crf 20 "$OUT"
 echo "wrote $OUT"
+
+# Full-resolution real vs. render, side by side
+SBS="${OUT%.mp4}_side_by_side.mp4"
+sl(){ echo "pad=784:840:0:56:color=0x1b1e23,drawtext=fontfile=$F:text='$1':fontcolor=white:fontsize=30:x=(w-tw)/2:y=13"; }
+ffmpeg -loglevel error -y -i "$V/full_set_${STEP}_gt_rgbs.mp4" -i "$V/full_set_${STEP}_rgbs.mp4" \
+  -filter_complex "[0:v]$(sl 'Real camera')[a];[1:v]$(sl 'OmniRe 3D simulation')[b];[a][b]hstack,format=yuv420p" \
+  -r 10 -c:v libx264 -preset slow -crf 18 "$SBS"
+echo "wrote $SBS"
