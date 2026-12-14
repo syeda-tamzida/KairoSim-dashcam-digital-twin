@@ -16,8 +16,11 @@ that moment; the red ring marks the impact.*
   the driver look away before a crash?". The agent runs the simulator (up to 4 times, e.g. to find a
   threshold) through a `run_scenario` tool, then explains: who crashed, when, how fast, how close.
   It says so when a request is outside what the scene can change.
-- **3D views**: orbit, from above, the camera car's dashcam, following the white SUV; timeline and playback
-  speed; the real drive shown as a ghost; live speed and gap to the maroon car.
+- **The real street in 3D**: the OmniRe reconstruction of the street (848,639 Gaussian splats: road, buildings, poles)
+  with the simulated cars driving through it; a toggle switches to the plain HD-map view.
+- **3D views**: behind the camera car (default; closest to how the street was filmed), orbit, from above, the
+  camera car's dashcam, following the white SUV; timeline and playback speed; the real drive shown as a ghost;
+  live speed and gap to the maroon car.
 - **Settings and ten ready-made futures** (precomputed, so the page works before the simulator has loaded).
 
 ## How it is built
@@ -28,9 +31,10 @@ that moment; the red ring marks the impact.*
 | Road users | all 60 recorded road users; camera car, maroon car, white SUV and pedestrian `dfaf0eb4` are simulated, the rest replay |
 | Simulator | `03_pghsim` (`reactive.py`, `web_api.py`) running in Pyodide 0.26.4 with numpy and shapely, about 0.4 s per run natively |
 | Agent | Claude through the page's `sample` capability, with one tool (`run_scenario`); the visitor is asked for consent on first use |
-| 3D | three.js 0.160 (MIT, in `lib/`) |
+| 3D | three.js 0.160 and GaussianSplats3D 0.4.7 (both MIT, in `lib/`) |
+| Real street | `scripts/export_splat.py`: OmniRe background Gaussians (stage 2), moved into the page's coordinates on the CPU, top 848,639 by visibility, `.splat` format; stored as gzip + base64 in `street_part1.txt`, `street_part2.txt` because the page host serves text, not `.splat` |
 
-Checks: the browser engine gives the same results as the stage 5 code (e.g. the distracted-driver crash at
+Checks: the scanned street lines up with the HD map (97 % of the camera car's path has scanned road within 0.5 m; scanned ground within about 0.15 m of the map's ground height); the browser engine gives the same results as the stage 5 code (e.g. the distracted-driver crash at
 8.34 m/s, the icy-road CAV stopping 3.35 m short); the precomputed futures are identical when rebuilt; the
 page keeps working without WebGL (no 3D, everything else).
 
@@ -41,7 +45,8 @@ page keeps working without WebGL (no 3D, everything else).
 | `index.html` | the page (3D view, agent, settings) |
 | `scene.json`, `scene_states.json`, `py_src.json`, `presets.json` | data the page loads; rebuild with `scripts/make_web_data.py <av2 log folder> .` |
 | `scripts/build_scene.py` | street, terrain and road users for the 3D view |
-| `lib/` | three.js and OrbitControls |
+| `lib/` | three.js, OrbitControls, GaussianSplats3D |
+| `street_part1.txt`, `street_part2.txt` | the street scan (gzip + base64), from `scripts/export_splat.py` |
 
-Limits: buildings and trees are not modelled (the HD map has none); road users are simple shapes; the
-photoreal look of stage 7 is not in the browser yet.
+Limits: the street was filmed from one drive, so it looks right from road level and scattered from high
+above; cars and people are simple shapes, not the scanned ones; about 35 MB to download.

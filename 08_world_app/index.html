@@ -60,7 +60,8 @@ button{cursor:pointer}
   <div class="loading" id="loading">Loading the street…</div>
   <div class="hud" id="hud"></div>
   <div class="views" role="group" aria-label="Camera">
-    <button data-v="orbit" aria-pressed="true">Orbit</button>
+    <button data-v="chase" aria-pressed="true">Behind car</button>
+    <button data-v="orbit" aria-pressed="false">Orbit</button>
     <button data-v="top" aria-pressed="false">Above</button>
     <button data-v="dash" aria-pressed="false">Dashcam</button>
     <button data-v="suv" aria-pressed="false">Follow SUV</button>
@@ -72,6 +73,7 @@ button{cursor:pointer}
     <span class="time" id="time">0.0 s</span>
     <select id="speed" aria-label="Playback speed"><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option></select>
     <label class="lbl"><input type="checkbox" id="ghost" checked> real drive as ghost</label>
+    <label class="lbl"><input type="checkbox" id="real" disabled> real street (3D scan) <span id="realPct"></span></label>
   </div>
 </section>
 
@@ -135,14 +137,15 @@ details summary{cursor:pointer;font-family:"Barlow Condensed";font-size:22px}
     <div class="pre ex" id="pre"></div>
   </div>
   <div class="foot">
-    Street geometry and every road user come from one Argoverse 2 drive in Pittsburgh (CC BY-NC-SA 4.0); buildings are not modelled. Four road users react to each other (camera car, maroon car, white SUV, one pedestrian); the rest replay the recording. Probabilities for this scene: a human driver crashes in about 2.6 % of plausible variations, an automated camera car in under 0.4 %.
+    The street is a 3D reconstruction (OmniRe, Gaussian splatting) of one Argoverse 2 drive in Pittsburgh (CC BY-NC-SA 4.0); the plain map view shows the HD map only. Cars and people are simple shapes moved by the simulator. Four road users react to each other (camera car, maroon car, white SUV, one pedestrian); the rest replay the recording. Probabilities for this scene: a human driver crashes in about 2.6 % of plausible variations, an automated camera car in under 0.4 %.
     Method, code and checks: <a href="https://github.com/syeda-tamzida/dashcam-digital-twin">github.com/syeda-tamzida/dashcam-digital-twin</a>
   </div>
 </aside>
 </main>
 
+<script type="importmap">{"imports":{"three":"./lib/three.module.min.js"}}</script>
 <script type="module">
-import * as THREE from './lib/three.module.min.js';
+import * as THREE from 'three';
 import { OrbitControls } from './lib/OrbitControls.js';
 {
 const $ = id => document.getElementById(id);
@@ -183,6 +186,7 @@ scene.add(sun, sun.target);
 function resize() { const r = canvas.parentElement.getBoundingClientRect(); if (!renderer) return; renderer.setSize(r.width, r.height, false); camera.aspect = r.width / r.height; camera.updateProjectionMatrix(); }
 new ResizeObserver(resize).observe(canvas.parentElement);
 
+const mapGroup = new THREE.Group(); scene.add(mapGroup);
 let MAR_L = 4.7, S, PRESETS, terrain, zAt, actors = {}, ghosts = {}, current = null, markers = [];
 const mat = (c, o = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.6, metalness: 0.1, ...o });
 
@@ -239,7 +243,7 @@ function dashes(pts, on, off) {
   if (draw && cur.length > 1) out.push(cur); return out;
 }
 function buildRoad() {
-  for (const d of S.drivable) scene.add(flatPoly(d, '#3b3e43', 0.04));
+  for (const d of S.drivable) mapGroup.add(flatPoly(d, '#3b3e43', 0.04));
   const yellow = [], white = [];
   const seen = new Set();
   for (const ln of S.lanes) for (const [pts, t] of [[ln.left, ln.lm], [ln.right, ln.rm]]) {
@@ -249,7 +253,7 @@ function buildRoad() {
     else if (/DASHED_WHITE|DASH_SOLID_WHITE/.test(t)) white.push(...dashes(pts, 3, 6));
     else if (/SOLID_WHITE|DOUBLE_SOLID_WHITE/.test(t)) white.push(pts);
   }
-  scene.add(ribbons(yellow, '#f2c31b', 0.13, 0.07), ribbons(white, '#f4f4f0', 0.14, 0.07));
+  mapGroup.add(ribbons(yellow, '#f2c31b', 0.13, 0.07), ribbons(white, '#f4f4f0', 0.14, 0.07));
   const stripes = [];
   for (const c of S.crosswalks) {
     const n = c.length / 2, e1 = c.slice(0, n), e2 = c.slice(n).reverse();
@@ -261,7 +265,7 @@ function buildRoad() {
       stripes.push([lp(a1, b1, t0), lp(a1, b1, t1), lp(a2, b2, t1), lp(a2, b2, t0)]);
     }
   }
-  for (const q of stripes) scene.add(flatPoly(q, '#ecebe6', 0.08));
+  for (const q of stripes) mapGroup.add(flatPoly(q, '#ecebe6', 0.08));
 }
 
 // ---------------- road users ----------------
@@ -296,6 +300,13 @@ function person(color, bike) {
   g.add(body, legs, head);
   if (bike) { const f = new THREE.Mesh(new THREE.BoxGeometry(1.7, 0.08, 0.55), mat('#222')); f.position.z = 0.45; g.add(f); g.children[0].position.z = 1.25; g.children[2].position.z = 1.85; }
   g.traverse(o => { if (o.isMesh) o.castShadow = true; }); return g;
+}
+let blobTex = null;
+function blob(L, W) {
+  if (!blobTex) { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), g = x.createRadialGradient(32, 32, 4, 32, 32, 32);
+    g.addColorStop(0, 'rgba(0,0,0,.55)'); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(0, 0, 64, 64); blobTex = new THREE.CanvasTexture(c); }
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(L * 1.25, W * 1.6), new THREE.MeshBasicMaterial({ map: blobTex, transparent: true, depthWrite: false }));
+  m.position.z = 0.06; m.renderOrder = 2; return m;
 }
 function makeActor(a, k) {
   const id = a.id;
@@ -338,7 +349,7 @@ function applyResult(r) {
   showOutcome(r); syncSliders(r.settings);
 }
 function place(obj, p, z0) { obj.position.set(p[0], p[1], z0); obj.rotation.set(0, 0, p[2]); }
-let t = 0, playing = false, speed = 1, view = 'orbit', FOCUS = [0, 0, 0, 1, 0]; const labels = [];
+let t = 0, playing = false, speed = 1, view = 'chase', FOCUS = [0, 0, 0, 1, 0]; const labels = [];
 function update() {
   for (const a of S.agents) {
     const o = actors[a.id]; if (!o) continue;
@@ -368,7 +379,8 @@ function setView(v) {
   const [cx, cy, cz, hx, hy] = FOCUS;
   if (v === 'orbit') { camera.position.set(cx - hx * 40 - hy * 30, cy - hy * 40 + hx * 30, cz + 32); controls.target.set(cx, cy, cz); }
   if (v === 'top') { camera.position.set(cx + 0.01, cy, cz + 120); controls.target.set(cx, cy, cz); }
-  labels.forEach(l => l.visible = v !== 'dash');
+  labels.forEach(l => l.visible = v !== 'dash' && !(v === 'chase' && l.userData.id === 'AV'));
+  if (v === 'chase' || v === 'dash' || v === 'suv') chase();
   controls.update();
 }
 function chase() {
@@ -376,6 +388,11 @@ function chase() {
     const p = poseAt(curTracks.AV || S.agents[0].tr, t); if (!p) return;
     const z = zAt(p[0], p[1]); camera.position.set(p[0] + Math.cos(p[2]) * 1.2, p[1] + Math.sin(p[2]) * 1.2, z + 1.55);
     camera.lookAt(p[0] + Math.cos(p[2]) * 30, p[1] + Math.sin(p[2]) * 30, z + 0.6 + zAt(p[0] + Math.cos(p[2]) * 30, p[1] + Math.sin(p[2]) * 30) - z);
+  } else if (view === 'chase') {
+    const p = poseAt(curTracks.AV || S.agents[0].tr, t); if (!p) return;
+    const z = zAt(p[0], p[1]), c = Math.cos(p[2]), s = Math.sin(p[2]);
+    camera.position.set(p[0] - c * 11, p[1] - s * 11, z + 3.8);
+    camera.lookAt(p[0] + c * 14, p[1] + s * 14, zAt(p[0] + c * 14, p[1] + s * 14) + 0.8);
   } else if (view === 'suv') {
     const tr = curTracks['d73dc255'], p = poseAt(tr, t) || tr.find(Boolean); if (!p) return;
     const z = zAt(p[0], p[1]); camera.position.set(p[0] - Math.cos(p[2]) * 12, p[1] - Math.sin(p[2]) * 12, z + 6);
@@ -462,6 +479,40 @@ async function runAndShow(settings, label) {
   catch (e) { $('eng').textContent = e.message; throw e; }
 }
 
+// ---------------- real street: the OmniRe reconstruction as Gaussian splats ----------------
+let street = null; const STREET_TEXT_BYTES = 34903284;
+function showReal(on) { if (street) street.visible = on; mapGroup.visible = !on; scene.fog.near = on ? 200 : 140; }
+async function streetBytes() {
+  // the street is stored as gzip, in two base64 text parts (the host serves text, not .splat files)
+  const parts = ['street_part1.txt', 'street_part2.txt'], TOTAL = STREET_TEXT_BYTES; let got = 0;
+  const texts = [];
+  for (const p of parts) {
+    const r = await fetch(p); if (!r.ok) throw new Error(p + ': ' + r.status);
+    const rd = r.body.getReader(), dec = new TextDecoder(); let txt = '';
+    for (;;) { const { done, value } = await rd.read(); if (done) break; got += value.length; txt += dec.decode(value, { stream: true });
+      $('realPct').textContent = `(${Math.min(99, Math.round(got / TOTAL * 100))} % of ${(TOTAL / 1e6).toFixed(0)} MB)`; }
+    texts.push(txt + dec.decode());
+  }
+  $('realPct').textContent = '(unpacking…)';
+  const bins = texts.map(t => { const b = atob(t), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; });
+  const stream = new Blob(bins).stream().pipeThrough(new DecompressionStream('gzip'));
+  return await new Response(stream).arrayBuffer();
+}
+async function loadStreet() {
+  if (!renderer) return;
+  try {
+    $('realPct').textContent = '(loading…)';
+    const GS = await import('./lib/gaussian-splats-3d.module.js');
+    const bytes = await streetBytes();
+    $('realPct').textContent = '(preparing…)';
+    street = new GS.DropInViewer({ sharedMemoryForWorkers: false, gpuAcceleratedSort: false, antialiased: true, dynamicScene: false, sphericalHarmonicsDegree: 0 });
+    const buf = await GS.SplatLoader.loadFromFileData(bytes, 5, 0, true);
+    await street.viewer.addSplatBuffers([buf], [{ splatAlphaRemovalThreshold: 5 }], true, false, false, false, false);
+    scene.add(street); $('real').disabled = false; $('real').checked = true; $('realPct').textContent = ''; showReal(true);
+  } catch (e) { console.warn(e); $('realPct').textContent = '(could not load here)'; }
+}
+$('real').addEventListener('change', e => showReal(e.target.checked));
+
 // ---------------- AI agent ----------------
 const SYSTEM = `You are the guide of an interactive 3D traffic scene rebuilt from one real drive in Pittsburgh (Argoverse 2). A traffic simulator can replay the scene with changed settings. Your job: turn the visitor's what-if into settings, run the simulator with the run_scenario tool, and explain what happened.
 
@@ -537,10 +588,10 @@ buildSliders();
   const [sj, pj] = await Promise.all([fetch('scene.json').then(r => r.json()), fetch('presets.json').then(r => r.json())]);
   S = sj; PRESETS = pj; zAt = makeZ(S.terrain); MAR_L = S.agents.find(a => a.id === '94dede14').L;
   $('scrub').max = S.steps - 1;
-  scene.add(makeTerrain(S.terrain)); buildRoad();
+  mapGroup.add(makeTerrain(S.terrain)); buildRoad();
   S.agents.forEach((a, k) => {
-    const o = makeActor(a, k); if (!o) return; actors[a.id] = o; scene.add(o);
-    if (NAMES[a.id]) { const l = label(NAMES[a.id], { AV: '#1e6fd9', '94dede14': '#b0304a', d73dc255: '#f3f2ee', dfaf0eb4: '#ffb81c' }[a.id]); l.position.z = a.kind === 'pedestrian' ? 2.6 : 3.0; o.add(l); labels.push(l); ghosts[a.id] = ghostOf(a); scene.add(ghosts[a.id]); }
+    const o = makeActor(a, k); if (!o) return; o.add(blob(Math.max(a.L, 0.6), Math.max(a.W, 0.6))); actors[a.id] = o; scene.add(o);
+    if (NAMES[a.id]) { const l = label(NAMES[a.id], { AV: '#1e6fd9', '94dede14': '#b0304a', d73dc255: '#f3f2ee', dfaf0eb4: '#ffb81c' }[a.id]); l.position.z = a.kind === 'pedestrian' ? 2.6 : 3.0; l.userData.id = a.id; o.add(l); labels.push(l); ghosts[a.id] = ghostOf(a); scene.add(ghosts[a.id]); }
   });
   { // focus: where the camera car meets the queue and the SUV, heading along the camera car's path
     const tr = S.agents.find(a => a.id === 'AV').tr.filter(Boolean), e = tr[tr.length - 1], b = tr[Math.floor(tr.length * 0.55)];
@@ -549,10 +600,10 @@ buildSliders();
     sun.target.position.set(FOCUS[0], FOCUS[1], FOCUS[2]); sun.position.set(FOCUS[0] - 60, FOCUS[1] - 40, FOCUS[2] + 90);
   }
   $('pre').innerHTML = PRESETS.map((p, i) => `<button data-i="${i}" aria-pressed="${i === 0}">${esc(p.label)}</button>`).join('');
-  applyResult({ ...PRESETS[0] }); resize(); setView('orbit');
+  applyResult({ ...PRESETS[0] }); resize(); setView('chase');
   if (renderer) $('loading').remove(); else $('loading').textContent = 'This browser cannot show 3D (WebGL is off). The agent, settings and outcomes still work.';
   requestAnimationFrame(loop);
-  initAgent(); loadEngine();
+  initAgent(); loadEngine(); loadStreet();
 })().catch(e => { $('loading').textContent = 'Could not load the street: ' + e.message; });
 }
 </script>
