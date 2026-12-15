@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Render the simulated futures in the 3D twin and write the Cosmos input clips.
-#   cd /workspace && bash futures_bundle/run_render.sh            (all five futures, ~15 min)
+#   cd /workspace && bash futures_bundle/run_render.sh            (all ten futures)
 #   cd /workspace && bash futures_bundle/run_render.sh recorded,distracted   (pilot only)
 set -euo pipefail
 B=/workspace/futures_bundle

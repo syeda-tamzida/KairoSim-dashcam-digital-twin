@@ -6,7 +6,7 @@ set -euo pipefail
 LOG=${1:?processed log folder}
 HERE=$(cd "$(dirname "$0")/.." && pwd)
 T=$(mktemp -d); B=$T/futures_bundle; mkdir -p $B/meta
-cp "$HERE"/scripts/{render_futures_omnire.py,compose.py,check_video.py,setup_pod.sh,setup_cosmos.sh,run_render.sh,run_cosmos.sh,POD_STEPS.txt} $B/
+cp "$HERE"/scripts/{render_futures_omnire.py,compose.py,check_video.py,setup_pod.sh,setup_cosmos.sh,run_render.sh,run_cosmos.sh,run_all.sh,pipeline.sh,POD_STEPS.txt} $B/
 cp -r "$HERE"/futures "$HERE"/specs $B/
 cp "$HERE"/../02_omnire/configs/omnire_pgh.yaml $B/
 cp -r "$LOG"/ego_pose $B/meta/; cp "$LOG"/instances/instances_info.json $B/meta/

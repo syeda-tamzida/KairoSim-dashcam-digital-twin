@@ -23,9 +23,10 @@ distracted-driver crash made photoreal and checked.**
 
 ![Distracted crash: twin vs photoreal](results/figures/distracted_twin_vs_photoreal.webp)
 
-**Next:** switch off the render-following controls where the twin is unreliable (a mask from the depth map or the
-maroon car's box), so the video model paints the car from depth and the prompt alone; then the icy-road and
-pedestrian futures. Videos: `results/videos/` (`compare_*.mp4` are side by side).
+**Next run (prepared):** all ten futures of the what-if page, 93 frames each (5.2-14.4 s, one Cosmos pass). Where the
+camera has left its recorded path, pixels closer than 8 m get no render-following control (mask from the twin's
+depth), so the video model paints them from depth and the prompt; one command (`scripts/run_all.sh`) runs
+everything in the background. Videos: `results/videos/` (`compare_*.mp4` are side by side).
 
 ## Problems met on the GPU run, and fixes (all in the scripts)
 
@@ -53,7 +54,7 @@ simulated future (stage 5/6) ──► 3D twin render (OmniRe) + its depth ─�
 
 | Future | What changes | Outcome in the simulation |
 |---|---|---|
-| `recorded` | nothing (the real drive) | no collision; scored against the real camera |
+| `real` | nothing (the real drive) | no collision; scored against the real camera |
 | `distracted` | camera car driver looks away for 2.6 s | camera car hits maroon car at 8.3 m/s |
 | `ice_human` | friction 0.15, human driver | camera car hits maroon car at 2.7 m/s |
 | `ice_cav` | friction 0.15, automated camera car that knows the road is icy | stops 3.4 m short |

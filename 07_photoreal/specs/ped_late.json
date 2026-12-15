@@ -1,15 +1,17 @@
 {
  "name": "ped_late",
- "prompt": "A dashcam video recorded from a car driving on a sunny winter afternoon in Pittsburgh. The car drives on a two-lane asphalt street with a double yellow center line across an old rust-brown steel truss bridge. Wooden utility poles and many power lines run overhead, red-brick apartment towers and a beige low building stand ahead, and traffic lights hang over the intersection. A silver sedan is parked on the left. A maroon sedan ahead slows down and stops at the red light. Photorealistic, natural daylight, clear blue sky, sharp details. The dashcam car stops behind the maroon sedan while a white SUV turning past on the left slows down to let a pedestrian cross.",
+ "prompt": "A dashcam video recorded from a car driving on a sunny winter afternoon in Pittsburgh. The car drives on a two-lane asphalt street with a double yellow center line across an old rust-brown steel truss bridge toward an intersection. Wooden utility poles and many power lines run overhead, red-brick apartment towers and a beige low building stand ahead, and traffic lights hang over the intersection. A maroon sedan ahead slows down and stops at the red light; a white SUV turns past on the left and pedestrians walk near the crosswalk. Photorealistic, natural daylight, clear blue sky, sharp details. The dashcam car stops behind the maroon sedan while the white SUV turning past on the left slows down to let a pedestrian cross.",
  "video_path": "@R@/ped_late_rgb.mp4",
  "guidance": 3,
  "resolution": "720",
  "seed": 2025,
  "vis": {
-  "control_weight": 0.5
+  "control_weight": 0.5,
+  "mask_path": "@R@/ped_late_mask.mp4"
  },
  "edge": {
-  "control_weight": 0.6
+  "control_weight": 0.6,
+  "mask_path": "@R@/ped_late_mask.mp4"
  },
  "depth": {
   "control_path": "@R@/ped_late_depth.mp4",

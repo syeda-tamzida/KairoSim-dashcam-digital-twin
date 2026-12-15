@@ -73,8 +73,13 @@ def clean(settings: dict) -> tuple[dict, list]:
 
 
 def run(settings_json: str) -> str:
+    return json.dumps(simulate(json.loads(settings_json or "{}"))[1])
+
+
+def simulate(settings: dict):
+    """Runs the scene with these settings; returns (simulated scenario, result dict)."""
     sc = _SC
-    f, notes = clean(json.loads(settings_json or "{}"))
+    f, notes = clean(settings)
     mu = f["friction"]
     cam = DriverParams(**{**CAM_FIT, "reaction_time": f["cam_reaction"], "v0": f["cam_speed"], "friction": mu,
                           "friction_aware": f["cam_friction_aware"],
@@ -116,4 +121,4 @@ def run(settings_json: str) -> str:
            "min_ttc": None if tmin is None else {"s": round(tmin[0], 2), "between": " + ".join(
                sorted((NAMES.get(tmin[1], "road user " + tmin[1]), NAMES.get(tmin[2], "road user " + tmin[2]))))},
            "camera_car_speed": speed_cam, "tracks": tracks, "dt": sc.dt}
-    return json.dumps(res)
+    return out, res

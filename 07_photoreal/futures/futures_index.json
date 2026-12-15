@@ -1,37 +1,52 @@
 [
  {
-  "name": "recorded",
+  "name": "real",
   "label": "The real drive",
-  "outcome": "no collision",
-  "impact_speed": null,
-  "gap_cam_maroon": 4.43
+  "outcome": "no collision"
  },
  {
   "name": "distracted",
-  "label": "Camera car driver looks away for 2.6 s",
-  "outcome": "camera car + maroon car",
-  "impact_speed": 8.34,
-  "gap_cam_maroon": 0.0
+  "label": "Driver looks away for 2.6 s",
+  "outcome": "camera car + maroon car 30 km/h at 11.0 s"
  },
  {
-  "name": "ice_human",
-  "label": "Icy road, human driver (1.4 s reaction)",
-  "outcome": "camera car + maroon car",
-  "impact_speed": 2.67,
-  "gap_cam_maroon": 0.0
+  "name": "ice",
+  "label": "Icy road",
+  "outcome": "camera car + maroon car 10 km/h at 12.8 s"
  },
  {
   "name": "ice_cav",
-  "label": "Icy road, automated camera car that knows the road is icy (0.2 s reaction)",
-  "outcome": "no collision",
-  "impact_speed": null,
-  "gap_cam_maroon": 3.35
+  "label": "Icy road, automated camera car",
+  "outcome": "no collision"
+ },
+ {
+  "name": "rain",
+  "label": "Wet road, driver looks away 1.8 s",
+  "outcome": "no collision"
  },
  {
   "name": "ped_late",
-  "label": "Pedestrian starts walking 2 s later (the SUV yields)",
-  "outcome": "no collision",
-  "impact_speed": null,
-  "gap_cam_maroon": 4.43
+  "label": "Pedestrian 2 s late (SUV yields)",
+  "outcome": "no collision"
+ },
+ {
+  "name": "ped_late_noyield",
+  "label": "Pedestrian 2 s late, SUV does not yield",
+  "outcome": "pedestrian + white SUV 9 km/h at 10.3 s"
+ },
+ {
+  "name": "ped_very_late",
+  "label": "Pedestrian 4 s late",
+  "outcome": "pedestrian + white SUV 10 km/h at 11.3 s"
+ },
+ {
+  "name": "speeding",
+  "label": "Camera car wants 15 m/s",
+  "outcome": "no collision"
+ },
+ {
+  "name": "suv_fast",
+  "label": "White SUV 50 % faster",
+  "outcome": "no collision"
  }
 ]

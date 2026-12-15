@@ -141,8 +141,9 @@ def main():
     ap.add_argument("--futures", required=True)
     ap.add_argument("--out", required=True)
     ap.add_argument("--only", default="", help="comma-separated future names (default: all)")
-    ap.add_argument("--first", type=int, default=35, help="first frame of the Cosmos clip")
-    ap.add_argument("--last", type=int, default=155, help="last frame of the Cosmos clip (inclusive)")
+    ap.add_argument("--first", type=int, default=51, help="first frame of the Cosmos clip (93 frames: one Cosmos pass)")
+    ap.add_argument("--last", type=int, default=143, help="last frame of the Cosmos clip (inclusive)")
+    ap.add_argument("--near", type=float, default=8.0, help="m: closer than this, the render is not trusted once the camera has left its recorded path")
     ap.add_argument("--crop_y", type=int, default=310, help="top row of the 16:9 crop in the rendered frame")
     a = ap.parse_args()
     os.makedirs(os.path.join(a.out, "cosmos"), exist_ok=True)
@@ -194,13 +195,29 @@ def main():
         keep = [i for i, c in enumerate(cam_ids) if c == cam_ids[0]]       # front camera only
         rgb = [to_u8(res["rgbs"][i]) for i in keep]
         dep = [res["depths"][i] for i in keep]
-        gt = [to_u8(res["gt_rgbs"][i]) for i in keep] if name == "recorded" and "gt_rgbs" in res else None
+        gt = [to_u8(res["gt_rgbs"][i]) for i in keep] if name in ("real", "recorded") and "gt_rgbs" in res else None
         del res
         gc.collect()
         imageio.mimsave(os.path.join(a.out, f"omnire_{name}.mp4"), [f[:f.shape[0]//2*2, :f.shape[1]//2*2] for f in rgb], fps=10, macro_block_size=1)
         win = range(a.first, min(a.last, len(rgb) - 1) + 1)
         imageio.mimsave(os.path.join(a.out, "cosmos", f"{name}_rgb.mp4"), [crop(rgb[f], a.crop_y) for f in win], fps=10)
         imageio.mimsave(os.path.join(a.out, "cosmos", f"{name}_depth.mp4"), [crop(depth_u8(dep[f]), a.crop_y) for f in win], fps=10)
+        # control mask for Cosmos: white = follow the render, black = paint freely. The render is not trusted
+        # close to the camera once the camera has moved off the path it was recorded on (the scan never saw that view).
+        masks = []
+        for f in win:
+            k = f + off
+            dd = ego_delta[k] if ego_delta and 0 <= k < len(ego_delta) and ego_delta[k] else (0.0, 0.0, 0.0)
+            m = np.full(np.asarray(dep[f]).squeeze().shape, 255, np.uint8)
+            if np.hypot(dd[0], dd[1]) > 0.5:
+                d = np.asarray(dep[f]).squeeze()
+                bad = ((d > 0.5) & (d < a.near)).astype(np.uint8)
+                bad = cv2.dilate(bad, np.ones((31, 31), np.uint8))
+                m[bad > 0] = 0
+            masks.append(crop(np.repeat(m[..., None], 3, axis=2), a.crop_y))
+        imageio.mimsave(os.path.join(a.out, "cosmos", f"{name}_mask.mp4"), masks, fps=10)
+        free = float(np.mean([(mm[..., 0] < 128).mean() for mm in masks]))
+        print(f"  mask: {free * 100:.1f} % of pixels left to the video model")
         if gt is not None:
             imageio.mimsave(os.path.join(a.out, "cosmos", "real_crop.mp4"), [crop(gt[f], a.crop_y) for f in win], fps=10)
         print(f"  wrote {len(rgb)} frames; Cosmos clip frames {win.start}-{win.stop - 1}")

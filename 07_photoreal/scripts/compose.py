@@ -58,23 +58,23 @@ def main(ren, out, names):
             continue
         twin = read(os.path.join(ren, f"{n}_rgb.mp4"))
         cos = read(gen)
-        k = min(len(twin), len(cos), len(real) if real is not None and n == "recorded" else 10 ** 9)
+        k = min(len(twin), len(cos), len(real) if real is not None and n in ("real", "recorded") else 10 ** 9)
         if len(cos) != len(twin):
             print(f"note: {n}: Cosmos gave {len(cos)} frames for {len(twin)} input frames; using the first {k}")
         frames = []
         for i in range(k):
             row = [label(twin[i], "3D twin (OmniRe)"), label(cos[i], "Photoreal (Cosmos-Transfer2.5)")]
-            if n == "recorded" and real is not None:
+            if n in ("real", "recorded") and real is not None:
                 row = [label(real[i], "Real camera")] + row
             frames.append(np.concatenate(row, axis=1))
         imageio.mimsave(os.path.join(out, f"compare_{n}.mp4"), frames, fps=10, macro_block_size=1)
-        if n == "recorded" and real is not None:
+        if n in ("real", "recorded") and real is not None:
             table = {"frames": k,
                      "psnr_twin_vs_real_db": round(float(np.mean([psnr(twin[i], real[i]) for i in range(k)])), 2),
                      "psnr_cosmos_vs_real_db": round(float(np.mean([psnr(cos[i], real[i]) for i in range(k)])), 2)}
         print("wrote", f"compare_{n}.mp4")
     if table:
-        json.dump(table, open(os.path.join(out, "fidelity_recorded.json"), "w"), indent=1)
+        json.dump(table, open(os.path.join(out, "fidelity_real.json"), "w"), indent=1)
         print("fidelity (real drive, 640x360):", table)
 
 
