@@ -4,6 +4,8 @@ Rebuilding a real Pittsburgh street in 3D from driving video, separating every c
 objects, and simulating alternative futures on it: what happens if a driver reacts later, brakes harder or
 changes lanes, and how a connected and automated vehicle (CAV) should respond.
 
+**▶ [All videos (26), grouped and explained](VIDEOS.md)**, from the 3D rebuild to the photoreal futures.
+
 ![Real camera, OmniRe 3D world, street only, cars only](02_omnire/results/figures/preview.gif)
 
 *Top: real Argoverse 2 camera and the 3D reconstruction from the same view. Bottom: the street with cars removed,
