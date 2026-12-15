@@ -1,4 +1,4 @@
-# Videos
+# KairoSim: videos
 
 Every video of the project, grouped by what it shows. Click a picture to open the video on GitHub (it plays there; if not, use **Download raw file**). To watch them all in one page, open [`videos.html`](videos.html) from a downloaded copy of the repository, or on the project site if it is switched on.
 

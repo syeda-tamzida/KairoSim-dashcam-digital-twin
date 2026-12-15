@@ -64,7 +64,7 @@ def main():
     missing = [p for p in allv if not os.path.exists(p)]
     assert not missing, missing
     titles = {v: t for _, _, items in SECTIONS for v, t, _ in items}
-    md = ["# Videos", "",
+    md = ["# KairoSim: videos", "",
           "Every video of the project, grouped by what it shows. Click a picture to open the video on GitHub "
           "(it plays there; if not, use **Download raw file**). To watch them all in one page, open "
           "[`videos.html`](videos.html) from a downloaded copy of the repository, or on the project site if it is switched on.", "",
@@ -87,13 +87,13 @@ def main():
                          f"<figcaption><b>{e(t)}</b><span>{e(d)}</span><small>{e(info(v))} · <a href='{REPO}{e(v)}'>on GitHub</a></small></figcaption></figure>")
         cards.append("</div>")
     page = f"""<!DOCTYPE html><html lang=en><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">
-<title>Dashcam digital twin: videos</title><style>
+<title>KairoSim: videos</title><style>
 body{{margin:0;font:16px/1.5 system-ui,sans-serif;background:#f4f2ec;color:#141414}}header{{background:#111;color:#f6f4ef;padding:18px 20px;border-bottom:4px solid #ffb81c}}
 h1{{margin:0;font-size:30px}}header p{{margin:4px 0 0;color:#c9c6be;max-width:75ch}}main{{max-width:1240px;margin:auto;padding:8px 16px 40px}}
 h2{{margin:28px 0 2px}}.i{{margin:0 0 10px;color:#555}}.g{{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr));gap:16px}}
 figure{{margin:0;background:#fff;border-radius:10px;overflow:hidden;box-shadow:0 1px 3px #0002}}video{{width:100%;display:block;background:#000;max-height:420px}}
 figcaption{{padding:10px 12px;display:grid;gap:3px}}figcaption span{{font-size:14px;color:#333}}small{{color:#777}}a{{color:#1e6fd9}}</style></head>
-<body><header><h1>Dashcam digital twin: videos</h1><p>A real Pittsburgh street rebuilt in 3D from one drive, simulated what-if futures, and photoreal versions checked against the simulation.
+<body><header><h1>KairoSim: videos</h1><p>A real Pittsburgh street rebuilt in 3D from one drive, simulated what-if futures, and photoreal versions checked against the simulation.
 Code and method: <a style="color:#ffb81c" href="https://github.com/syeda-tamzida/dashcam-digital-twin">github.com/syeda-tamzida/dashcam-digital-twin</a></p></header><main>{''.join(cards)}</main></body></html>"""
     open("videos.html", "w").write(page)
     print("VIDEOS.md and videos.html:", len(allv), "videos")

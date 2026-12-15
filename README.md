@@ -1,4 +1,6 @@
-# Dashcam video to a 3D digital twin for traffic "what if" simulation
+# KairoSim: From Dashcam Video to Calibrated Traffic Risk Simulation
+
+*Repository: dashcam-digital-twin. A dashcam video turned into a 3D digital twin for traffic "what if" simulation.*
 
 Rebuilding a real Pittsburgh street in 3D from driving video, separating every car and pedestrian into movable
 objects, and simulating alternative futures on it: what happens if a driver reacts later, brakes harder or
