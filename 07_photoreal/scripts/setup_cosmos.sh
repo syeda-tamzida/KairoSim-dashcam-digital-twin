@@ -12,8 +12,9 @@ pip install -q uv
 [ -d cosmos-transfer2.5 ] || GIT_LFS_SKIP_SMUDGE=1 git clone -q https://github.com/nvidia-cosmos/cosmos-transfer2.5.git
 cd cosmos-transfer2.5
 export UV_CACHE_DIR=/workspace/.uv_cache HF_HOME=/workspace/.hf
-uv python install -q
-uv sync -q --extra=cu128
+uv python install -q 3.10
+uv sync -q --python 3.10 --extra=cu128
+uv pip install -q --python .venv/bin/python hf_transfer   # RunPod templates set HF_HUB_ENABLE_HF_TRANSFER=1
 uv tool install -q -U "huggingface_hub[cli]"
 export PATH=$HOME/.local/bin:$PATH
 hf auth whoami >/dev/null 2>&1 || hf auth login

@@ -127,7 +127,7 @@ def crop(img, y0, size=(1280, 720)):
 
 def depth_u8(d, near=1.0, far=80.0):
     """Inverse depth, bright = near (the convention of monocular depth controls)."""
-    d = np.clip(np.asarray(d).squeeze(), near, far)
+    d = np.asarray(d).squeeze(); d = np.clip(np.where(d < 0.5, far, d), near, far)
     inv = (1.0 / d - 1.0 / far) / (1.0 / near - 1.0 / far)
     g = (np.sqrt(inv) * 255).astype(np.uint8)
     return np.repeat(g[..., None], 3, axis=2)
@@ -197,7 +197,7 @@ def main():
         gt = [to_u8(res["gt_rgbs"][i]) for i in keep] if name == "recorded" and "gt_rgbs" in res else None
         del res
         gc.collect()
-        imageio.mimsave(os.path.join(a.out, f"omnire_{name}.mp4"), rgb, fps=10, macro_block_size=1)
+        imageio.mimsave(os.path.join(a.out, f"omnire_{name}.mp4"), [f[:f.shape[0]//2*2, :f.shape[1]//2*2] for f in rgb], fps=10, macro_block_size=1)
         win = range(a.first, min(a.last, len(rgb) - 1) + 1)
         imageio.mimsave(os.path.join(a.out, "cosmos", f"{name}_rgb.mp4"), [crop(rgb[f], a.crop_y) for f in win], fps=10)
         imageio.mimsave(os.path.join(a.out, "cosmos", f"{name}_depth.mp4"), [crop(depth_u8(dep[f]), a.crop_y) for f in win], fps=10)

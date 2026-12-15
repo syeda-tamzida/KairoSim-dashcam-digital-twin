@@ -1,0 +1,1290 @@
+{
+ "reference": "real_crop.mp4",
+ "candidate": "recorded_rgb.mp4",
+ "frames": 121,
+ "detections_ref": 623,
+ "detections_cand": 632,
+ "matched": 565,
+ "agreement_f1": 0.9,
+ "mean_iou_matched": 0.93,
+ "missing_total": 58,
+ "invented_total": 67,
+ "frames_flagged": 77,
+ "flagged_frame_ids": [
+  6,
+  17,
+  18,
+  19,
+  20,
+  23,
+  26,
+  27,
+  29,
+  30,
+  32,
+  33,
+  34,
+  35,
+  36,
+  37,
+  38,
+  40,
+  41,
+  44,
+  45,
+  52,
+  53,
+  54,
+  55,
+  56,
+  58,
+  59,
+  60,
+  61,
+  63,
+  64,
+  70,
+  71,
+  72,
+  74,
+  75,
+  76,
+  77,
+  78,
+  79,
+  80,
+  81,
+  82,
+  84,
+  85,
+  86,
+  87,
+  88,
+  89,
+  90,
+  91,
+  92,
+  93,
+  94,
+  95,
+  96,
+  97,
+  99,
+  100,
+  101,
+  102,
+  103,
+  104,
+  105,
+  109,
+  110,
+  111,
+  112,
+  113,
+  114,
+  115,
+  116,
+  117,
+  118,
+  119,
+  120
+ ],
+ "per_frame": [
+  {
+   "frame": 0,
+   "ref": 0,
+   "cand": 0,
+   "matched": 0,
+   "missing": [],
+   "invented": []
+  },
+  {
+   "frame": 1,
+   "ref": 0,
+   "cand": 0,
+   "matched": 0,
+   "missing": [],
+   "invented": []
+  },
+  {
+   "frame": 2,
+   "ref": 0,
+   "cand": 0,
+   "matched": 0,
+   "missing": [],
+   "invented": []
+  },
+  {
+   "frame": 3,
+   "ref": 0,
+   "cand": 0,
+   "matched": 0,
+   "missing": [],
+   "invented": []
+  },
+  {
+   "frame": 4,
+   "ref": 1,
+   "cand": 1,
+   "matched": 1,
+   "missing": [],
+   "invented": []
+  },
+  {
+   "frame": 5,
+   "ref": 0,
+   "cand": 0,
+   "matched": 0,
+   "missing": [],
+   "invented": []
+  },
+  {
+   "frame": 6,
+   "ref": 0,
+   "cand": 1,
+   "matched": 0,
+   "missing": [],
+   "invented": [
+    "vehicle"
+   ]
+  },
+  {
+   "frame": 7,
+   "ref": 0,
+   "cand": 0,
+   "matched": 0,
+   "missing": [],
+   "invented": []
+  },
+  {
+   "frame": 8,
+   "ref": 1,
+   "cand": 1,
+   "matched": 1,
+   "missing": [],
+   "invented": []
+  },
+  {
+   "frame": 9,
+   "ref": 1,
+   "cand": 1,
+   "matched": 1,
+   "missing": [],
+   "invented": []
+  },
+  {
+   "frame": 10,
+   "ref": 1,
+   "cand": 1,
+   "matched": 1,
+   "missing": [],
+   "invented": []
+  },
+  {
+   "frame": 11,
+   "ref": 1,
+   "cand": 1,
+   "matched": 1,
+   "missing": [],
+   "invented": []
+  },
+  {
+   "frame": 12,
+   "ref": 1,
+   "cand": 1,
+   "matched": 1,
+   "missing": [],
+   "invented": []
+  },
+  {
+   "frame": 13,
+   "ref": 1,
+   "cand": 1,
+   "matched": 1,
+   "missing": [],
+   "invented": []
+  },
+  {
+   "frame": 14,
+   "ref": 1,
+   "cand": 1,
+   "matched": 1,
+   "missing": [],
+   "invented": []
+  },
+  {
+   "frame": 15,
+   "ref": 1,
+   "cand": 1,
+   "matched": 1,
+   "missing": [],
+   "invented": []
+  },
+  {
+   "frame": 16,
+   "ref": 1,
+   "cand": 1,
+   "matched": 1,
+   "missing": [],
+   "invented": []
+  },
+  {
+   "frame": 17,
+   "ref": 0,
+   "cand": 1,
+   "matched": 0,
+   "missing": [],
+   "invented": [
+    "vehicle"
+   ]
+  },
+  {
+   "frame": 18,
+   "ref": 0,
+   "cand": 1,
+   "matched": 0,
+   "missing": [],
+   "invented": [
+    "vehicle"
+   ]
+  },
+  {
+   "frame": 19,
+   "ref": 0,
+   "cand": 1,
+   "matched": 0,
+   "missing": [],
+   "invented": [
+    "vehicle"
+   ]
+  },
+  {
+   "frame": 20,
+   "ref": 1,
+   "cand": 2,
+   "matched": 1,
+   "missing": [],
+   "invented": [
+    "vehicle"
+   ]
+  },
+  {
+   "frame": 21,
+   "ref": 1,
+   "cand": 1,
+   "matched": 1,
+   "missing": [],
+   "invented": []
+  },
+  {
+   "frame": 22,
+   "ref": 1,
+   "cand": 1,
+   "matched": 1,
+   "missing": [],
+   "invented": []
+  },
+  {
+   "frame": 23,
+   "ref": 2,
+   "cand": 1,
+   "matched": 1,
+   "missing": [
+    "vehicle"
+   ],
+   "invented": []
+  },
+  {
+   "frame": 24,
+   "ref": 2,
+   "cand": 2,
+   "matched": 2,
+   "missing": [],
+   "invented": []
+  },
+  {
+   "frame": 25,
+   "ref": 2,
+   "cand": 2,
+   "matched": 2,
+   "missing": [],
+   "invented": []
+  },
+  {
+   "frame": 26,
+   "ref": 2,
+   "cand": 1,
+   "matched": 1,
+   "missing": [
+    "vehicle"
+   ],
+   "invented": []
+  },
+  {
+   "frame": 27,
+   "ref": 2,
+   "cand": 2,
+   "matched": 1,
+   "missing": [
+    "vehicle"
+   ],
+   "invented": [
+    "person"
+   ]
+  },
+  {
+   "frame": 28,
+   "ref": 3,
+   "cand": 3,
+   "matched": 3,
+   "missing": [],
+   "invented": []
+  },
+  {
+   "frame": 29,
+   "ref": 2,
+   "cand": 3,
+   "matched": 2,
+   "missing": [],
+   "invented": [
+    "person"
+   ]
+  },
+  {
+   "frame": 30,
+   "ref": 4,
+   "cand": 3,
+   "matched": 2,
+   "missing": [
+    "vehicle",
+    "vehicle"
+   ],
+   "invented": [
+    "person"
+   ]
+  },
+  {
+   "frame": 31,
+   "ref": 3,
+   "cand": 3,
+   "matched": 3,
+   "missing": [],
+   "invented": []
+  },
+  {
+   "frame": 32,
+   "ref": 2,
+   "cand": 3,
+   "matched": 2,
+   "missing": [],
+   "invented": [
+    "person"
+   ]
+  },
+  {
+   "frame": 33,
+   "ref": 5,
+   "cand": 2,
+   "matched": 2,
+   "missing": [
+    "person",
+    "vehicle",
+    "vehicle"
+   ],
+   "invented": []
+  },
+  {
+   "frame": 34,
+   "ref": 3,
+   "cand": 4,
+   "matched": 3,
+   "missing": [],
+   "invented": [
+    "person"
+   ]
+  },
+  {
+   "frame": 35,
+   "ref": 5,
+   "cand": 4,
+   "matched": 4,
+   "missing": [
+    "vehicle"
+   ],
+   "invented": []
+  },
+  {
+   "frame": 36,
+   "ref": 3,
+   "cand": 4,
+   "matched": 3,
+   "missing": [],
+   "invented": [
+    "person"
+   ]
+  },
+  {
+   "frame": 37,
+   "ref": 3,
+   "cand": 4,
+   "matched": 3,
+   "missing": [],
+   "invented": [
+    "person"
+   ]
+  },
+  {
+   "frame": 38,
+   "ref": 3,
+   "cand": 4,
+   "matched": 3,
+   "missing": [],
+   "invented": [
+    "vehicle"
+   ]
+  },
+  {
+   "frame": 39,
+   "ref": 4,
+   "cand": 4,
+   "matched": 4,
+   "missing": [],
+   "invented": []
+  },
+  {
+   "frame": 40,
+   "ref": 6,
+   "cand": 5,
+   "matched": 5,
+   "missing": [
+    "vehicle"
+   ],
+   "invented": []
+  },
+  {
+   "frame": 41,
+   "ref": 7,
+   "cand": 6,
+   "matched": 6,
+   "missing": [
+    "person"
+   ],
+   "invented": []
+  },
+  {
+   "frame": 42,
+   "ref": 5,
+   "cand": 5,
+   "matched": 5,
+   "missing": [],
+   "invented": []
+  },
+  {
+   "frame": 43,
+   "ref": 3,
+   "cand": 3,
+   "matched": 3,
+   "missing": [],
+   "invented": []
+  },
+  {
+   "frame": 44,
+   "ref": 4,
+   "cand": 3,
+   "matched": 3,
+   "missing": [
+    "vehicle"
+   ],
+   "invented": []
+  },
+  {
+   "frame": 45,
+   "ref": 3,
+   "cand": 4,
+   "matched": 3,
+   "missing": [],
+   "invented": [
+    "vehicle"
+   ]
+  },
+  {
+   "frame": 46,
+   "ref": 4,
+   "cand": 4,
+   "matched": 4,
+   "missing": [],
+   "invented": []
+  },
+  {
+   "frame": 47,
+   "ref": 4,
+   "cand": 4,
+   "matched": 4,
+   "missing": [],
+   "invented": []
+  },
+  {
+   "frame": 48,
+   "ref": 4,
+   "cand": 4,
+   "matched": 4,
+   "missing": [],
+   "invented": []
+  },
+  {
+   "frame": 49,
+   "ref": 4,
+   "cand": 4,
+   "matched": 4,
+   "missing": [],
+   "invented": []
+  },
+  {
+   "frame": 50,
+   "ref": 4,
+   "cand": 4,
+   "matched": 4,
+   "missing": [],
+   "invented": []
+  },
+  {
+   "frame": 51,
+   "ref": 3,
+   "cand": 3,
+   "matched": 3,
+   "missing": [],
+   "invented": []
+  },
+  {
+   "frame": 52,
+   "ref": 4,
+   "cand": 3,
+   "matched": 3,
+   "missing": [
+    "vehicle"
+   ],
+   "invented": []
+  },
+  {
+   "frame": 53,
+   "ref": 4,
+   "cand": 5,
+   "matched": 4,
+   "missing": [],
+   "invented": [
+    "vehicle"
+   ]
+  },
+  {
+   "frame": 54,
+   "ref": 3,
+   "cand": 5,
+   "matched": 3,
+   "missing": [],
+   "invented": [
+    "vehicle",
+    "vehicle"
+   ]
+  },
+  {
+   "frame": 55,
+   "ref": 3,
+   "cand": 6,
+   "matched": 3,
+   "missing": [],
+   "invented": [
+    "vehicle",
+    "vehicle",
+    "vehicle"
+   ]
+  },
+  {
+   "frame": 56,
+   "ref": 3,
+   "cand": 4,
+   "matched": 3,
+   "missing": [],
+   "invented": [
+    "vehicle"
+   ]
+  },
+  {
+   "frame": 57,
+   "ref": 4,
+   "cand": 4,
+   "matched": 4,
+   "missing": [],
+   "invented": []
+  },
+  {
+   "frame": 58,
+   "ref": 5,
+   "cand": 5,
+   "matched": 4,
+   "missing": [
+    "vehicle"
+   ],
+   "invented": [
+    "vehicle"
+   ]
+  },
+  {
+   "frame": 59,
+   "ref": 5,
+   "cand": 6,
+   "matched": 5,
+   "missing": [],
+   "invented": [
+    "vehicle"
+   ]
+  },
+  {
+   "frame": 60,
+   "ref": 6,
+   "cand": 5,
+   "matched": 5,
+   "missing": [
+    "vehicle"
+   ],
+   "invented": []
+  },
+  {
+   "frame": 61,
+   "ref": 6,
+   "cand": 5,
+   "matched": 5,
+   "missing": [
+    "vehicle"
+   ],
+   "invented": []
+  },
+  {
+   "frame": 62,
+   "ref": 5,
+   "cand": 5,
+   "matched": 5,
+   "missing": [],
+   "invented": []
+  },
+  {
+   "frame": 63,
+   "ref": 5,
+   "cand": 3,
+   "matched": 3,
+   "missing": [
+    "person",
+    "vehicle"
+   ],
+   "invented": []
+  },
+  {
+   "frame": 64,
+   "ref": 4,
+   "cand": 5,
+   "matched": 4,
+   "missing": [],
+   "invented": [
+    "vehicle"
+   ]
+  },
+  {
+   "frame": 65,
+   "ref": 5,
+   "cand": 5,
+   "matched": 5,
+   "missing": [],
+   "invented": []
+  },
+  {
+   "frame": 66,
+   "ref": 5,
+   "cand": 5,
+   "matched": 5,
+   "missing": [],
+   "invented": []
+  },
+  {
+   "frame": 67,
+   "ref": 5,
+   "cand": 5,
+   "matched": 5,
+   "missing": [],
+   "invented": []
+  },
+  {
+   "frame": 68,
+   "ref": 6,
+   "cand": 6,
+   "matched": 6,
+   "missing": [],
+   "invented": []
+  },
+  {
+   "frame": 69,
+   "ref": 6,
+   "cand": 6,
+   "matched": 6,
+   "missing": [],
+   "invented": []
+  },
+  {
+   "frame": 70,
+   "ref": 7,
+   "cand": 6,
+   "matched": 6,
+   "missing": [
+    "person"
+   ],
+   "invented": []
+  },
+  {
+   "frame": 71,
+   "ref": 4,
+   "cand": 6,
+   "matched": 4,
+   "missing": [],
+   "invented": [
+    "vehicle",
+    "person"
+   ]
+  },
+  {
+   "frame": 72,
+   "ref": 7,
+   "cand": 5,
+   "matched": 5,
+   "missing": [
+    "vehicle",
+    "person"
+   ],
+   "invented": []
+  },
+  {
+   "frame": 73,
+   "ref": 5,
+   "cand": 5,
+   "matched": 5,
+   "missing": [],
+   "invented": []
+  },
+  {
+   "frame": 74,
+   "ref": 7,
+   "cand": 5,
+   "matched": 5,
+   "missing": [
+    "person",
+    "person"
+   ],
+   "invented": []
+  },
+  {
+   "frame": 75,
+   "ref": 7,
+   "cand": 6,
+   "matched": 6,
+   "missing": [
+    "person"
+   ],
+   "invented": []
+  },
+  {
+   "frame": 76,
+   "ref": 7,
+   "cand": 5,
+   "matched": 5,
+   "missing": [
+    "person",
+    "person"
+   ],
+   "invented": []
+  },
+  {
+   "frame": 77,
+   "ref": 8,
+   "cand": 6,
+   "matched": 6,
+   "missing": [
+    "vehicle",
+    "person"
+   ],
+   "invented": []
+  },
+  {
+   "frame": 78,
+   "ref": 7,
+   "cand": 8,
+   "matched": 7,
+   "missing": [],
+   "invented": [
+    "person"
+   ]
+  },
+  {
+   "frame": 79,
+   "ref": 9,
+   "cand": 7,
+   "matched": 7,
+   "missing": [
+    "person",
+    "person"
+   ],
+   "invented": []
+  },
+  {
+   "frame": 80,
+   "ref": 9,
+   "cand": 7,
+   "matched": 7,
+   "missing": [
+    "person",
+    "person"
+   ],
+   "invented": []
+  },
+  {
+   "frame": 81,
+   "ref": 9,
+   "cand": 8,
+   "matched": 8,
+   "missing": [
+    "person"
+   ],
+   "invented": []
+  },
+  {
+   "frame": 82,
+   "ref": 9,
+   "cand": 10,
+   "matched": 9,
+   "missing": [],
+   "invented": [
+    "person"
+   ]
+  },
+  {
+   "frame": 83,
+   "ref": 12,
+   "cand": 12,
+   "matched": 12,
+   "missing": [],
+   "invented": []
+  },
+  {
+   "frame": 84,
+   "ref": 9,
+   "cand": 8,
+   "matched": 8,
+   "missing": [
+    "vehicle"
+   ],
+   "invented": []
+  },
+  {
+   "frame": 85,
+   "ref": 9,
+   "cand": 8,
+   "matched": 8,
+   "missing": [
+    "person"
+   ],
+   "invented": []
+  },
+  {
+   "frame": 86,
+   "ref": 11,
+   "cand": 11,
+   "matched": 10,
+   "missing": [
+    "vehicle"
+   ],
+   "invented": [
+    "vehicle"
+   ]
+  },
+  {
+   "frame": 87,
+   "ref": 12,
+   "cand": 13,
+   "matched": 11,
+   "missing": [
+    "person"
+   ],
+   "invented": [
+    "person",
+    "vehicle"
+   ]
+  },
+  {
+   "frame": 88,
+   "ref": 10,
+   "cand": 13,
+   "matched": 10,
+   "missing": [],
+   "invented": [
+    "vehicle",
+    "vehicle",
+    "vehicle"
+   ]
+  },
+  {
+   "frame": 89,
+   "ref": 10,
+   "cand": 10,
+   "matched": 9,
+   "missing": [
+    "person"
+   ],
+   "invented": [
+    "vehicle"
+   ]
+  },
+  {
+   "frame": 90,
+   "ref": 7,
+   "cand": 9,
+   "matched": 7,
+   "missing": [],
+   "invented": [
+    "vehicle",
+    "vehicle"
+   ]
+  },
+  {
+   "frame": 91,
+   "ref": 8,
+   "cand": 8,
+   "matched": 7,
+   "missing": [
+    "person"
+   ],
+   "invented": [
+    "vehicle"
+   ]
+  },
+  {
+   "frame": 92,
+   "ref": 9,
+   "cand": 9,
+   "matched": 8,
+   "missing": [
+    "person"
+   ],
+   "invented": [
+    "vehicle"
+   ]
+  },
+  {
+   "frame": 93,
+   "ref": 9,
+   "cand": 9,
+   "matched": 7,
+   "missing": [
+    "person",
+    "vehicle"
+   ],
+   "invented": [
+    "vehicle",
+    "vehicle"
+   ]
+  },
+  {
+   "frame": 94,
+   "ref": 9,
+   "cand": 10,
+   "matched": 8,
+   "missing": [
+    "vehicle"
+   ],
+   "invented": [
+    "vehicle",
+    "vehicle"
+   ]
+  },
+  {
+   "frame": 95,
+   "ref": 9,
+   "cand": 11,
+   "matched": 9,
+   "missing": [],
+   "invented": [
+    "vehicle",
+    "person"
+   ]
+  },
+  {
+   "frame": 96,
+   "ref": 9,
+   "cand": 10,
+   "matched": 9,
+   "missing": [],
+   "invented": [
+    "vehicle"
+   ]
+  },
+  {
+   "frame": 97,
+   "ref": 8,
+   "cand": 10,
+   "matched": 7,
+   "missing": [
+    "person"
+   ],
+   "invented": [
+    "vehicle",
+    "vehicle",
+    "vehicle"
+   ]
+  },
+  {
+   "frame": 98,
+   "ref": 10,
+   "cand": 10,
+   "matched": 10,
+   "missing": [],
+   "invented": []
+  },
+  {
+   "frame": 99,
+   "ref": 9,
+   "cand": 9,
+   "matched": 8,
+   "missing": [
+    "vehicle"
+   ],
+   "invented": [
+    "vehicle"
+   ]
+  },
+  {
+   "frame": 100,
+   "ref": 9,
+   "cand": 9,
+   "matched": 8,
+   "missing": [
+    "vehicle"
+   ],
+   "invented": [
+    "vehicle"
+   ]
+  },
+  {
+   "frame": 101,
+   "ref": 9,
+   "cand": 8,
+   "matched": 7,
+   "missing": [
+    "vehicle",
+    "person"
+   ],
+   "invented": [
+    "vehicle"
+   ]
+  },
+  {
+   "frame": 102,
+   "ref": 8,
+   "cand": 8,
+   "matched": 7,
+   "missing": [
+    "vehicle"
+   ],
+   "invented": [
+    "vehicle"
+   ]
+  },
+  {
+   "frame": 103,
+   "ref": 7,
+   "cand": 8,
+   "matched": 6,
+   "missing": [
+    "person"
+   ],
+   "invented": [
+    "vehicle",
+    "vehicle"
+   ]
+  },
+  {
+   "frame": 104,
+   "ref": 7,
+   "cand": 8,
+   "matched": 7,
+   "missing": [],
+   "invented": [
+    "vehicle"
+   ]
+  },
+  {
+   "frame": 105,
+   "ref": 7,
+   "cand": 7,
+   "matched": 6,
+   "missing": [
+    "person"
+   ],
+   "invented": [
+    "vehicle"
+   ]
+  },
+  {
+   "frame": 106,
+   "ref": 8,
+   "cand": 8,
+   "matched": 8,
+   "missing": [],
+   "invented": []
+  },
+  {
+   "frame": 107,
+   "ref": 8,
+   "cand": 8,
+   "matched": 8,
+   "missing": [],
+   "invented": []
+  },
+  {
+   "frame": 108,
+   "ref": 8,
+   "cand": 8,
+   "matched": 8,
+   "missing": [],
+   "invented": []
+  },
+  {
+   "frame": 109,
+   "ref": 8,
+   "cand": 9,
+   "matched": 8,
+   "missing": [],
+   "invented": [
+    "vehicle"
+   ]
+  },
+  {
+   "frame": 110,
+   "ref": 9,
+   "cand": 8,
+   "matched": 7,
+   "missing": [
+    "person",
+    "vehicle"
+   ],
+   "invented": [
+    "vehicle"
+   ]
+  },
+  {
+   "frame": 111,
+   "ref": 9,
+   "cand": 9,
+   "matched": 8,
+   "missing": [
+    "person"
+   ],
+   "invented": [
+    "vehicle"
+   ]
+  },
+  {
+   "frame": 112,
+   "ref": 9,
+   "cand": 10,
+   "matched": 9,
+   "missing": [],
+   "invented": [
+    "vehicle"
+   ]
+  },
+  {
+   "frame": 113,
+   "ref": 9,
+   "cand": 8,
+   "matched": 8,
+   "missing": [
+    "vehicle"
+   ],
+   "invented": []
+  },
+  {
+   "frame": 114,
+   "ref": 9,
+   "cand": 7,
+   "matched": 7,
+   "missing": [
+    "vehicle",
+    "person"
+   ],
+   "invented": []
+  },
+  {
+   "frame": 115,
+   "ref": 7,
+   "cand": 8,
+   "matched": 7,
+   "missing": [],
+   "invented": [
+    "vehicle"
+   ]
+  },
+  {
+   "frame": 116,
+   "ref": 7,
+   "cand": 8,
+   "matched": 7,
+   "missing": [],
+   "invented": [
+    "person"
+   ]
+  },
+  {
+   "frame": 117,
+   "ref": 8,
+   "cand": 9,
+   "matched": 8,
+   "missing": [],
+   "invented": [
+    "vehicle"
+   ]
+  },
+  {
+   "frame": 118,
+   "ref": 8,
+   "cand": 9,
+   "matched": 8,
+   "missing": [],
+   "invented": [
+    "vehicle"
+   ]
+  },
+  {
+   "frame": 119,
+   "ref": 8,
+   "cand": 9,
+   "matched": 8,
+   "missing": [],
+   "invented": [
+    "vehicle"
+   ]
+  },
+  {
+   "frame": 120,
+   "ref": 8,
+   "cand": 8,
+   "matched": 7,
+   "missing": [
+    "person"
+   ],
+   "invented": [
+    "vehicle"
+   ]
+  }
+ ],
+ "settings": {
+  "conf": 0.4,
+  "iou": 0.3,
+  "min_h": 24,
+  "model": "yolov8s.pt"
+ }
+}

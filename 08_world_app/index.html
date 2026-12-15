@@ -42,6 +42,10 @@ button{cursor:pointer}
 .views{position:absolute;right:12px;top:12px;display:flex;gap:4px;background:rgba(17,17,17,.78);padding:4px;border-radius:10px}
 .views button{background:none;border:0;color:#ddd;padding:8px 12px;border-radius:7px;font-size:14px;min-height:40px}
 .views button[aria-pressed=true]{background:var(--gold);color:#111;font-weight:600}
+.views button:disabled{opacity:.35;cursor:not-allowed}
+#photo{position:absolute;left:0;right:0;top:0;width:100%;height:calc(100% - 60px);object-fit:contain;object-position:center top;background:#000;display:none}
+.pnote{position:absolute;left:12px;right:12px;bottom:70px;display:none;background:rgba(17,17,17,.82);color:#eee;font-size:14px;padding:8px 12px;border-radius:8px}
+.pnote b{color:var(--gold)}
 .banner{position:absolute;left:50%;top:64px;transform:translateX(-50%);background:var(--red);color:#fff;padding:10px 18px;border-radius:10px;font-weight:600;display:none;text-align:center;max-width:90%}
 .banner.safe{background:var(--green)}
 .loading{position:absolute;inset:0;display:grid;place-items:center;background:#111;color:#eee;font-size:18px}
@@ -65,7 +69,10 @@ button{cursor:pointer}
     <button data-v="top" aria-pressed="false">Above</button>
     <button data-v="dash" aria-pressed="false">Dashcam</button>
     <button data-v="suv" aria-pressed="false">Follow SUV</button>
+    <button data-v="photo" aria-pressed="false" id="photoBtn" disabled title="Photoreal video, for futures that have one">Photoreal</button>
   </div>
+  <video id="photo" muted playsinline preload="metadata"></video>
+  <div class="pnote" id="pnote"></div>
   <div class="banner" id="banner" role="status"></div>
   <div class="bar">
     <button id="play" aria-label="Play">▶</button>
@@ -347,8 +354,14 @@ function applyResult(r) {
   }
   const tk = $('ticks'); tk.innerHTML = r.collisions.map(h => `<span class="tick" style="left:${(h.t / S.dt / (S.steps - 1) * 100).toFixed(2)}%"></span>`).join('');
   showOutcome(r); syncSliders(r.settings);
+  const has = !!PHOTO[r.key]; $('photoBtn').disabled = !has;
+  if (view === 'photo') setView(has ? 'photo' : 'chase');
 }
 function place(obj, p, z0) { obj.position.set(p[0], p[1], z0); obj.rotation.set(0, 0, p[2]); }
+const PHOTO = {
+  real: { src: 'photoreal_recorded.mp4', note: '<b>Photoreal</b> (NVIDIA Cosmos-Transfer2.5, guided by the 3D twin). Checked by a detector: 84 % of road users agree with the simulation and with the real camera.' },
+  distracted: { src: 'photoreal_distracted.mp4', note: '<b>Photoreal, first attempt.</b> Near the crash the camera is closer to the maroon car than the real drive ever was, so the 3D scan has no picture of it and the video shows a smear there. 84 % of road users agree with the simulation.' },
+};
 let t = 0, playing = false, speed = 1, view = 'chase', FOCUS = [0, 0, 0, 1, 0]; const labels = [];
 function update() {
   for (const a of S.agents) {
@@ -376,6 +389,15 @@ function hud() {
 function setView(v) {
   view = v; document.querySelectorAll('.views button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === v));
   controls.enabled = v === 'orbit' || v === 'top';
+  const vid = $('photo'), clip = current && PHOTO[current.key];
+  if (v === 'photo' && clip) {
+    if (vid.dataset.clip !== clip.src) {   // load the whole clip into memory so seeking works on any host
+      vid.dataset.clip = clip.src; vid.removeAttribute('src');
+      (clip.url ? Promise.resolve(clip.url) : fetch(clip.src).then(r => r.blob()).then(b => clip.url = URL.createObjectURL(b)))
+        .then(u => { if (vid.dataset.clip === clip.src) vid.src = u; }).catch(() => { $('pnote').textContent = 'The photoreal video could not load here.'; });
+    }
+    vid.style.display = 'block'; $('pnote').style.display = 'block'; $('pnote').innerHTML = clip.note;
+  } else { vid.pause(); vid.style.display = 'none'; $('pnote').style.display = 'none'; }
   const [cx, cy, cz, hx, hy] = FOCUS;
   if (v === 'orbit') { camera.position.set(cx - hx * 40 - hy * 30, cy - hy * 40 + hx * 30, cz + 32); controls.target.set(cx, cy, cz); }
   if (v === 'top') { camera.position.set(cx + 0.01, cy, cz + 120); controls.target.set(cx, cy, cz); }
@@ -399,13 +421,27 @@ function chase() {
     camera.lookAt(p[0] + Math.cos(p[2]) * 6, p[1] + Math.sin(p[2]) * 6, z + 1);
   }
 }
+const V0 = 36;   // the photoreal clips start at simulation step 36 (3.6 s) and run at 10 frames a second
+function syncPhoto() {
+  const v = $('photo'); if (!v.duration) return;
+  const vt = (t - V0) / 10, end = v.duration - 0.05;
+  if (playing && vt >= 0 && vt < end) {
+    if (v.paused) { v.currentTime = vt; v.playbackRate = speed; v.play().catch(() => {}); }
+    else t = V0 + v.currentTime * 10;
+  } else {
+    if (!v.paused) v.pause();
+    const want = Math.min(Math.max(vt, 0), end);
+    if (Math.abs(v.currentTime - want) > 0.06) v.currentTime = want;
+  }
+}
 let last = performance.now();
 function loop(now) {
   const dt = Math.min(0.1, (now - last) / 1000); last = now;
   if (playing && S) { t += dt * speed / S.dt; if (t >= S.steps - 1) { t = S.steps - 1; playing = false; $('play').textContent = '▶'; } }
+  if (S && view === 'photo') syncPhoto();
   if (S) { update(); chase(); }
   if (view === 'orbit' || view === 'top') controls.update();
-  if (renderer) renderer.render(scene, camera); requestAnimationFrame(loop);
+  if (renderer && view !== 'photo') renderer.render(scene, camera); requestAnimationFrame(loop);   // the video covers the 3D view
 }
 
 // ---------------- outcome + settings ----------------
