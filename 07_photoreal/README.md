@@ -1,7 +1,44 @@
 # Stage 7: Photoreal futures, checked against the simulation
 
-**Status: first GPU run done (14 Dec 2026, one A100 80 GB, about 2 hours): the real drive and the
-distracted-driver crash made photoreal and checked.**
+**Status: all ten futures of the what-if page made photoreal and checked (run 2, 16 Dec 2026, one A100 80 GB,
+about 3.5 hours, with masks where the camera leaves the recorded path).** Run 1 (14 Dec, two clips, no masks) is kept below.
+
+## Run 2: all ten futures
+
+![All ten futures, photoreal](results/figures/run2_all_futures.webp)
+
+| Future (93 frames, 5.2-14.4 s, 1280×720) | Agreement with the simulation (detector F1) | Matched boxes overlap | Missing / invented road users |
+|---|---|---|---|
+| `real` (the real drive) | 0.80 | 0.89 | 112 / 84 |
+| `distracted` (crash, 30 km/h) | 0.77 | 0.81 | 69 / 157 |
+| `ice` (crash, 10 km/h) | 0.81 | 0.84 | 51 / 131 |
+| `ice_cav` | 0.79 | 0.85 | 79 / 130 |
+| `rain` | 0.76 | 0.82 | 60 / 182 |
+| `ped_late` | 0.82 | 0.83 | 66 / 131 |
+| `ped_late_noyield` (crash, 9 km/h) | 0.79 | 0.82 | 81 / 156 |
+| `ped_very_late` (crash, 10 km/h) | 0.80 | 0.84 | 76 / 128 |
+| `speeding` | 0.84 | 0.85 | 52 / 143 |
+| `suv_fast` | 0.83 | 0.82 | 60 / 126 |
+
+Real drive against the real camera: 3D twin F1 0.91 (overlap 0.93, PSNR 32.2 dB); photoreal F1 0.80 (overlap 0.88,
+PSNR 25.8 dB).
+
+- **The masks worked where it mattered:** after a crash the camera is where the real car never was, and the 3D twin
+  shows broken noise there. Cosmos now paints a car and road in that area instead of copying the noise
+  (below: distracted crash). The car it paints is plausible but not exact: shape and colour drift.
+- **Invented content:** the photoreal clips hold more road users than the simulation (about 130-180 invented boxes over
+  93 frames, mostly parked or distant cars). Weather prompts add their own detail: the `ice` clip gets snow piles and a
+  dark blob in the sky, and the bottom edge sometimes shows a strip of the camera car's bonnet.
+- **Agreement went down slightly** from run 1 (0.84 → 0.77-0.84) because these clips cover the second half of the
+  drive, where the camera leaves the recorded path, and because the masked areas are painted freely. That is the
+  trade-off: no noise, but more room for the video model to invent.
+
+![Distracted crash: 3D twin vs photoreal, run 2](results/figures/run2_distracted_crash.webp)
+
+Files: `results/run2/videos/` (`photoreal_*.mp4`, `compare_*.mp4` side by side, `twin_3d/*.mp4` full 3D renders,
+`real_camera.mp4`), `results/run2/checks/*.json`.
+
+## Run 1: real drive and distracted crash
 
 ![Real camera, 3D twin, photoreal](results/figures/real_vs_twin_vs_photoreal.webp)
 
@@ -23,10 +60,9 @@ distracted-driver crash made photoreal and checked.**
 
 ![Distracted crash: twin vs photoreal](results/figures/distracted_twin_vs_photoreal.webp)
 
-**Next run (prepared):** all ten futures of the what-if page, 93 frames each (5.2-14.4 s, one Cosmos pass). Where the
-camera has left its recorded path, pixels closer than 8 m get no render-following control (mask from the twin's
-depth), so the video model paints them from depth and the prompt; one command (`scripts/run_all.sh`) runs
-everything in the background. Videos: `results/videos/` (`compare_*.mp4` are side by side).
+**This led to run 2:** where the camera has left its recorded path, pixels closer than 8 m get no render-following
+control (mask from the twin's depth), so the video model paints them from depth and the prompt; one command
+(`scripts/run_all.sh`) runs everything in the background. Run 1 videos: `results/videos/`.
 
 ## Problems met on the GPU run, and fixes (all in the scripts)
 

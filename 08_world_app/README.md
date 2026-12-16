@@ -21,7 +21,7 @@ that moment; the red ring marks the impact.*
 - **3D views**: behind the camera car (default; closest to how the street was filmed), orbit, from above, the
   camera car's dashcam, following the white SUV; timeline and playback speed; the real drive shown as a ghost;
   live speed and gap to the maroon car.
-- **Photoreal view**: for the real drive and the distracted-driver crash, the Cosmos video (stage 7), synced to the timeline.
+- **Photoreal view**: for all ten futures, the Cosmos video (stage 7, run 2, 5.2-14.4 s), synced to the timeline.
 - **Settings and ten ready-made futures** (precomputed, so the page works before the simulator has loaded).
 
 ## How it is built

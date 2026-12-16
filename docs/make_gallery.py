@@ -2,10 +2,10 @@
 Add a video: put the .mp4 in its stage's results folder, add a line to SECTIONS, run:  python docs/make_gallery.py"""
 import html, os, subprocess
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-REPO = "https://github.com/syeda-tamzida/dashcam-digital-twin/blob/main/"
+REPO = "https://github.com/syeda-tamzida/KairoSim-dashcam-digital-twin/blob/main/"
 
-START = ["07_photoreal/results/videos/compare_recorded.mp4", "04_whatif/results/videos/four_futures_3d.mp4",
-         "07_photoreal/results/videos/compare_distracted.mp4"]
+START = ["07_photoreal/results/run2/videos/compare_real.mp4", "04_whatif/results/videos/four_futures_3d.mp4",
+         "07_photoreal/results/run2/videos/compare_distracted.mp4"]
 
 SECTIONS = [
  ("1. The real street, rebuilt in 3D", "One Argoverse 2 drive in Pittsburgh (15.6 s) turned into a 3D model you can render from new viewpoints.", [
@@ -29,19 +29,33 @@ SECTIONS = [
  ("3. What-if futures in the 3D model", "Simulated futures rendered back into the real street: the moved cars are the scanned cars.", [
   ("04_whatif/results/videos/four_futures_3d.mp4", "Four futures for the white SUV, in 3D", "Real drive, 30 % faster on dry road, 45 % faster on ice (hits the camera car), 60 % faster on ice (hits the maroon car)."),
   ("04_whatif/results/videos/whatif_45pct_faster_icy_3d.mp4", "SUV 45 % faster on ice", "Real drive vs. the future where the SUV slides into the camera car at 13.6 s."),
-  ("07_photoreal/results/videos/twin_3d/real.mp4", "Camera car's view: the real drive", "The 3D model along the recorded path (input for the photoreal step)."),
-  ("07_photoreal/results/videos/twin_3d/distracted.mp4", "Camera car's view: driver looks away 2.6 s", "The camera itself moves with the simulated car; crash into the maroon car at 11.0 s, 30 km/h. The smear near the end is where the scan never saw the car that close."),
-  ("07_photoreal/results/videos/twin_3d/ice.mp4", "Camera car's view: icy road", "Human driver on ice: slides into the maroon car at 12.8 s, 10 km/h."),
-  ("07_photoreal/results/videos/twin_3d/ice_cav.mp4", "Camera car's view: icy road, automated car", "An automated car that knows the road is icy stops 3.4 m short."),
-  ("07_photoreal/results/videos/twin_3d/ped_late.mp4", "Camera car's view: pedestrian 2 s late", "The white SUV yields to the late pedestrian; no collision."),
+  ("07_photoreal/results/run2/videos/twin_3d/real.mp4", "Camera car's view in 3D: real drive", "The 3D model along the simulated path, full 15.6 s (input for the photoreal step)."),
+  ("07_photoreal/results/run2/videos/twin_3d/distracted.mp4", "Camera car's view in 3D: driver looks away 2.6 s", "The 3D model along the simulated path, full 15.6 s (input for the photoreal step)."),
+  ("07_photoreal/results/run2/videos/twin_3d/ice.mp4", "Camera car's view in 3D: icy road, human driver", "The 3D model along the simulated path, full 15.6 s (input for the photoreal step)."),
+  ("07_photoreal/results/run2/videos/twin_3d/ice_cav.mp4", "Camera car's view in 3D: icy road, automated car", "The 3D model along the simulated path, full 15.6 s (input for the photoreal step)."),
+  ("07_photoreal/results/run2/videos/twin_3d/rain.mp4", "Camera car's view in 3D: wet road", "The 3D model along the simulated path, full 15.6 s (input for the photoreal step)."),
+  ("07_photoreal/results/run2/videos/twin_3d/ped_late.mp4", "Camera car's view in 3D: pedestrian 2 s late", "The 3D model along the simulated path, full 15.6 s (input for the photoreal step)."),
+  ("07_photoreal/results/run2/videos/twin_3d/ped_late_noyield.mp4", "Camera car's view in 3D: pedestrian 2 s late, suv does not yield", "The 3D model along the simulated path, full 15.6 s (input for the photoreal step)."),
+  ("07_photoreal/results/run2/videos/twin_3d/ped_very_late.mp4", "Camera car's view in 3D: pedestrian 4 s late", "The 3D model along the simulated path, full 15.6 s (input for the photoreal step)."),
+  ("07_photoreal/results/run2/videos/twin_3d/speeding.mp4", "Camera car's view in 3D: camera car speeding", "The 3D model along the simulated path, full 15.6 s (input for the photoreal step)."),
+  ("07_photoreal/results/run2/videos/twin_3d/suv_fast.mp4", "Camera car's view in 3D: white suv faster", "The 3D model along the simulated path, full 15.6 s (input for the photoreal step)."),
  ]),
- ("4. Photoreal", "The 3D renders repainted by NVIDIA Cosmos-Transfer2.5 (stage 7), then checked by a detector against the simulation.", [
-  ("07_photoreal/results/videos/compare_recorded.mp4", "Real drive: real camera | 3D model | photoreal", "84 % of road users agree with both the simulation and the real camera."),
-  ("07_photoreal/results/videos/compare_distracted.mp4", "Distracted-driver crash: 3D model | photoreal (first attempt)", "Photoreal away from the crash; the close-up of the maroon car stays smeared. A masked rerun is prepared."),
-  ("07_photoreal/results/videos/photoreal_recorded.mp4", "Photoreal real drive (alone)", "1280×720, 12 s."),
-  ("07_photoreal/results/videos/photoreal_distracted.mp4", "Photoreal distracted-driver crash (alone, first attempt)", "1280×720, 12 s."),
+ ("4. Photoreal: all ten futures", "The 3D renders repainted by NVIDIA Cosmos-Transfer2.5 (stage 7, run 2), then checked by a detector against the simulation. Each clip: 9.3 s (5.2-14.4 s of the drive).", [
+  ("07_photoreal/results/run2/videos/compare_real.mp4", "Real drive: 3D model | photoreal", "no change; scored against the real camera too (F1 0.80). Agreement with the simulation: 80 %."),
+  ("07_photoreal/results/run2/videos/compare_distracted.mp4", "Driver looks away 2.6 s: 3D model | photoreal", "crash into the maroon car at 11.0 s, 30 km/h; the crash close-up is painted by the video model. Agreement with the simulation: 77 %."),
+  ("07_photoreal/results/run2/videos/compare_ice.mp4", "Icy road, human driver: 3D model | photoreal", "slides into the maroon car at 12.8 s, 10 km/h; the video model adds snow (and a dark blob in the sky). Agreement with the simulation: 81 %."),
+  ("07_photoreal/results/run2/videos/compare_ice_cav.mp4", "Icy road, automated car: 3D model | photoreal", "an automated car that knows the road is icy stops 3.4 m short. Agreement with the simulation: 79 %."),
+  ("07_photoreal/results/run2/videos/compare_rain.mp4", "Wet road: 3D model | photoreal", "lower friction from rain; no collision. Agreement with the simulation: 76 %."),
+  ("07_photoreal/results/run2/videos/compare_ped_late.mp4", "Pedestrian 2 s late: 3D model | photoreal", "the white SUV yields; no collision. Agreement with the simulation: 82 %."),
+  ("07_photoreal/results/run2/videos/compare_ped_late_noyield.mp4", "Pedestrian 2 s late, SUV does not yield: 3D model | photoreal", "SUV hits the pedestrian at 10.3 s, 9 km/h. Agreement with the simulation: 79 %."),
+  ("07_photoreal/results/run2/videos/compare_ped_very_late.mp4", "Pedestrian 4 s late: 3D model | photoreal", "camera car hits the pedestrian at 11.3 s, 10 km/h. Agreement with the simulation: 80 %."),
+  ("07_photoreal/results/run2/videos/compare_speeding.mp4", "Camera car speeding: 3D model | photoreal", "no collision. Agreement with the simulation: 84 %."),
+  ("07_photoreal/results/run2/videos/compare_suv_fast.mp4", "White SUV faster: 3D model | photoreal", "no collision. Agreement with the simulation: 83 %."),
+  ("07_photoreal/results/run2/videos/real_camera.mp4", "Real camera, same 9.3 s (reference)", "The recorded front camera for the same frames."),
  ]),
  ("5. Archive", "Earlier work kept for reference.", [
+  ("07_photoreal/results/videos/compare_recorded.mp4", "Photoreal run 1: real drive, real camera | 3D model | photoreal", "First run (121 frames from 3.6 s): 84 % agreement."),
+  ("07_photoreal/results/videos/compare_distracted.mp4", "Photoreal run 1: distracted crash (no masks)", "The crash close-up stayed smeared; fixed by the masks in run 2."),
   ("archive/ctxsim_v0.7/media/ScenarioAgent_synthetic_drunk_crash.mp4", "ScenarioAgent (v0.7): synthetic crash", "Top-down strip from the earlier ScenarioAgent package, on a synthetic road."),
  ]),
 ]

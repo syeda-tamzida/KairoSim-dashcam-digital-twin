@@ -1,12 +1,12 @@
 # KairoSim: From Dashcam Video to Calibrated Traffic Risk Simulation
 
-*Repository: dashcam-digital-twin. A dashcam video turned into a 3D digital twin for traffic "what if" simulation.*
+*Repository: KairoSim-dashcam-digital-twin. A dashcam video turned into a 3D digital twin for traffic "what if" simulation.*
 
 Rebuilding a real Pittsburgh street in 3D from driving video, separating every car and pedestrian into movable
 objects, and simulating alternative futures on it: what happens if a driver reacts later, brakes harder or
 changes lanes, and how a connected and automated vehicle (CAV) should respond.
 
-**▶ [All videos (26), grouped and explained](VIDEOS.md)**, from the 3D rebuild to the photoreal futures.
+**▶ [All videos (40), grouped and explained](VIDEOS.md)**, from the 3D rebuild to the photoreal futures.
 
 ![Real camera, OmniRe 3D world, street only, cars only](02_omnire/results/figures/preview.gif)
 
@@ -41,7 +41,7 @@ maroon car). Details in [04_whatif](04_whatif/).
 | [4. What if](04_whatif/) | change hidden factors (speed, road friction) for one real car, simulate the futures, render them in the 3D twin | done | speed alone: near miss; speed + ice: crash into the camera car |
 | [5. Interactions](05_interactions/) | four road users react to each other (with anticipation and yielding); vary 7 hidden settings and rank which ones cause crashes | done | rear-end crash decided by looking away from the road (threshold 2.25 s, near the 2 s found in naturalistic driving data); pedestrian crash by the pedestrian's speed and timing |
 | [6. Probability](06_probability/) | realistic beliefs about each setting + importance sampling: how likely is a crash, and which belief matters | done | human driver: 2.6 % rear-end, 2.5 % pedestrian in this encounter; automated camera car: 0 rear-end crashes in 770 runs, pedestrian risk unchanged |
-| [7. Photoreal](07_photoreal/) | simulated futures rendered in the 3D twin, made photoreal with NVIDIA Cosmos-Transfer2.5, then checked by a detector against the simulation | real drive done; crash: first attempt | photoreal real drive agrees 0.84 with the simulation and the real camera; the crash close-up needs a masked rerun |
+| [7. Photoreal](07_photoreal/) | simulated futures rendered in the 3D twin, made photoreal with NVIDIA Cosmos-Transfer2.5, then checked by a detector against the simulation | done (all 10 futures) | 77-84 % of road users agree with the simulation; crash areas painted instead of smeared, with some invented detail |
 | [8. What-if world](08_world_app/) | interactive 3D street: anyone types a what-if, Claude sets up and runs the simulator in the browser, the 3D scene replays it | done | same results as the stage 5 code; works without WebGL (no 3D) |
 | Next | learn the beliefs from many scenes; CAV actions that also protect others (the pedestrian); real 3D look in the browser | planned | |
 

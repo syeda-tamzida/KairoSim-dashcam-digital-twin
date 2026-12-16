@@ -359,8 +359,16 @@ function applyResult(r) {
 }
 function place(obj, p, z0) { obj.position.set(p[0], p[1], z0); obj.rotation.set(0, 0, p[2]); }
 const PHOTO = {
-  real: { src: 'photoreal_recorded.mp4', note: '<b>Photoreal</b> (NVIDIA Cosmos-Transfer2.5, guided by the 3D twin). Checked by a detector: 84 % of road users agree with the simulation and with the real camera.' },
-  distracted: { src: 'photoreal_distracted.mp4', note: '<b>Photoreal, first attempt.</b> Near the crash the camera is closer to the maroon car than the real drive ever was, so the 3D scan has no picture of it and the video shows a smear there. 84 % of road users agree with the simulation.' },
+  real: { src: 'photoreal_real.mp4', note: '<b>Photoreal</b> (NVIDIA Cosmos-Transfer2.5, guided by the 3D twin). A detector finds 80 % of road users in the same places as in the simulation. It also agrees 80 % with the real camera.' },
+  distracted: { src: 'photoreal_distracted.mp4', note: '<b>Photoreal</b> (NVIDIA Cosmos-Transfer2.5, guided by the 3D twin). A detector finds 77 % of road users in the same places as in the simulation. Near the crash, where the 3D scan has no picture, the video model fills in the maroon car itself.' },
+  ice: { src: 'photoreal_ice.mp4', note: '<b>Photoreal</b> (NVIDIA Cosmos-Transfer2.5, guided by the 3D twin). A detector finds 81 % of road users in the same places as in the simulation. The video model adds snow by itself; a dark spot in the sky near the crash is an error.' },
+  ice_cav: { src: 'photoreal_ice_cav.mp4', note: '<b>Photoreal</b> (NVIDIA Cosmos-Transfer2.5, guided by the 3D twin). A detector finds 79 % of road users in the same places as in the simulation.' },
+  rain: { src: 'photoreal_rain.mp4', note: '<b>Photoreal</b> (NVIDIA Cosmos-Transfer2.5, guided by the 3D twin). A detector finds 76 % of road users in the same places as in the simulation. Wet-road look added by the video model.' },
+  ped_late: { src: 'photoreal_ped_late.mp4', note: '<b>Photoreal</b> (NVIDIA Cosmos-Transfer2.5, guided by the 3D twin). A detector finds 82 % of road users in the same places as in the simulation.' },
+  ped_late_noyield: { src: 'photoreal_ped_late_noyield.mp4', note: '<b>Photoreal</b> (NVIDIA Cosmos-Transfer2.5, guided by the 3D twin). A detector finds 79 % of road users in the same places as in the simulation.' },
+  ped_very_late: { src: 'photoreal_ped_very_late.mp4', note: '<b>Photoreal</b> (NVIDIA Cosmos-Transfer2.5, guided by the 3D twin). A detector finds 80 % of road users in the same places as in the simulation.' },
+  speeding: { src: 'photoreal_speeding.mp4', note: '<b>Photoreal</b> (NVIDIA Cosmos-Transfer2.5, guided by the 3D twin). A detector finds 84 % of road users in the same places as in the simulation.' },
+  suv_fast: { src: 'photoreal_suv_fast.mp4', note: '<b>Photoreal</b> (NVIDIA Cosmos-Transfer2.5, guided by the 3D twin). A detector finds 83 % of road users in the same places as in the simulation.' },
 };
 let t = 0, playing = false, speed = 1, view = 'chase', FOCUS = [0, 0, 0, 1, 0]; const labels = [];
 function update() {
@@ -421,7 +429,7 @@ function chase() {
     camera.lookAt(p[0] + Math.cos(p[2]) * 6, p[1] + Math.sin(p[2]) * 6, z + 1);
   }
 }
-const V0 = 36;   // the photoreal clips start at simulation step 36 (3.6 s) and run at 10 frames a second
+const V0 = 52;   // the photoreal clips start at simulation step 52 (5.2 s) and run at 10 frames a second
 function syncPhoto() {
   const v = $('photo'); if (!v.duration) return;
   const vt = (t - V0) / 10, end = v.duration - 0.05;
