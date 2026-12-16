@@ -801,7 +801,7 @@ async function ask(q) {
 }
 async function initAgent() {
   try { sampler = window.claude && await window.claude.use('sample'); } catch { sampler = null; }
-  if (!sampler) { $('agentNote').textContent = 'The AI agent needs Claude, which is not available in this view. Use the settings and ready-made futures below.'; $('ask').style.display = 'none'; $('ex').style.display = 'none'; }
+  if (!sampler) { $('agentNote').textContent = 'Typing a what-if needs the AI agent, which runs only inside Claude. Here you can pick any of the ten futures above, or change the settings by hand below and press Run.'; $('ask').style.display = 'none'; $('ex').style.display = 'none'; }
 }
 
 // ---------------- wiring ----------------
