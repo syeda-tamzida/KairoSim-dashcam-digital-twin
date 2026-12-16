@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pghsim"
+version = "0.1.0"
+description = "KairoSim traffic engine: reactive drivers on a real Pittsburgh HD map, with collision and time-to-collision checks"
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+authors = [{ name = "Syeda Tamzida Akter" }]
+dependencies = ["numpy>=1.22", "shapely>=2.0"]
+
+[project.optional-dependencies]
+av2 = ["pandas>=1.5", "pyarrow>=10"]      # read Argoverse 2 logs
+render = ["cairocffi>=1.4"]               # bird's-eye-view videos
+test = ["pytest>=7", "pandas>=1.5", "pyarrow>=10"]
+
+[project.scripts]
+pghsim = "pghsim.__main__:main"
+
+[tool.setuptools]
+packages = ["pghsim"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
