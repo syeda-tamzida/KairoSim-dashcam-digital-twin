@@ -10,5 +10,5 @@
  "suv_speed": {"dist": "normal", "mean": 1.0, "sigma": 0.12, "source": "ASSUMPTION: 12% speed variation in the turn"},
  "ped_delay": {"dist": "normal", "mean": 0.0, "sigma": 1.5, "source": "ASSUMPTION: pedestrian start time varies by about 1.5 s"},
  "ped_speed": {"dist": "normal", "mean": 1.0, "sigma": 0.134,
-   "source": "crossing speed 1.354 +- 0.181 m/s for single pedestrians (observational study, arXiv 1711.00728) -> factor sd 0.134"}
+   "source": "factor sd 0.134 (13% of the mean). Cited as arXiv 1711.00728 (Gorrini, Crociani, Vizzari & Bandini, Crossing behaviour of social groups), 1.354 +- 0.181 m/s: VERIFY from the full text. Consistent with this log: 7 walking pedestrians, relative sd 0.134"}
 }

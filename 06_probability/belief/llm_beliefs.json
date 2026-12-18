@@ -1,0 +1,91 @@
+{
+ "_about": "Beliefs PROPOSED by a language model (Claude, with web retrieval, Dec 2026) for the seven factors of the four-road-user scene. Same parametric families as prob_priors.json so the 2,400 stored runs can be reweighted without new simulations. Each entry gives a proposed distribution, a plausible LOW and HIGH alternative (used for the robustness range), the sources the proposal rests on, a confidence (low / medium / high) and the reasoning. Rule: the LLM proposes, the numerical model decides. Every source must be checked by the author before publication; figures marked VERIFY were not confirmed from the full text.",
+ "cam_reaction": {
+  "proposal": {"dist": "lognormal", "median": 1.25, "sigma": 0.30},
+  "low":  {"dist": "lognormal", "median": 0.9, "sigma": 0.30},
+  "high": {"dist": "lognormal", "median": 1.5, "sigma": 0.30},
+  "confidence": "medium",
+  "sources": [
+   {"ref": "Green (2000), 'How long does it take to stop?', Transportation Human Factors 2(3)", "claim": "about 0.7-0.75 s when braking is expected, about 1.25 s for an unexpected but common signal such as lead-car brake lights, about 1.5 s for a surprise"},
+   {"ref": "Johansson & Rumar (1971), Human Factors 13(1)", "claim": "median brake reaction about 0.9 s when corrected for surprise; a quarter of drivers above 1.2 s"},
+   {"ref": "Markkula et al. (2016), Accident Analysis & Prevention 95", "claim": "brake onset depends on the looming of the lead vehicle, not a fixed delay"}
+  ],
+  "rationale": "The lead car's stop is an unexpected but common event, so Green's 1.25 s is the centre. The spread is the population spread (wider than the author's within-driver 0.15), because the LLM has no access to this driver's fit.",
+  "data_check": "profile fit of this driver's reaction time to the recorded approach (belief/reaction_profile.json)"
+ },
+ "cam_distract": {
+  "proposal": {"dist": "glance", "p_glance": 0.25, "median": 1.0, "sigma": 0.5},
+  "low":  {"dist": "glance", "p_glance": 0.10, "median": 0.8, "sigma": 0.5},
+  "high": {"dist": "glance", "p_glance": 0.45, "median": 1.3, "sigma": 0.5},
+  "confidence": "low",
+  "sources": [
+   {"ref": "Klauer et al. (2006), 100-Car study, DOT HS 810 594", "claim": "secondary tasks occupy about a quarter of driving time; eyes off the road for more than 2 s at least doubles near-crash/crash risk"},
+   {"ref": "Dingus et al. (2016), PNAS 113(10)", "claim": "drivers are engaged in a distracting activity during about half of driving time"},
+   {"ref": "Wierwille (1993), via Tivesten & Dozza (2014), Chalmers", "claim": "drivers treat off-road glances under 1 s as harmless and avoid glances longer than about 1.5 s"}
+  ],
+  "rationale": "Distraction is common (a quarter to half of driving time) but only a glance that overlaps the approach to the stopped lead car matters, so the chance is lower than the share of time distracted. Typical glance about 1 s, rarely over 2 s.",
+  "data_check": "none possible: the log has no in-cabin view"
+ },
+ "friction": {
+  "proposal": {"dist": "classes", "classes": [[0.75, 0.7, 0.9], [0.19, 0.4, 0.6], [0.045, 0.2, 0.3], [0.015, 0.15, 0.15]]},
+  "low":  {"dist": "classes", "classes": [[0.85, 0.7, 0.9], [0.12, 0.4, 0.6], [0.025, 0.2, 0.3], [0.005, 0.15, 0.15]]},
+  "high": {"dist": "classes", "classes": [[0.65, 0.7, 0.9], [0.25, 0.4, 0.6], [0.07, 0.2, 0.3], [0.03, 0.15, 0.15]]},
+  "confidence": "medium (class shares), high (class friction values)",
+  "sources": [
+   {"ref": "NOAA NCEI U.S. Climate Normals 1991-2020, Pittsburgh International Airport", "claim": "precipitation of at least 0.01 in on about 154 days a year and at least 0.10 in on about 86; snowfall on about 40 days; snow cover of at least 1 in on about 40 days"},
+   {"ref": "Engineering Toolbox, tyre-road friction table", "claim": "dry asphalt about 0.9, wet asphalt about 0.6, dry snow about 0.2, wet ice about 0.1"}
+  ],
+  "rationale": "A day with measurable rain does not mean a wet road all day; taking roughly a fifth of hours as wet and a small share as snow-covered or icy (roads are ploughed) gives these shares. The shares are reasoned from climate counts, not measured road states.",
+  "data_check": "none for the climate; the recorded drive itself was on a dry road"
+ },
+ "mar_stop": {
+  "proposal": {"dist": "halfnormal_neg", "sigma": 2.5},
+  "low":  {"dist": "halfnormal_neg", "sigma": 1.0},
+  "high": {"dist": "halfnormal_neg", "sigma": 4.0},
+  "confidence": "low",
+  "sources": [
+   {"ref": "Modeling queued driver behavior at signalized intersections (NGSIM working paper 0003; author and venue to VERIFY)", "claim": "stopped-queue spacing about 6 m (19.65 ft) between vehicles"}
+  ],
+  "rationale": "No source found for how much a lead car's stop point varies; a spread of a few metres, a fraction of the queue spacing, is a guess.",
+  "data_check": "none"
+ },
+ "suv_speed": {
+  "proposal": {"dist": "normal", "mean": 1.0, "sigma": 0.15},
+  "low":  {"dist": "normal", "mean": 1.0, "sigma": 0.08},
+  "high": {"dist": "normal", "mean": 1.0, "sigma": 0.22},
+  "confidence": "low",
+  "sources": [
+   {"ref": "Sustainability 16(20):8862 (2024), speeds of passenger cars at signalised intersections", "claim": "substantial variability in turning speeds under free flow; geometry and surroundings change speed choice"}
+  ],
+  "rationale": "Turning speeds vary more than straight-through speeds; no figure for the spread was found, so 15% is a guess.",
+  "data_check": "none"
+ },
+ "ped_delay": {
+  "proposal": {"dist": "normal", "mean": 0.0, "sigma": 2.0},
+  "low":  {"dist": "normal", "mean": 0.0, "sigma": 1.0},
+  "high": {"dist": "normal", "mean": 0.0, "sigma": 3.0},
+  "confidence": "low",
+  "sources": [
+   {"ref": "Knoblauch, Pietrucha & Nitzburg (1996), 'Field studies of pedestrian walking speed and start-up time', TRR 1538", "claim": "start-up time (Walk onset to stepping off the curb) measured at 16 crosswalks and found to vary with age and site (VERIFY the spread from the full paper)"}
+  ],
+  "rationale": "Pedestrians start at different moments after the Walk signal; a 2 s spread is a guess pending the full paper.",
+  "data_check": "none"
+ },
+ "ped_speed": {
+  "proposal": {"dist": "normal", "mean": 1.0, "sigma": 0.16},
+  "low":  {"dist": "normal", "mean": 1.0, "sigma": 0.10},
+  "high": {"dist": "normal", "mean": 1.0, "sigma": 0.22},
+  "confidence": "medium",
+  "sources": [
+   {"ref": "TRID record 1589071 (signalised crosswalk walking speeds)", "claim": "mean crossing speed 1.49 m/s with the 15th percentile at 1.25 m/s, so a standard deviation of about 0.23 m/s, i.e. about 16% of the mean"},
+   {"ref": "CORRECTION: the author's prior cites arXiv 1711.00728 for 1.354 +- 0.181 m/s. That paper is Gorrini, Crociani, Vizzari & Bandini, 'Crossing behaviour of social groups: insights from observations at non-signalized intersection'. Its abstract does not show these numbers: VERIFY from the full text."}
+  ],
+  "rationale": "The factor scales this pedestrian's recorded speed; the spread between people (about 16%) stands in for not knowing how fast this person walks on another day.",
+  "data_check": "speeds of the walking pedestrians in this log (annotations.feather)"
+ },
+ "structural_hypotheses": [
+  {"hypothesis": "Drivers slow down on wet or icy roads, so low friction and approach speed are linked, not independent.", "effect": "the model treats them as independent and probably overstates the rear-end risk on ice", "needs": "a new factor coupling camera-car speed to friction; new simulations", "source": "general driving behaviour; no source checked"},
+  {"hypothesis": "Drivers take fewer long glances away in complex moments such as turning or near a crossing.", "effect": "glance probability may be lower in this scene than in average driving", "needs": "glance probability conditioned on scene complexity", "source": "Tivesten & Dozza (2014), Chalmers: fewer long off-road glances during turns and with oncoming traffic"},
+  {"hypothesis": "The pedestrian's start time and the SUV's turning speed are linked (a pedestrian waits for the turning car).", "effect": "independent sampling may over-produce pedestrian conflicts", "needs": "a gap-acceptance rule for the pedestrian; new simulations", "source": "no source checked"}
+ ]
+}

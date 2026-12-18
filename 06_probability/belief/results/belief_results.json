@@ -1,0 +1,401 @@
+{
+ "n_runs": 2228,
+ "n_eff_assumed": 2.0,
+ "data": {
+  "reaction_profile_best_tau": 1.6,
+  "reaction_profile_rms_min_m": 0.2618,
+  "ped_speeds_mps": [
+   1.54,
+   1.189,
+   1.498,
+   1.259,
+   1.72,
+   1.355,
+   1.278
+  ],
+  "ped_relative_sd": 0.134
+ },
+ "beliefs": {
+  "author": {
+   "cam_reaction": {
+    "dist": "lognormal",
+    "median": 1.4,
+    "sigma": 0.15
+   },
+   "cam_distract": {
+    "dist": "glance",
+    "p_glance": 0.2,
+    "median": 1.0,
+    "sigma": 0.5
+   },
+   "friction": {
+    "dist": "classes",
+    "classes": [
+     [
+      0.8,
+      0.7,
+      0.9
+     ],
+     [
+      0.15,
+      0.4,
+      0.6
+     ],
+     [
+      0.04,
+      0.2,
+      0.3
+     ],
+     [
+      0.01,
+      0.15,
+      0.15
+     ]
+    ]
+   },
+   "mar_stop": {
+    "dist": "halfnormal_neg",
+    "sigma": 2.0
+   },
+   "suv_speed": {
+    "dist": "normal",
+    "mean": 1.0,
+    "sigma": 0.12
+   },
+   "ped_delay": {
+    "dist": "normal",
+    "mean": 0.0,
+    "sigma": 1.5
+   },
+   "ped_speed": {
+    "dist": "normal",
+    "mean": 1.0,
+    "sigma": 0.134
+   }
+  },
+  "llm": {
+   "cam_reaction": {
+    "dist": "lognormal",
+    "median": 1.25,
+    "sigma": 0.3
+   },
+   "cam_distract": {
+    "dist": "glance",
+    "p_glance": 0.25,
+    "median": 1.0,
+    "sigma": 0.5
+   },
+   "friction": {
+    "dist": "classes",
+    "classes": [
+     [
+      0.75,
+      0.7,
+      0.9
+     ],
+     [
+      0.19,
+      0.4,
+      0.6
+     ],
+     [
+      0.045,
+      0.2,
+      0.3
+     ],
+     [
+      0.015,
+      0.15,
+      0.15
+     ]
+    ]
+   },
+   "mar_stop": {
+    "dist": "halfnormal_neg",
+    "sigma": 2.5
+   },
+   "suv_speed": {
+    "dist": "normal",
+    "mean": 1.0,
+    "sigma": 0.15
+   },
+   "ped_delay": {
+    "dist": "normal",
+    "mean": 0.0,
+    "sigma": 2.0
+   },
+   "ped_speed": {
+    "dist": "normal",
+    "mean": 1.0,
+    "sigma": 0.16
+   }
+  },
+  "combined": {
+   "cam_reaction": {
+    "dist": "lognormal",
+    "median": 1.494,
+    "sigma": 0.119
+   },
+   "cam_distract": {
+    "dist": "glance",
+    "p_glance": 0.25,
+    "median": 1.0,
+    "sigma": 0.5
+   },
+   "friction": {
+    "dist": "classes",
+    "classes": [
+     [
+      0.75,
+      0.7,
+      0.9
+     ],
+     [
+      0.19,
+      0.4,
+      0.6
+     ],
+     [
+      0.045,
+      0.2,
+      0.3
+     ],
+     [
+      0.015,
+      0.15,
+      0.15
+     ]
+    ]
+   },
+   "mar_stop": {
+    "dist": "halfnormal_neg",
+    "sigma": 2.5
+   },
+   "suv_speed": {
+    "dist": "normal",
+    "mean": 1.0,
+    "sigma": 0.15
+   },
+   "ped_delay": {
+    "dist": "normal",
+    "mean": 0.0,
+    "sigma": 2.0
+   },
+   "ped_speed": {
+    "dist": "normal",
+    "mean": 1.0,
+    "sigma": 0.148
+   }
+  }
+ },
+ "results": {
+  "author": {
+   "rear_end": {
+    "p": 0.02648,
+    "ci95": [
+     0.01931,
+     0.03434
+    ]
+   },
+   "pedestrian": {
+    "p": 0.02539,
+    "ci95": [
+     0.01806,
+     0.033
+    ]
+   },
+   "any": {
+    "p": 0.05105,
+    "ci95": [
+     0.04103,
+     0.06162
+    ]
+   },
+   "ess": 1645.5
+  },
+  "llm": {
+   "rear_end": {
+    "p": 0.02929,
+    "ci95": [
+     0.0195,
+     0.0424
+    ]
+   },
+   "pedestrian": {
+    "p": 0.03669,
+    "ci95": [
+     0.02468,
+     0.05092
+    ]
+   },
+   "any": {
+    "p": 0.06391,
+    "ci95": [
+     0.04806,
+     0.08293
+    ]
+   },
+   "ess": 413.7
+  },
+  "combined": {
+   "rear_end": {
+    "p": 0.0431,
+    "ci95": [
+     0.03036,
+     0.05754
+    ]
+   },
+   "pedestrian": {
+    "p": 0.0348,
+    "ci95": [
+     0.02345,
+     0.0474
+    ]
+   },
+   "any": {
+    "p": 0.07528,
+    "ci95": [
+     0.05874,
+     0.09261
+    ]
+   },
+   "ess": 1073.8
+  }
+ },
+ "n_eff_sensitivity": {
+  "1": {
+   "cam_reaction": {
+    "dist": "lognormal",
+    "median": 1.411,
+    "sigma": 0.174
+   },
+   "rear_end": 0.03442,
+   "pedestrian": 0.03778,
+   "any": 0.07022,
+   "ess": 1313.3
+  },
+  "2": {
+   "cam_reaction": {
+    "dist": "lognormal",
+    "median": 1.494,
+    "sigma": 0.119
+   },
+   "rear_end": 0.0431,
+   "pedestrian": 0.0348,
+   "any": 0.07528,
+   "ess": 1073.8
+  },
+  "5": {
+   "cam_reaction": {
+    "dist": "lognormal",
+    "median": 1.568,
+    "sigma": 0.058
+   },
+   "rear_end": 0.05465,
+   "pedestrian": 0.03081,
+   "any": 0.08238,
+   "ess": 510.1
+  },
+  "10": {
+   "cam_reaction": {
+    "dist": "lognormal",
+    "median": 1.589,
+    "sigma": 0.034
+   },
+   "rear_end": 0.05804,
+   "pedestrian": 0.02633,
+   "any": 0.08274,
+   "ess": 283.7
+  }
+ },
+ "one_at_a_time": {
+  "cam_distract": {
+   "low": {
+    "any": 0.05223,
+    "rear_end": 0.01863,
+    "pedestrian": 0.03435,
+    "ess": 997.2
+   },
+   "high": {
+    "any": 0.14338,
+    "rear_end": 0.11677,
+    "pedestrian": 0.03221,
+    "ess": 709.0
+   }
+  },
+  "friction": {
+   "low": {
+    "any": 0.0597,
+    "rear_end": 0.03272,
+    "pedestrian": 0.02847,
+    "ess": 1047.1
+   },
+   "high": {
+    "any": 0.09508,
+    "rear_end": 0.05731,
+    "pedestrian": 0.04182,
+    "ess": 976.3
+   }
+  },
+  "mar_stop": {
+   "low": {
+    "any": 0.07556,
+    "rear_end": 0.04026,
+    "pedestrian": 0.03956,
+    "ess": 763.1
+   },
+   "high": {
+    "any": 0.07592,
+    "rear_end": 0.04208,
+    "pedestrian": 0.03614,
+    "ess": 306.9
+   }
+  },
+  "suv_speed": {
+   "low": {
+    "any": 0.06941,
+    "rear_end": 0.0388,
+    "pedestrian": 0.03206,
+    "ess": 894.0
+   },
+   "high": {
+    "any": 0.08208,
+    "rear_end": 0.04863,
+    "pedestrian": 0.0369,
+    "ess": 691.8
+   }
+  },
+  "ped_delay": {
+   "low": {
+    "any": 0.06515,
+    "rear_end": 0.04469,
+    "pedestrian": 0.02119,
+    "ess": 948.7
+   },
+   "high": {
+    "any": 0.08238,
+    "rear_end": 0.04354,
+    "pedestrian": 0.04189,
+    "ess": 858.2
+   }
+  }
+ },
+ "robust_range": {
+  "n_corners": 32,
+  "n_corners_ess_ge_100": 31,
+  "rear_end": [
+   0.00749,
+   0.14668
+  ],
+  "pedestrian": [
+   0.01029,
+   0.06215
+  ],
+  "any": [
+   0.02219,
+   0.18661
+  ],
+  "min_ess_all_corners": 77.5,
+  "ped_exceeds_rear_share": 0.355
+ }
+}
