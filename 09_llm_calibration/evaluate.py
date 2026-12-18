@@ -99,8 +99,27 @@ def evaluate(data, models, rng):
 
 if __name__ == '__main__':
     meas, pdir, out = sys.argv[1:4]
+    # one entry per answer file; the model is the one REQUESTED from the API (models misname themselves)
     models = {os.path.basename(f)[:-5]: json.load(open(f)) for f in sorted(glob.glob(os.path.join(pdir, '*.json')))}
     res = evaluate(load(meas), models, np.random.default_rng(0))
+    # summary per model family: mean and range over repeated runs
+    fam = {}
+    for name in res['models']:
+        fam.setdefault(name.split('_run')[0], []).append(name)
+    res['by_model'] = {}
+    for f, runs in fam.items():
+        s = {}
+        for q in QUANT:
+            vals = [res['models'][r][q] for r in runs if q in res['models'][r]]
+            if not vals:
+                continue
+            s[q] = {k: {'mean': float(np.nanmean([v[k] for v in vals])), 'min': float(np.nanmin([v[k] for v in vals])),
+                        'max': float(np.nanmax([v[k] for v in vals]))}
+                    for k in ('cov50_all', 'cov90_all', 'skill_loco_mean')}
+            s[q]['median_bias'] = float(np.mean([np.mean([v['cities'][c]['med_err'] for c in v['cities']]) for v in vals]))
+            rhos = [v['spearman_city_medians'] for v in vals if v['spearman_city_medians'] is not None]
+            s[q]['spearman_mean'] = float(np.mean(rhos)) if rhos else None
+        res['by_model'][f] = {'runs': len(runs), 'quantities': s}
     json.dump(res, open(out, 'w'), indent=1)
     for m, r in res['models'].items():
         print(m)

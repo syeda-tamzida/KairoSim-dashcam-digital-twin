@@ -1,0 +1,351 @@
+{
+ "model": "Claude-3.5-Sonnet",
+ "quantities": {
+  "ped_speed": {
+   "unit": "m/s",
+   "confidence": 4,
+   "cities": {
+    "Austin": [
+     0.75,
+     1.1,
+     1.32,
+     1.53,
+     1.88
+    ],
+    "Detroit": [
+     0.72,
+     1.08,
+     1.28,
+     1.49,
+     1.82
+    ],
+    "Miami": [
+     0.7,
+     1.05,
+     1.27,
+     1.48,
+     1.85
+    ],
+    "Pittsburgh": [
+     0.72,
+     1.07,
+     1.29,
+     1.5,
+     1.84
+    ],
+    "Palo Alto": [
+     0.78,
+     1.12,
+     1.34,
+     1.55,
+     1.9
+    ],
+    "Washington DC": [
+     0.74,
+     1.1,
+     1.33,
+     1.54,
+     1.89
+    ]
+   },
+   "reasoning": "Pedestrian walking speeds strictly cluster around 1.2-1.4 m/s (2.7-3.1 mph) across urban US environments, with slight increases in areas with high density or business traffic like Palo Alto and DC."
+  },
+  "cyclist_speed": {
+   "unit": "m/s",
+   "confidence": 3,
+   "cities": {
+    "Austin": [
+     2.2,
+     3.6,
+     4.8,
+     6.1,
+     8.2
+    ],
+    "Detroit": [
+     2.0,
+     3.4,
+     4.6,
+     5.9,
+     8.0
+    ],
+    "Miami": [
+     2.1,
+     3.5,
+     4.7,
+     6.0,
+     8.1
+    ],
+    "Pittsburgh": [
+     1.8,
+     3.1,
+     4.3,
+     5.6,
+     7.6
+    ],
+    "Palo Alto": [
+     2.4,
+     3.9,
+     5.2,
+     6.6,
+     8.7
+    ],
+    "Washington DC": [
+     2.1,
+     3.5,
+     4.7,
+     6.0,
+     8.0
+    ]
+   },
+   "reasoning": "Cyclist speeds depend on infrastructure and topography; Palo Alto features dedicated bike infrastructure supporting higher speeds, whereas Pittsburgh's terrain reduces median speeds."
+  },
+  "time_headway": {
+   "unit": "s",
+   "confidence": 3,
+   "cities": {
+    "Austin": [
+     0.85,
+     1.38,
+     2.05,
+     3.1,
+     4.85
+    ],
+    "Detroit": [
+     0.8,
+     1.3,
+     1.95,
+     2.95,
+     4.6
+    ],
+    "Miami": [
+     0.72,
+     1.18,
+     1.8,
+     2.75,
+     4.4
+    ],
+    "Pittsburgh": [
+     0.9,
+     1.45,
+     2.15,
+     3.25,
+     5.1
+    ],
+    "Palo Alto": [
+     0.88,
+     1.42,
+     2.1,
+     3.18,
+     4.95
+    ],
+    "Washington DC": [
+     0.75,
+     1.22,
+     1.85,
+     2.85,
+     4.5
+    ]
+   },
+   "reasoning": "Following headways in urban traffic peak around 1.8-2.2 seconds, with tighter headways observed in congested, aggressive driving environments like Miami and DC."
+  },
+  "jam_spacing": {
+   "unit": "m",
+   "confidence": 4,
+   "cities": {
+    "Austin": [
+     5.6,
+     6.3,
+     6.9,
+     7.7,
+     9.3
+    ],
+    "Detroit": [
+     5.7,
+     6.4,
+     7.0,
+     7.8,
+     9.5
+    ],
+    "Miami": [
+     5.4,
+     6.1,
+     6.7,
+     7.5,
+     9.1
+    ],
+    "Pittsburgh": [
+     5.5,
+     6.2,
+     6.8,
+     7.6,
+     9.2
+    ],
+    "Palo Alto": [
+     5.6,
+     6.3,
+     6.9,
+     7.7,
+     9.4
+    ],
+    "Washington DC": [
+     5.4,
+     6.1,
+     6.7,
+     7.5,
+     9.1
+    ]
+   },
+   "reasoning": "Queue spacing is constrained by standard vehicle lengths (~4.5-4.8m) plus a 1.5-2.5m stationary gap, yielding consistent median center-to-center distances around 6.7-7.0 meters."
+  },
+  "startup_delay": {
+   "unit": "s",
+   "confidence": 3,
+   "cities": {
+    "Austin": [
+     0.5,
+     1.1,
+     1.7,
+     2.5,
+     3.9
+    ],
+    "Detroit": [
+     0.5,
+     1.0,
+     1.6,
+     2.4,
+     3.7
+    ],
+    "Miami": [
+     0.4,
+     0.9,
+     1.5,
+     2.2,
+     3.5
+    ],
+    "Pittsburgh": [
+     0.6,
+     1.2,
+     1.8,
+     2.6,
+     4.1
+    ],
+    "Palo Alto": [
+     0.5,
+     1.1,
+     1.7,
+     2.5,
+     3.8
+    ],
+    "Washington DC": [
+     0.4,
+     1.0,
+     1.5,
+     2.3,
+     3.6
+    ]
+   },
+   "reasoning": "Driver perception-reaction delay at signalized queues typically spans 1.0 to 2.5 seconds, with slightly faster startup responses in aggressive dense urban traffic."
+  },
+  "turn_speed": {
+   "unit": "m/s",
+   "confidence": 3,
+   "cities": {
+    "Austin": [
+     3.8,
+     5.1,
+     6.4,
+     7.8,
+     9.8
+    ],
+    "Detroit": [
+     4.0,
+     5.4,
+     6.7,
+     8.1,
+     10.2
+    ],
+    "Miami": [
+     4.2,
+     5.6,
+     7.0,
+     8.4,
+     10.5
+    ],
+    "Pittsburgh": [
+     3.4,
+     4.7,
+     5.9,
+     7.2,
+     9.1
+    ],
+    "Palo Alto": [
+     3.7,
+     5.0,
+     6.3,
+     7.6,
+     9.6
+    ],
+    "Washington DC": [
+     3.5,
+     4.8,
+     6.1,
+     7.4,
+     9.3
+    ]
+   },
+   "reasoning": "Left-turn speeds depend on intersection geometry; wider suburban/arterials in Miami and Detroit allow faster turning trajectories than tight urban grids in Pittsburgh and DC."
+  },
+  "stop_decel": {
+   "unit": "m/s^2",
+   "confidence": 3,
+   "cities": {
+    "Austin": [
+     1.1,
+     1.8,
+     2.5,
+     3.3,
+     4.8
+    ],
+    "Detroit": [
+     1.1,
+     1.8,
+     2.5,
+     3.4,
+     4.9
+    ],
+    "Miami": [
+     1.3,
+     2.1,
+     2.9,
+     3.8,
+     5.4
+    ],
+    "Pittsburgh": [
+     1.0,
+     1.7,
+     2.4,
+     3.2,
+     4.6
+    ],
+    "Palo Alto": [
+     1.1,
+     1.8,
+     2.5,
+     3.3,
+     4.7
+    ],
+    "Washington DC": [
+     1.2,
+     1.9,
+     2.7,
+     3.5,
+     5.1
+    ]
+   },
+   "reasoning": "Peak deceleration during routine urban stops averages around 2.5 m/s^2, with upper percentiles reaching hard braking (>4.5 m/s^2) more frequently in congested cities like Miami and DC."
+  }
+ },
+ "model_requested": "gemini-3.5-flash",
+ "conditions": "Gemini API, no tools (no web search), temperature 1.0, fresh request, run 2 of 3, 2026-12-18T02:58:11+00:00, prompt sha256 b06c5ad9766d60e5bc1cc6abff1ffaf0825766e752a58ede17b557d46e3fca93",
+ "raw_response": "```json\n{\n \"model\": \"Claude-3.5-Sonnet\",\n \"quantities\": {\n  \"ped_speed\": {\n   \"unit\": \"m/s\",\n   \"confidence\": 4,\n   \"cities\": {\n    \"Austin\": [0.75, 1.10, 1.32, 1.53, 1.88],\n    \"Detroit\": [0.72, 1.08, 1.28, 1.49, 1.82],\n    \"Miami\": [0.70, 1.05, 1.27, 1.48, 1.85],\n    \"Pittsburgh\": [0.72, 1.07, 1.29, 1.50, 1.84],\n    \"Palo Alto\": [0.78, 1.12, 1.34, 1.55, 1.90],\n    \"Washington DC\": [0.74, 1.10, 1.33, 1.54, 1.89]\n   },\n   \"reasoning\": \"Pedestrian walking speeds strictly cluster around 1.2-1.4 m/s (2.7-3.1 mph) across urban US environments, with slight increases in areas with high density or business traffic like Palo Alto and DC.\"\n  },\n  \"cyclist_speed\": {\n   \"unit\": \"m/s\",\n   \"confidence\": 3,\n   \"cities\": {\n    \"Austin\": [2.2, 3.6, 4.8, 6.1, 8.2],\n    \"Detroit\": [2.0, 3.4, 4.6, 5.9, 8.0],\n    \"Miami\": [2.1, 3.5, 4.7, 6.0, 8.1],\n    \"Pittsburgh\": [1.8, 3.1, 4.3, 5.6, 7.6],\n    \"Palo Alto\": [2.4, 3.9, 5.2, 6.6, 8.7],\n    \"Washington DC\": [2.1, 3.5, 4.7, 6.0, 8.0]\n   },\n   \"reasoning\": \"Cyclist speeds depend on infrastructure and topography; Palo Alto features dedicated bike infrastructure supporting higher speeds, whereas Pittsburgh's terrain reduces median speeds.\"\n  },\n  \"time_headway\": {\n   \"unit\": \"s\",\n   \"confidence\": 3,\n   \"cities\": {\n    \"Austin\": [0.85, 1.38, 2.05, 3.10, 4.85],\n    \"Detroit\": [0.80, 1.30, 1.95, 2.95, 4.60],\n    \"Miami\": [0.72, 1.18, 1.80, 2.75, 4.40],\n    \"Pittsburgh\": [0.90, 1.45, 2.15, 3.25, 5.10],\n    \"Palo Alto\": [0.88, 1.42, 2.10, 3.18, 4.95],\n    \"Washington DC\": [0.75, 1.22, 1.85, 2.85, 4.50]\n   },\n   \"reasoning\": \"Following headways in urban traffic peak around 1.8-2.2 seconds, with tighter headways observed in congested, aggressive driving environments like Miami and DC.\"\n  },\n  \"jam_spacing\": {\n   \"unit\": \"m\",\n   \"confidence\": 4,\n   \"cities\": {\n    \"Austin\": [5.6, 6.3, 6.9, 7.7, 9.3],\n    \"Detroit\": [5.7, 6.4, 7.0, 7.8, 9.5],\n    \"Miami\": [5.4, 6.1, 6.7, 7.5, 9.1],\n    \"Pittsburgh\": [5.5, 6.2, 6.8, 7.6, 9.2],\n    \"Palo Alto\": [5.6, 6.3, 6.9, 7.7, 9.4],\n    \"Washington DC\": [5.4, 6.1, 6.7, 7.5, 9.1]\n   },\n   \"reasoning\": \"Queue spacing is constrained by standard vehicle lengths (~4.5-4.8m) plus a 1.5-2.5m stationary gap, yielding consistent median center-to-center distances around 6.7-7.0 meters.\"\n  },\n  \"startup_delay\": {\n   \"unit\": \"s\",\n   \"confidence\": 3,\n   \"cities\": {\n    \"Austin\": [0.5, 1.1, 1.7, 2.5, 3.9],\n    \"Detroit\": [0.5, 1.0, 1.6, 2.4, 3.7],\n    \"Miami\": [0.4, 0.9, 1.5, 2.2, 3.5],\n    \"Pittsburgh\": [0.6, 1.2, 1.8, 2.6, 4.1],\n    \"Palo Alto\": [0.5, 1.1, 1.7, 2.5, 3.8],\n    \"Washington DC\": [0.4, 1.0, 1.5, 2.3, 3.6]\n   },\n   \"reasoning\": \"Driver perception-reaction delay at signalized queues typically spans 1.0 to 2.5 seconds, with slightly faster startup responses in aggressive dense urban traffic.\"\n  },\n  \"turn_speed\": {\n   \"unit\": \"m/s\",\n   \"confidence\": 3,\n   \"cities\": {\n    \"Austin\": [3.8, 5.1, 6.4, 7.8, 9.8],\n    \"Detroit\": [4.0, 5.4, 6.7, 8.1, 10.2],\n    \"Miami\": [4.2, 5.6, 7.0, 8.4, 10.5],\n    \"Pittsburgh\": [3.4, 4.7, 5.9, 7.2, 9.1],\n    \"Palo Alto\": [3.7, 5.0, 6.3, 7.6, 9.6],\n    \"Washington DC\": [3.5, 4.8, 6.1, 7.4, 9.3]\n   },\n   \"reasoning\": \"Left-turn speeds depend on intersection geometry; wider suburban/arterials in Miami and Detroit allow faster turning trajectories than tight urban grids in Pittsburgh and DC.\"\n  },\n  \"stop_decel\": {\n   \"unit\": \"m/s^2\",\n   \"confidence\": 3,\n   \"cities\": {\n    \"Austin\": [1.1, 1.8, 2.5, 3.3, 4.8],\n    \"Detroit\": [1.1, 1.8, 2.5, 3.4, 4.9],\n    \"Miami\": [1.3, 2.1, 2.9, 3.8, 5.4],\n    \"Pittsburgh\": [1.0, 1.7, 2.4, 3.2, 4.6],\n    \"Palo Alto\": [1.1, 1.8, 2.5, 3.3, 4.7],\n    \"Washington DC\": [1.2, 1.9, 2.7, 3.5, 5.1]\n   },\n   \"reasoning\": \"Peak deceleration during routine urban stops averages around 2.5 m/s^2, with upper percentiles reaching hard braking (>4.5 m/s^2) more frequently in congested cities like Miami and DC.\"\n  }\n }\n}\n```"
+}
