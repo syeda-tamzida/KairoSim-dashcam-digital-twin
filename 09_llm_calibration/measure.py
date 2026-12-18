@@ -22,6 +22,7 @@ import sys, os, json, glob
 import numpy as np, pandas as pd
 
 DT = 0.1
+LAT = float(os.environ.get('LAT', 1.2)); DH = float(os.environ.get('DH', 20))   # same-lane rule (sensitivity)
 CITY = {'atx': 'Austin', 'dtw': 'Detroit', 'mia': 'Miami', 'pit': 'Pittsburgh', 'pao': 'Palo Alto', 'wdc': 'Washington DC', 'austin': 'Austin', 'dearborn': 'Detroit', 'detroit': 'Detroit', 'miami': 'Miami', 'pittsburgh': 'Pittsburgh',
         'palo-alto': 'Palo Alto', 'paloalto': 'Palo Alto', 'washington-dc': 'Washington DC', 'washington': 'Washington DC'}
 
@@ -47,14 +48,42 @@ def wrap(a):
     return (a + np.pi) % (2 * np.pi) - np.pi
 
 
+AMAX = {'pedestrian': 3.0, 'cyclist': 4.0, 'vehicle': 8.0}   # physical limits, m/s^2
+FILTER = os.environ.get('NO_FILTER') is None
+
+
+def clean(a, amax):
+    """Quality filter: keep the longest contiguous observed stretch (>= 3 s); drop the track if its
+    0.5 s-smoothed speed changes faster than the road user's physical limit."""
+    ok = ~np.isnan(a[:, 0])
+    best, cur, end = 0, 0, -1
+    for i, m in enumerate(ok):
+        cur = cur + 1 if m else 0
+        if cur > best:
+            best, end = cur, i
+    if best < 30:
+        return None
+    b = np.full_like(a, np.nan)
+    b[end - best + 1:end + 1] = a[end - best + 1:end + 1]
+    v = np.hypot(b[end - best + 1:end + 1, 3], b[end - best + 1:end + 1, 4])
+    vs = np.convolve(v, np.ones(5) / 5, mode='valid')
+    if len(vs) > 2 and np.abs(np.diff(vs) / DT).max() > amax:
+        return None
+    return b
+
+
 def tracks_array(df, types):
-    """dict id -> arrays on the full 110-step grid (NaN where unobserved)."""
+    """dict id -> arrays on the full 110-step grid (NaN where unobserved), after the quality filter."""
     T = int(df.timestep.max()) + 1
     out = {}
-    for tid, g in df[df.object_type.isin(types)].groupby('track_id'):
+    for (tid, typ), g in df[df.object_type.isin(types)].groupby(['track_id', 'object_type']):
         a = np.full((T, 5), np.nan)
         t = g.timestep.values.astype(int)
         a[t] = g[['position_x', 'position_y', 'heading', 'velocity_x', 'velocity_y']].values
+        if FILTER:
+            a = clean(a, AMAX.get(typ, 8.0))
+            if a is None:
+                continue
         out[tid] = a
     return out, T
 
@@ -90,7 +119,7 @@ def leaders(cars, T):
         lon = d[..., 0] * c + d[..., 1] * s
         lat = -d[..., 0] * s + d[..., 1] * c
         dh = np.abs(wrap(h[None, :] - h[:, None]))
-        cand = (lon > 0.5) & (lon < 60) & (np.abs(lat) < 1.2) & (dh < np.radians(20))
+        cand = (lon > 0.5) & (lon < 60) & (np.abs(lat) < LAT) & (dh < np.radians(DH))
         np.fill_diagonal(cand, False)
         lon_c = np.where(cand, lon, np.inf)
         j = lon_c.argmin(1)
@@ -183,12 +212,12 @@ def scenario_values(pq, map_json=None):
     return sid, city, rec
 
 
-def main(root, out):
+def main(root, out, shard=0, nshard=1):
     done = set()
     if os.path.exists(out):
         done = {json.loads(l)['scenario'] for l in open(out)}
     with open(out, 'a') as fo:
-        for d in sorted(glob.glob(os.path.join(root, '*'))):
+        for d in sorted(glob.glob(os.path.join(root, '*')))[shard::nshard]:
             pq = glob.glob(os.path.join(d, 'scenario_*.parquet'))
             if not pq:
                 continue
@@ -200,4 +229,4 @@ def main(root, out):
 
 
 if __name__ == '__main__':
-    main(sys.argv[1], sys.argv[2])
+    main(sys.argv[1], sys.argv[2], *(int(x) for x in sys.argv[3:5]))
