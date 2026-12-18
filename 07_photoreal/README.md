@@ -38,6 +38,44 @@ PSNR 25.8 dB).
 Files: `results/run2/videos/` (`photoreal_*.mp4`, `compare_*.mp4` side by side, `twin_3d/*.mp4` full 3D renders,
 `real_camera.mp4`), `results/run2/checks/*.json`.
 
+## Top-down check: where the generated road users are, in metres
+
+The image check above asks whether road users appear in the same place *in the picture*. This check asks where they
+are *on the ground*, in the spirit of the bird's-eye view used by driving world models such as BirdDreams
+(arXiv:2611.14815). For every frame a detector (YOLOv8s) finds road users; the foot of each box is lifted onto the
+ground with the camera calibration of the log, the simulated camera pose and the HD-map ground height; the point is then
+compared with the footprints of the simulated road users at the same moment (`scripts/bev_check.py`).
+
+Baseline, real drive seen by the **real camera**: 79 % of detections within 2 m of an annotated road user; maroon car
+placed 0.38 m and white SUV 1.04 m from their true footprints. That is the error of the lifting method itself.
+
+| Future | Grounded within 2 m: generated | twin render | Maroon car error, m: generated / twin | White SUV error, m: generated / twin |
+|---|---|---|---|---|
+| `real` | 81 % | 82 % | 0.32 / 0.39 | 1.75 / 1.02 |
+| `distracted` | 70 % | 84 % | 1.26 / 0.99 | 3.83 / 0.58 |
+| `ice` | 74 % | 80 % | 0.86 / 1.36 | 2.33 / 1.55 |
+| `ice_cav` | 74 % | 76 % | 0.76 / 0.80 | 1.30 / 1.46 |
+| `rain` | 79 % | 80 % | 0.67 / 1.23 | 1.35 / 0.35 |
+| `ped_late` | 66 % | 73 % | 0.41 / 0.41 | 3.35 / 2.63 |
+| `ped_late_noyield` | 79 % | 66 % | 0.41 / 0.41 | 2.58 / 2.04 |
+| `ped_very_late` | 77 % | 78 % | 0.42 / 0.39 | 2.57 / 2.76 |
+| `speeding` | 59 % | 58 % | 1.56 / 1.83 | 0.51 / 0.20 |
+| `suv_fast` | 80 % | 81 % | 0.41 / 0.85 | 1.49 / 1.26 |
+
+- **The video model keeps the ground layout.** Averaged over the ten futures, 74 % of detections in the generated
+  video lie within 2 m of a simulated road user, against 76 % for the twin render it was made from. The largest drop is
+  in the distracted crash (70 % vs 84 %), where the masked area is painted freely.
+- **Few phantom road users.** 16.5 % of detections are more than 4 m from every simulated road user, the same share for
+  the generated video and the twin render. Most of the "invented" boxes in the image check are real parked cars that
+  the blurry twin render hid from the detector.
+- **The crash partner stays put; the turning SUV drifts.** The maroon car is placed 0.71 m from its footprint on
+  average (twin 0.87 m); the white SUV 2.11 m (twin 1.38 m).
+- **Limits.** The pedestrian is not scored: even on the real camera, the nearest person detection is often another,
+  far pedestrian (about 7 m off). Lifting assumes the box foot touches the ground and is cut off beyond 40 m.
+
+Paired videos (camera view | top-down map, in sync): `results/run2/videos/paired/`. Numbers:
+`results/bev/bev_summary.json`.
+
 ## Run 1: real drive and distracted crash
 
 ![Real camera, 3D twin, photoreal](results/figures/real_vs_twin_vs_photoreal.webp)

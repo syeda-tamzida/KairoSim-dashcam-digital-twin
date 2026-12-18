@@ -53,7 +53,19 @@ SECTIONS = [
   ("07_photoreal/results/run2/videos/compare_suv_fast.mp4", "White SUV faster: 3D model | photoreal", "no collision. Agreement with the simulation: 83 %."),
   ("07_photoreal/results/run2/videos/real_camera.mp4", "Real camera, same 9.3 s (reference)", "The recorded front camera for the same frames."),
  ]),
- ("5. Archive", "Earlier work kept for reference.", [
+ ("5. Camera and top-down, side by side", "Each generated clip beside a synced top-down map of the simulation: route trail, the four reacting road users, the real drive as a dashed ghost, and crash rings.", [
+  ("07_photoreal/results/run2/videos/paired/paired_real.mp4", "Real drive: generated video | top-down simulation", "The camera view and a bird's-eye map of the same simulated future, in sync."),
+  ("07_photoreal/results/run2/videos/paired/paired_distracted.mp4", "Driver looks away 2.6 s: generated video | top-down simulation", "The camera view and a bird's-eye map of the same simulated future, in sync."),
+  ("07_photoreal/results/run2/videos/paired/paired_ice.mp4", "Icy road, human driver: generated video | top-down simulation", "The camera view and a bird's-eye map of the same simulated future, in sync."),
+  ("07_photoreal/results/run2/videos/paired/paired_ice_cav.mp4", "Icy road, automated car: generated video | top-down simulation", "The camera view and a bird's-eye map of the same simulated future, in sync."),
+  ("07_photoreal/results/run2/videos/paired/paired_rain.mp4", "Wet road, looks away 1.8 s: generated video | top-down simulation", "The camera view and a bird's-eye map of the same simulated future, in sync."),
+  ("07_photoreal/results/run2/videos/paired/paired_ped_late.mp4", "Pedestrian 2 s late: generated video | top-down simulation", "The camera view and a bird's-eye map of the same simulated future, in sync."),
+  ("07_photoreal/results/run2/videos/paired/paired_ped_late_noyield.mp4", "Pedestrian late, SUV does not yield: generated video | top-down simulation", "The camera view and a bird's-eye map of the same simulated future, in sync."),
+  ("07_photoreal/results/run2/videos/paired/paired_ped_very_late.mp4", "Pedestrian 4 s late: generated video | top-down simulation", "The camera view and a bird's-eye map of the same simulated future, in sync."),
+  ("07_photoreal/results/run2/videos/paired/paired_speeding.mp4", "Camera car speeding: generated video | top-down simulation", "The camera view and a bird's-eye map of the same simulated future, in sync."),
+  ("07_photoreal/results/run2/videos/paired/paired_suv_fast.mp4", "White SUV 50 % faster: generated video | top-down simulation", "The camera view and a bird's-eye map of the same simulated future, in sync."),
+ ]),
+ ("6. Archive", "Earlier work kept for reference.", [
   ("07_photoreal/results/videos/compare_recorded.mp4", "Photoreal run 1: real drive, real camera | 3D model | photoreal", "First run (121 frames from 3.6 s): 84 % agreement."),
   ("07_photoreal/results/videos/compare_distracted.mp4", "Photoreal run 1: distracted crash (no masks)", "The crash close-up stayed smeared; fixed by the masks in run 2."),
   ("archive/ctxsim_v0.7/media/ScenarioAgent_synthetic_drunk_crash.mp4", "ScenarioAgent (v0.7): synthetic crash", "Top-down strip from the earlier ScenarioAgent package, on a synthetic road."),

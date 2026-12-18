@@ -1,0 +1,463 @@
+{
+ "real": {
+  "generated": {
+   "detections": 223,
+   "median_dist_m": 0.0,
+   "grounded_share": 0.807,
+   "phantom": 30,
+   "maroon car": {
+    "frames_in_range": 72,
+    "found_share": 0.931,
+    "mean_dist_m": 0.32
+   },
+   "white SUV": {
+    "frames_in_range": 49,
+    "found_share": 1.0,
+    "mean_dist_m": 1.75
+   },
+   "pedestrian": {
+    "frames_in_range": 31,
+    "found_share": 0.548,
+    "mean_dist_m": 6.74
+   }
+  },
+  "twin": {
+   "detections": 262,
+   "median_dist_m": 0.0,
+   "grounded_share": 0.821,
+   "phantom": 36,
+   "maroon car": {
+    "frames_in_range": 72,
+    "found_share": 0.944,
+    "mean_dist_m": 0.39
+   },
+   "white SUV": {
+    "frames_in_range": 49,
+    "found_share": 1.0,
+    "mean_dist_m": 1.02
+   },
+   "pedestrian": {
+    "frames_in_range": 31,
+    "found_share": 0.613,
+    "mean_dist_m": 6.19
+   }
+  },
+  "real_camera": {
+   "detections": 233,
+   "median_dist_m": 0.0,
+   "grounded_share": 0.785,
+   "phantom": 33,
+   "maroon car": {
+    "frames_in_range": 72,
+    "found_share": 0.931,
+    "mean_dist_m": 0.38
+   },
+   "white SUV": {
+    "frames_in_range": 49,
+    "found_share": 1.0,
+    "mean_dist_m": 1.04
+   },
+   "pedestrian": {
+    "frames_in_range": 31,
+    "found_share": 0.774,
+    "mean_dist_m": 3.46
+   }
+  }
+ },
+ "distracted": {
+  "generated": {
+   "detections": 225,
+   "median_dist_m": 0.29,
+   "grounded_share": 0.702,
+   "phantom": 34,
+   "maroon car": {
+    "frames_in_range": 33,
+    "found_share": 0.848,
+    "mean_dist_m": 1.26
+   },
+   "white SUV": {
+    "frames_in_range": 10,
+    "found_share": 1.0,
+    "mean_dist_m": 3.83
+   },
+   "pedestrian": {
+    "frames_in_range": 18,
+    "found_share": 0.444,
+    "mean_dist_m": 6.43
+   }
+  },
+  "twin": {
+   "detections": 186,
+   "median_dist_m": 0.0,
+   "grounded_share": 0.844,
+   "phantom": 25,
+   "maroon car": {
+    "frames_in_range": 33,
+    "found_share": 0.909,
+    "mean_dist_m": 0.99
+   },
+   "white SUV": {
+    "frames_in_range": 10,
+    "found_share": 1.0,
+    "mean_dist_m": 0.58
+   },
+   "pedestrian": {
+    "frames_in_range": 18,
+    "found_share": 0.278,
+    "mean_dist_m": 4.43
+   }
+  }
+ },
+ "ice": {
+  "generated": {
+   "detections": 204,
+   "median_dist_m": 0.24,
+   "grounded_share": 0.735,
+   "phantom": 33,
+   "maroon car": {
+    "frames_in_range": 48,
+    "found_share": 0.896,
+    "mean_dist_m": 0.86
+   },
+   "white SUV": {
+    "frames_in_range": 35,
+    "found_share": 1.0,
+    "mean_dist_m": 2.33
+   },
+   "pedestrian": {
+    "frames_in_range": 25,
+    "found_share": 0.88,
+    "mean_dist_m": 5.74
+   }
+  },
+  "twin": {
+   "detections": 180,
+   "median_dist_m": 0.0,
+   "grounded_share": 0.8,
+   "phantom": 24,
+   "maroon car": {
+    "frames_in_range": 48,
+    "found_share": 0.917,
+    "mean_dist_m": 1.36
+   },
+   "white SUV": {
+    "frames_in_range": 35,
+    "found_share": 1.0,
+    "mean_dist_m": 1.55
+   },
+   "pedestrian": {
+    "frames_in_range": 25,
+    "found_share": 0.52,
+    "mean_dist_m": 4.83
+   }
+  }
+ },
+ "ice_cav": {
+  "generated": {
+   "detections": 234,
+   "median_dist_m": 0.0,
+   "grounded_share": 0.739,
+   "phantom": 37,
+   "maroon car": {
+    "frames_in_range": 70,
+    "found_share": 0.929,
+    "mean_dist_m": 0.76
+   },
+   "white SUV": {
+    "frames_in_range": 43,
+    "found_share": 1.0,
+    "mean_dist_m": 1.3
+   },
+   "pedestrian": {
+    "frames_in_range": 33,
+    "found_share": 0.848,
+    "mean_dist_m": 5.06
+   }
+  },
+  "twin": {
+   "detections": 227,
+   "median_dist_m": 0.01,
+   "grounded_share": 0.762,
+   "phantom": 36,
+   "maroon car": {
+    "frames_in_range": 70,
+    "found_share": 0.929,
+    "mean_dist_m": 0.8
+   },
+   "white SUV": {
+    "frames_in_range": 43,
+    "found_share": 1.0,
+    "mean_dist_m": 1.46
+   },
+   "pedestrian": {
+    "frames_in_range": 33,
+    "found_share": 0.485,
+    "mean_dist_m": 3.1
+   }
+  }
+ },
+ "rain": {
+  "generated": {
+   "detections": 221,
+   "median_dist_m": 0.15,
+   "grounded_share": 0.792,
+   "phantom": 20,
+   "maroon car": {
+    "frames_in_range": 38,
+    "found_share": 0.868,
+    "mean_dist_m": 0.67
+   },
+   "white SUV": {
+    "frames_in_range": 30,
+    "found_share": 1.0,
+    "mean_dist_m": 1.35
+   },
+   "pedestrian": {
+    "frames_in_range": 20,
+    "found_share": 0.1,
+    "mean_dist_m": 6.23
+   }
+  },
+  "twin": {
+   "detections": 185,
+   "median_dist_m": 0.0,
+   "grounded_share": 0.795,
+   "phantom": 29,
+   "maroon car": {
+    "frames_in_range": 38,
+    "found_share": 0.895,
+    "mean_dist_m": 1.23
+   },
+   "white SUV": {
+    "frames_in_range": 30,
+    "found_share": 1.0,
+    "mean_dist_m": 0.35
+   },
+   "pedestrian": {
+    "frames_in_range": 20,
+    "found_share": 0.65,
+    "mean_dist_m": 3.96
+   }
+  }
+ },
+ "ped_late": {
+  "generated": {
+   "detections": 224,
+   "median_dist_m": 0.79,
+   "grounded_share": 0.656,
+   "phantom": 41,
+   "maroon car": {
+    "frames_in_range": 72,
+    "found_share": 0.931,
+    "mean_dist_m": 0.41
+   },
+   "white SUV": {
+    "frames_in_range": 52,
+    "found_share": 1.0,
+    "mean_dist_m": 3.35
+   },
+   "pedestrian": {
+    "frames_in_range": 36,
+    "found_share": 0.833,
+    "mean_dist_m": 3.7
+   }
+  },
+  "twin": {
+   "detections": 232,
+   "median_dist_m": 0.67,
+   "grounded_share": 0.733,
+   "phantom": 40,
+   "maroon car": {
+    "frames_in_range": 72,
+    "found_share": 0.944,
+    "mean_dist_m": 0.41
+   },
+   "white SUV": {
+    "frames_in_range": 52,
+    "found_share": 1.0,
+    "mean_dist_m": 2.63
+   },
+   "pedestrian": {
+    "frames_in_range": 36,
+    "found_share": 0.667,
+    "mean_dist_m": 3.51
+   }
+  }
+ },
+ "ped_late_noyield": {
+  "generated": {
+   "detections": 257,
+   "median_dist_m": 0.24,
+   "grounded_share": 0.794,
+   "phantom": 32,
+   "maroon car": {
+    "frames_in_range": 72,
+    "found_share": 0.931,
+    "mean_dist_m": 0.41
+   },
+   "white SUV": {
+    "frames_in_range": 30,
+    "found_share": 1.0,
+    "mean_dist_m": 2.58
+   },
+   "pedestrian": {
+    "frames_in_range": 54,
+    "found_share": 0.833,
+    "mean_dist_m": 2.7
+   }
+  },
+  "twin": {
+   "detections": 247,
+   "median_dist_m": 0.79,
+   "grounded_share": 0.664,
+   "phantom": 38,
+   "maroon car": {
+    "frames_in_range": 72,
+    "found_share": 0.944,
+    "mean_dist_m": 0.41
+   },
+   "white SUV": {
+    "frames_in_range": 30,
+    "found_share": 1.0,
+    "mean_dist_m": 2.04
+   },
+   "pedestrian": {
+    "frames_in_range": 54,
+    "found_share": 0.704,
+    "mean_dist_m": 6.06
+   }
+  }
+ },
+ "ped_very_late": {
+  "generated": {
+   "detections": 193,
+   "median_dist_m": 0.09,
+   "grounded_share": 0.767,
+   "phantom": 36,
+   "maroon car": {
+    "frames_in_range": 72,
+    "found_share": 0.931,
+    "mean_dist_m": 0.42
+   },
+   "white SUV": {
+    "frames_in_range": 52,
+    "found_share": 1.0,
+    "mean_dist_m": 2.57
+   },
+   "pedestrian": {
+    "frames_in_range": 51,
+    "found_share": 0.686,
+    "mean_dist_m": 14.05
+   }
+  },
+  "twin": {
+   "detections": 213,
+   "median_dist_m": 0.19,
+   "grounded_share": 0.775,
+   "phantom": 32,
+   "maroon car": {
+    "frames_in_range": 72,
+    "found_share": 0.944,
+    "mean_dist_m": 0.39
+   },
+   "white SUV": {
+    "frames_in_range": 52,
+    "found_share": 1.0,
+    "mean_dist_m": 2.76
+   },
+   "pedestrian": {
+    "frames_in_range": 51,
+    "found_share": 0.549,
+    "mean_dist_m": 14.12
+   }
+  }
+ },
+ "speeding": {
+  "generated": {
+   "detections": 359,
+   "median_dist_m": 1.14,
+   "grounded_share": 0.588,
+   "phantom": 112,
+   "maroon car": {
+    "frames_in_range": 84,
+    "found_share": 1.0,
+    "mean_dist_m": 1.56
+   },
+   "white SUV": {
+    "frames_in_range": 49,
+    "found_share": 1.0,
+    "mean_dist_m": 0.51
+   },
+   "pedestrian": {
+    "frames_in_range": 35,
+    "found_share": 0.686,
+    "mean_dist_m": 2.67
+   }
+  },
+  "twin": {
+   "detections": 311,
+   "median_dist_m": 1.05,
+   "grounded_share": 0.585,
+   "phantom": 98,
+   "maroon car": {
+    "frames_in_range": 84,
+    "found_share": 1.0,
+    "mean_dist_m": 1.83
+   },
+   "white SUV": {
+    "frames_in_range": 49,
+    "found_share": 1.0,
+    "mean_dist_m": 0.2
+   },
+   "pedestrian": {
+    "frames_in_range": 35,
+    "found_share": 0.371,
+    "mean_dist_m": 2.72
+   }
+  }
+ },
+ "suv_fast": {
+  "generated": {
+   "detections": 239,
+   "median_dist_m": 0.0,
+   "grounded_share": 0.803,
+   "phantom": 35,
+   "maroon car": {
+    "frames_in_range": 72,
+    "found_share": 0.931,
+    "mean_dist_m": 0.41
+   },
+   "white SUV": {
+    "frames_in_range": 41,
+    "found_share": 1.0,
+    "mean_dist_m": 1.49
+   },
+   "pedestrian": {
+    "frames_in_range": 31,
+    "found_share": 0.806,
+    "mean_dist_m": 2.64
+   }
+  },
+  "twin": {
+   "detections": 251,
+   "median_dist_m": 0.14,
+   "grounded_share": 0.813,
+   "phantom": 35,
+   "maroon car": {
+    "frames_in_range": 72,
+    "found_share": 0.944,
+    "mean_dist_m": 0.85
+   },
+   "white SUV": {
+    "frames_in_range": 41,
+    "found_share": 1.0,
+    "mean_dist_m": 1.26
+   },
+   "pedestrian": {
+    "frames_in_range": 31,
+    "found_share": 0.581,
+    "mean_dist_m": 5.3
+   }
+  }
+ }
+}
