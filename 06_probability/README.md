@@ -54,7 +54,7 @@ decides how far to trust each proposal. **The LLM proposes, the numerical model 
    icy roads; fewer long glances while turning; the pedestrian waits for the turning SUV). Those need new factors
    and new simulations, so they are recorded, not used.
 2. **Check against data** where the recording has evidence:
-   - *Reaction time.* Refitting the camera car to the recorded approach at each reaction time (0.4–2.4 s) gives a
+   - *Reaction time.* Refitting the camera car inside the four-user simulator at each reaction time (0.4–2.4 s) gives a
      clear best fit at **1.6 s** (position error 0.26 m; 0.31 m at 1.5 and 1.7 s; 0.59 m at 1.0 s). The LLM's
      literature value (1.25 s for an unexpected lead-car stop) is the prior; the fit pulls it to **1.49 s** (the
      fit is counted as 2 independent pieces of evidence, an assumption; with 5 it gives 1.57 s).
@@ -82,6 +82,7 @@ What this shows:
   pedestrian crash is the more likely one in only 36 % of the corners.
 - Every source in `llm_beliefs.json` must be checked by a person before it is cited; entries marked VERIFY were not
   confirmed from the full text.
+- The single-car fit of stage 5 favoured 1.4 s; inside the four-user simulator (with anticipation) the best fit is 1.6 s.
 
 Reproduce from `06_probability/belief` (a few minutes on 2 CPU cores):
 
