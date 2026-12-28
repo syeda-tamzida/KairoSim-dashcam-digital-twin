@@ -6,185 +6,229 @@
 <title>KairoSim pavement risk explorer</title>
 <meta name="claude:search" content="An interactive crash-risk explorer for one recorded drive across a truss bridge in Pittsburgh. Play what-if scenarios on a top-down photo of the street synced to the real camera video, see live tyre-road friction for any rain or ice, and move belief sliders to recompute crash probabilities from stored simulation runs. A traffic-safety digital twin dashboard.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b1726);--ink:light-dark(#10223a,#e8f0f8);--mute:light-dark(#4c5d73,#9fb2c8);--sky:light-dark(#4fb3e8,#1d5f8a);--skyink:light-dark(#0b2238,#ffffff);--line:light-dark(#d9e3ee,#22364d);--card:light-dark(#f4f8fc,#10213a);--org:#ff7a1a}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:light;--bg:#f3f4f7;--ink:#14161a;--mute:#6b7079;--line:#e3e5ea;--card:#0e1013;--cline:#252a31;--cink:#e9ecf1;--cmute:#8a919c;
+  --amber:#ffc53d;--purple:#b26bff;--red:#ff4d4f;--green:#22b07d;--blue:#3b82f6;--mono:"JetBrains Mono",ui-monospace,Menlo,monospace}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3{font-family:Outfit,Inter,sans-serif;font-weight:600;line-height:1.05;margin:0}
-.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
-button,select,input{font:inherit;color:inherit}
-:focus-visible{outline:3px solid var(--org);outline-offset:2px}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.wrap{max-width:1360px;margin:0 auto;padding:28px 24px 40px}
+body.embed .wrap{padding:0 0 8px}
+h1{font-size:34px;line-height:1.15;margin:0 0 6px;letter-spacing:-.02em}
+h2{font-size:18px;margin:0 0 4px}
+.sub{color:var(--mute);font-size:14px;margin:0 0 10px}
+.mono{font-family:var(--mono)}
 </style>
 </head>
 <body>
+<div class="wrap">
 
 <style>
-.top{background:var(--sky);color:var(--skyink);padding:30px 0 26px}
-.top h1{font-size:clamp(30px,4.4vw,48px);max-width:24ch}
-.top p{margin:12px 0 0;max-width:68ch}
-.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:22px}
-.fig{background:color-mix(in srgb,var(--bg) 88%,transparent);color:var(--ink);border-radius:12px;padding:12px 14px}
-.fig b{display:block;font:600 34px/1.05 Outfit,sans-serif}
-.fig b.hot{color:var(--org)}
-.fig span{font-size:13px;color:var(--mute)}
-#load{font-size:14px;margin-top:10px}
+.head .eyebrow{font-size:13px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);margin:0 0 6px}
+.head .lede{color:var(--mute);margin:0 0 22px;max-width:80ch}
+.head a{color:inherit}
+body.embed .head{display:none}
 </style>
-<header class="top">
- <div class="wrap">
-  <p id="back" style="margin:0 0 10px;font-size:14px"><a href="../" style="color:inherit">← Pittsburgh what-if world</a></p>
-  <h1>Ice on the bridge deck alone drives a third of this street's rear-end risk</h1>
-  <p>One recorded drive in Pittsburgh (Argoverse 2), rebuilt with its real grade, pavement, paint, cracks and bridge deck. Play what-ifs below, and move the beliefs to see the crash probability change: every number is recomputed from 2,400 stored simulation runs.</p>
-  <div class="figs" aria-live="polite">
-   <div class="fig"><b id="fRear" class="hot">–</b><span id="fRearCi">Rear-end crash, camera car into maroon car</span></div>
-   <div class="fig"><b id="fPed">–</b><span id="fPedCi">White SUV hits the pedestrian</span></div>
-   <div class="fig"><b id="fAny">–</b><span id="fAnyCi">Either crash</span></div>
-   <div class="fig"><b id="fBridge">–</b><span>Share of the rear-end risk from an iced bridge deck</span></div>
-  </div>
-  <div id="load">Loading the runs…</div>
- </div>
+<header class="head" id="head">
+  <p class="eyebrow"><a href="../">KairoSim · Pittsburgh what-if world</a> · Pavement risk</p>
+  <h1>Crash risk on the real pavement</h1>
+  <p class="lede">The same drive with its real grade, paint, cracks and truss bridge deck. Play a what-if, change the weather on the road, and move the beliefs: the crash probabilities are recomputed from 2,400 stored simulation runs.</p>
 </header>
 
 <style>
-.play{padding:26px 0 10px}
-.chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
-.chips button{min-height:44px;padding:8px 14px;border-radius:22px;border:1px solid var(--line);background:var(--card);cursor:pointer}
-.chips button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.stage{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.6fr);gap:14px;align-items:start}
-@media(max-width:820px){.stage{grid-template-columns:minmax(0,1fr)}.cam{order:2}video{max-height:38vh;object-fit:cover}}
-video{width:100%;border-radius:10px;background:#000;display:block}
-.cam small,.note{display:block;font-size:13px;color:var(--mute);margin-top:6px}
-#bev{width:100%;display:block;border-radius:10px;background:#1a1f24;touch-action:none}
-.ctrl{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:10px}
-.ctrl button{min-height:44px;min-width:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);cursor:pointer;padding:0 14px}
-.ctrl input[type=range]{flex:1 1 220px}
-#clock{font-variant-numeric:tabular-nums;font-size:14px;min-width:7ch}
-.layers{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;margin-top:8px}
-.layers label{display:flex;gap:6px;align-items:center;min-height:32px}
-#story{margin:10px 0 0;font-size:15px}
-#crash{color:var(--org);font-weight:600}
+.figs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:0 0 14px}
+@media(max-width:820px){.figs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.fig{background:#fff;border:1px solid var(--line);border-radius:16px;padding:12px 14px;box-shadow:0 2px 8px rgba(0,0,0,.04)}
+.fig b{display:block;font:600 26px/1.15 var(--mono);letter-spacing:-.02em}
+.fig b.hot{color:#c0262a}
+.fig span{font-size:13px;color:var(--mute)}
+#load{font:500 13px var(--mono);color:var(--mute);margin:0 0 10px}
 </style>
-<section class="play wrap" id="play">
- <h2 style="font-size:28px;margin-bottom:12px">What-ifs on the real street</h2>
- <div class="chips" id="chips" role="group" aria-label="Scenario"></div>
- <div class="stage">
-  <div class="cam">
-   <video id="vid" src="camera.mp4" muted playsinline preload="auto"></video>
-   <small>Real front camera. It always shows what actually happened; the plan view shows the what-if.</small>
-  </div>
-  <div>
-   <canvas id="bev" height="300" aria-label="Top-down view of the street with the road users"></canvas>
-   <div class="ctrl">
-    <button id="pp" aria-label="Play">Play</button>
-    <input id="scrub" type="range" min="0" max="15.6" step="0.1" value="0" aria-label="Time">
-    <span id="clock">0.0 s</span>
-    <button id="zoom"></button>
-   </div>
-   <div class="layers">
-    <label><input type="checkbox" id="lFric" checked> Friction now</label>
-    <label><input type="checkbox" id="lIce"> Bridge deck and shade</label>
-    <label><input type="checkbox" id="lDmg" checked> Detected cracks</label>
-   </div>
-   <p id="story"></p>
-  </div>
- </div>
-</section>
+<div class="figs" aria-live="polite">
+  <div class="fig"><b id="fRear" class="hot">–</b><span id="fRearCi">Rear-end crash</span></div>
+  <div class="fig"><b id="fPed">–</b><span id="fPedCi">SUV hits the pedestrian</span></div>
+  <div class="fig"><b id="fAny">–</b><span id="fAnyCi">Either crash</span></div>
+  <div class="fig"><b id="fBridge">–</b><span>of the rear-end risk comes from an iced bridge deck</span></div>
+</div>
+<p id="load">Loading the runs…</p>
 
 <style>
-.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;padding:22px 0}
+.tabsrow{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
+.tabs{display:flex;gap:2px;background:#e8eaef;border-radius:14px;padding:4px;overflow-x:auto;max-width:100%;scrollbar-width:thin}
+.tabs button{flex:0 0 auto;border:0;background:none;border-radius:10px;padding:8px 14px;font-size:14px;font-weight:500;color:#4b5058;white-space:nowrap;min-height:38px}
+.tabs button[aria-selected=true]{background:#fff;color:var(--ink);font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.pill{display:inline-flex;align-items:center;border-radius:999px;padding:7px 14px;font-size:14px;font-weight:600;white-space:nowrap}
+.pill.safe{background:#dff5ea;color:#13794f}.pill.crash{background:#ffe1e1;color:#c0262a}
+</style>
+<div class="tabsrow">
+  <div class="tabs" role="tablist" aria-label="What-if" id="tabs"></div>
+  <span class="pill" id="verdict" role="status"></span>
+</div>
+
+<style>
+.card{background:var(--card);border-radius:22px;overflow:hidden;box-shadow:0 18px 40px rgba(16,20,30,.18);color:var(--cink)}
+.plan{position:relative;background:#111317}
+#bev{display:block;width:100%;touch-action:none}
+.badges{position:absolute;left:10px;top:10px;display:flex;gap:6px;pointer-events:none}
+.badge{background:rgba(20,22,26,.78);color:#fff;font-size:13px;font-weight:600;padding:4px 10px;border-radius:8px}
+.vbtn{position:absolute;right:8px;top:8px;display:flex;gap:2px;background:rgba(20,22,26,.78);border-radius:9px;padding:3px;flex-wrap:wrap}
+.vbtn button{border:0;background:none;color:#cfd3da;font-size:12px;padding:5px 9px;border-radius:6px;min-height:30px}
+.vbtn button[aria-pressed=true]{background:#fff;color:#111;font-weight:600}
+@media(max-width:600px){.vbtn{position:static;border-radius:0;justify-content:center;background:#0b0c0f}.plan .badges{display:none}}
+.lower{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr) minmax(0,1fr);border-top:1px solid var(--cline)}
+@media(max-width:900px){.lower{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.side{grid-column:1/-1;border-left:0!important;border-top:1px solid var(--cline)}}
+@media(max-width:600px){.lower{grid-template-columns:minmax(0,1fr)}.mcap{border-left:0!important;border-top:1px solid var(--cline)}}
+.camp{position:relative;background:#000;aspect-ratio:1/1}
+.camp video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.mcap{background:#0b0c0f;padding:14px 16px;border-left:1px solid var(--cline);display:flex;flex-direction:column;gap:10px}
+.mcap h3{margin:0;font-size:15px;font-weight:700;letter-spacing:.04em;color:var(--amber);text-transform:uppercase}
+.mcap h3.bad{color:var(--red)}.mcap h3.ok{color:#5be0a8}
+.mcap p{margin:0;font-size:14px;color:#c9ced6}
+.mcap small{font-size:12px;color:var(--cmute)}
+.side{background:#0a0b0e;padding:14px 16px;border-left:1px solid var(--cline);font-size:13px;display:flex;flex-direction:column;gap:14px}
+.sec h4{margin:0 0 6px;font-size:11px;font-weight:600;letter-spacing:.1em;color:var(--cmute);text-transform:uppercase}
+.kv{display:flex;justify-content:space-between;gap:10px;border-top:1px dashed #262b32;padding:5px 0;font-size:12.5px;color:#c9ced6}
+.kv b{font:600 12.5px var(--mono);color:#fff;text-align:right}
+.wb{display:grid;grid-template-columns:7.6em minmax(0,1fr) 3em;gap:8px;align-items:center;font-size:12px;color:#c9ced6;margin:4px 0}
+.wb div{height:8px;border-radius:4px;background:#1d2128;overflow:hidden}
+.wb i{display:block;height:100%;background:#5b6472}
+.wb i.hot{background:var(--amber)}
+.wb b{font:500 12px var(--mono);color:#fff;text-align:right}
+.ctrl{display:flex;align-items:center;gap:12px;padding:10px 16px;background:#0b0c0f;border-top:1px solid var(--cline);flex-wrap:wrap}
+.ctrl #pp{background:#fff;color:#111;border:0;border-radius:999px;width:38px;height:38px;font-weight:700}
+.tl{position:relative;flex:1 1 260px;height:38px;display:flex;align-items:center}
+.tl input{width:100%;accent-color:var(--amber)}
+.tick{position:absolute;top:4px;width:10px;height:10px;border-radius:50%;background:var(--red);transform:translateX(-5px);pointer-events:none;border:2px solid #0b0c0f}
+.time{font:500 13px var(--mono);color:#ddd;min-width:5em}
+.ctrl .z{background:#1a1d22;border:1px solid #2f343c;border-radius:8px;min-height:34px;padding:0 10px;color:#ddd;font-size:13px}
+.caption{text-align:center;color:#8a8f98;font-size:13px;margin:10px 0 22px}
+</style>
+<div class="card">
+  <div class="plan">
+    <canvas id="bev" height="260" aria-label="Top-down view of the street with the road users"></canvas>
+    <div class="badges"><span class="badge">Plan view · simulated</span></div>
+    <div class="vbtn" role="group" aria-label="Layers">
+      <button data-l="fric" aria-pressed="true">Friction</button><button data-l="ice" aria-pressed="false">Deck and shade</button><button data-l="dmg" aria-pressed="true">Cracks</button>
+    </div>
+  </div>
+  <div class="lower">
+    <div class="camp"><video id="vid" src="camera.mp4" muted playsinline preload="auto"></video><div class="badges"><span class="badge">Real camera</span></div></div>
+    <div class="mcap">
+      <h3 id="phase">Driving</h3>
+      <p id="story"></p>
+      <small>The camera always shows the real drive; the plan view shows the what-if.</small>
+      <div class="sec"><h4>Pavement under the camera car</h4><div id="under"></div></div>
+    </div>
+    <aside class="side" aria-label="Crash probability">
+      <div class="sec"><h4>Crash probability · your beliefs</h4><div id="pk"></div></div>
+      <div class="sec"><h4>Where the rear-end risk comes from</h4><div id="byW"></div></div>
+    </aside>
+  </div>
+  <div class="ctrl">
+    <button id="pp" aria-label="Play">▶</button>
+    <div class="tl"><input id="scrub" type="range" min="0" max="15.6" step="0.1" value="0" aria-label="Time"><div id="ticks"></div></div>
+    <span class="time" id="clock">0.0 s</span>
+    <button class="z" id="zoom"></button>
+  </div>
+</div>
+<p class="caption">Plan view: the road photographed from the real camera frames, 5 cm per pixel. Friction is drawn for the weather set under “Pavement right now”.</p>
+
+<style>
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:start}
 @media(max-width:820px){.two{grid-template-columns:minmax(0,1fr)}}
-.panel h3{font-size:22px;margin-bottom:4px}
-.panel>p{margin:0 0 12px;color:var(--mute);font-size:15px}
-.row{display:grid;grid-template-columns:minmax(0,1fr) 5.5em;gap:4px 12px;align-items:center;margin:10px 0}
-.row label{font-size:15px}
-.row output{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
-.row input{grid-column:1/-1;width:100%;margin:0;min-height:30px;accent-color:var(--org)}
-select{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);padding:0 10px;width:100%}
-.presets{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 14px}
-.presets button{min-height:44px;padding:6px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);cursor:pointer}
-#warn{color:var(--org);font-size:14px;min-height:1.4em}
-.legend{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mute);margin-top:6px}
-.legend i{flex:1;height:10px;border-radius:5px;background:linear-gradient(90deg,#7a1f00,#d65a14,#ffb070,#fff1df)}
+.box{background:#fff;border:1px solid var(--line);border-radius:18px;padding:16px;box-shadow:0 2px 8px rgba(0,0,0,.04)}
+.ex{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px}
+.ex button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 12px;font-size:13px;min-height:34px}
+.ex button:hover{border-color:#9aa1ab}
+.sliders{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:2px 22px}
+.sl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;margin:6px 0}
+.sl label{font-size:13px}.sl output{font:600 13px var(--mono)}
+.sl input,.sl select{grid-column:1/-1;width:100%;margin:0;accent-color:var(--ink)}
+.sl select{min-height:38px;border:1px solid var(--line);border-radius:10px;background:#f8f9fb;padding:0 8px}
+.grp{font-size:11px;font-weight:600;letter-spacing:.1em;color:var(--mute);text-transform:uppercase;margin:10px 0 0;grid-column:1/-1}
+#warn{color:#c0262a;font-size:13px;min-height:1.3em;margin:6px 0 0}
+.legend{display:flex;align-items:center;gap:8px;font:500 12px var(--mono);color:var(--mute);margin-top:10px}
+.legend i{flex:1;height:10px;border-radius:5px;background:linear-gradient(90deg,#7a1f00,#d65a14,#ffc53d,#fff6dc)}
+.note{font-size:13px;color:var(--mute);margin:8px 0 0}
 </style>
-<section class="wrap two" id="beliefs">
- <div class="panel">
-  <h3>Beliefs</h3>
-  <p>How often each condition happens at this place, and how the camera-car driver behaves. The probabilities at the top follow at once.</p>
-  <div class="presets" id="presets"></div>
-  <div id="sliders"></div>
-  <div id="warn"></div>
- </div>
- <div class="panel">
-  <h3>Pavement right now</h3>
-  <p>Friction on every 20 cm of road for one weather state, drawn on the plan view. Smooth paint holds a deeper water film than asphalt, so it loses grip sooner.</p>
-  <div class="row"><label for="wRain">Rain intensity</label><output id="oRain"></output><input id="wRain" type="range" min="0" max="50" step="1" value="0"></div>
-  <div class="row"><label for="wIce">Ice</label><output></output>
-   <select id="wIce" style="grid-column:1/-1"><option value="none">No ice</option><option value="bridge">Bridge deck iced</option><option value="bridge_and_shade">Bridge deck and shaded road iced</option><option value="all">Whole road iced</option></select></div>
-  <div class="row"><label for="wMu">Ice friction</label><output id="oMu"></output><input id="wMu" type="range" min="0.1" max="0.3" step="0.01" value="0.15"></div>
-  <div class="row"><label for="wMtd">Asphalt texture depth</label><output id="oMtd"></output><input id="wMtd" type="range" min="0.3" max="1.2" step="0.05" value="0.6"></div>
-  <div class="legend">grip 0.1<i></i>0.85</div>
-  <p class="note" id="fricNote"></p>
- </div>
-</section>
+<div class="two">
+  <section class="box" aria-labelledby="bH">
+    <h2 id="bH">Beliefs</h2>
+    <p class="sub">How often each condition happens at this place, and how the camera-car driver behaves.</p>
+    <div class="ex" id="presets"></div>
+    <div class="sliders" id="sliders"></div>
+    <p id="warn"></p>
+  </section>
+  <section class="box" aria-labelledby="pH">
+    <h2 id="pH">Pavement right now</h2>
+    <p class="sub">Friction on every 20 cm of road for one weather state. Smooth paint holds a deeper water film than asphalt, so it loses grip sooner.</p>
+    <div class="sliders">
+      <div class="sl"><label for="wRain">Rain intensity</label><output id="oRain"></output><input id="wRain" type="range" min="0" max="50" step="1" value="0"></div>
+      <div class="sl"><label for="wIce">Ice</label><output></output><select id="wIce"><option value="none">No ice</option><option value="bridge">Bridge deck iced</option><option value="bridge_and_shade">Deck and shaded road iced</option><option value="all">Whole road iced</option></select></div>
+      <div class="sl"><label for="wMu">Ice friction</label><output id="oMu"></output><input id="wMu" type="range" min="0.1" max="0.3" step="0.01" value="0.15"></div>
+      <div class="sl"><label for="wMtd">Asphalt texture depth</label><output id="oMtd"></output><input id="wMtd" type="range" min="0.3" max="1.2" step="0.05" value="0.6"></div>
+    </div>
+    <div class="legend">grip 0.10<i></i>0.85</div>
+    <p class="note" id="fricNote"></p>
+  </section>
+</div>
 
 <style>
-.charts{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;padding:8px 0 26px;border-top:1px solid var(--line)}
-@media(max-width:820px){.charts{grid-template-columns:minmax(0,1fr)}}
-.charts h3{font-size:22px;margin:18px 0 10px}
-.bar{display:grid;grid-template-columns:9.5em minmax(0,1fr) 4em;gap:10px;align-items:center;margin:7px 0;font-size:14px}
-.bar div{height:16px;border-radius:4px;background:var(--line);overflow:hidden}
-.bar div i{display:block;height:100%;background:var(--sky)}
-.bar div i.hot{background:var(--org)}
-.bar b{text-align:right;font-variant-numeric:tabular-nums}
-#sens{width:100%;height:220px;display:block}
+.charts{margin-top:18px}
+.vb{display:grid;grid-template-columns:13em minmax(0,1fr) 4.5em;gap:10px;align-items:center;margin:8px 0;font-size:13px}
+@media(max-width:600px){.vb{grid-template-columns:8.5em minmax(0,1fr) 4.2em}}
+.vb div{height:14px;border-radius:4px;background:#eceef2;overflow:hidden}
+.vb i{display:block;height:100%;background:#9aa1ab}.vb i.hot{background:var(--ink)}
+.vb b{font:600 13px var(--mono);text-align:right}
+#sens{width:100%;height:230px;display:block}
 </style>
-<section class="wrap charts">
- <div>
-  <h3>Where the rear-end risk comes from</h3>
-  <div id="byW"></div>
-  <h3>Three versions of the same street</h3>
-  <div id="versions"></div>
-  <p class="note">Same 2,400 settings each time. The real uphill grade lowers the risk; ice on the deck, which freezes before the road, raises it again.</p>
- </div>
- <div>
-  <h3>Rear-end risk against how often the deck ices</h3>
-  <svg id="sens" role="img" aria-label="Rear-end crash probability against the share of time the bridge deck is iced"></svg>
-  <p class="note">The share of time the deck is iced while the road is not has not been measured here; this is the pavement belief that moves the answer most.</p>
- </div>
-</section>
+<div class="two charts">
+  <section class="box" aria-labelledby="sH">
+    <h2 id="sH">Rear-end risk against how often the deck ices</h2>
+    <p class="sub">How often the deck is iced while the road is not has not been measured here; it is the pavement belief that moves the answer most.</p>
+    <svg id="sens" role="img" aria-label="Rear-end crash probability against the share of time the bridge deck is iced"></svg>
+  </section>
+  <section class="box" aria-labelledby="vH">
+    <h2 id="vH">Three versions of the same street</h2>
+    <p class="sub">Rear-end crash probability, same 2,400 settings each time. The uphill grade lowers it; ice on the deck, which freezes before the road, raises it again.</p>
+    <div id="versions"></div>
+  </section>
+</div>
 
 <style>
-.meth{background:var(--card);padding:24px 0 30px}
-.meth h3{font-size:22px;margin-bottom:10px}
-.meth ul{margin:0;padding-left:1.2em;max-width:80ch}
-.meth li{margin:6px 0}
+details.set{margin-top:18px;background:#fff;border:1px solid var(--line);border-radius:18px;padding:14px 16px}
+details.set summary{cursor:pointer;font-weight:600}
+details.set ul{margin:10px 0 0;padding-left:1.2em;max-width:110ch;font-size:14px;color:#3a3f47}
+details.set li{margin:5px 0}
+details.set a{color:inherit}
 </style>
-<section class="meth">
- <div class="wrap">
-  <h3>How it works, and its limits</h3>
+<details class="set">
+  <summary>How it works, and its limits</summary>
   <ul>
-   <li>Road users react to each other (reaction delay, anticipation, yielding, grip-limited braking); the grade of the street comes from the Argoverse 2 ground-height map and enters braking and coasting.</li>
-   <li>Water depth: Gallaway et al. (1971) on the real cross slope and grade; friction falls with depth on an inverse-S curve (Beautru et al. 2012); crosswalk paint values from field pendulum tests.</li>
-   <li>Bridge deck, cracks and shade come from the real camera frames, placed on the map; the detector misses much of the cracking in the opposite lane.</li>
-   <li>Probabilities: defensive-mixture importance sampling over 2,400 runs; moving a belief reweights the same runs. Intervals are ±1.96 standard errors of the self-normalised estimate. Few effective runs (warning above 100) mean an unreliable number.</li>
-   <li>Code: <a href="https://github.com/syeda-tamzida/KairoSim-dashcam-digital-twin">KairoSim on GitHub</a>. Camera frames, map and log: Argoverse 2 (Wilson et al., 2021), CC BY-NC-SA 4.0; images here are derived from it and shared under the same licence.</li>
-   <li>Assumptions, not measurements: how often the deck ices (2 % to start), the rain-intensity spread, texture depths, and the far end of the deck (±3 m). Probabilities are for this one encounter, not crash rates for Pittsburgh.</li>
+    <li>Road users react to each other (reaction delay, anticipation, yielding, grip-limited braking). The grade of the street comes from the Argoverse 2 ground-height map and enters braking and coasting.</li>
+    <li>Water depth: Gallaway et al. (1971) on the real cross slope and grade. Friction falls with depth on an inverse-S curve (Beautru et al. 2012). Crosswalk paint values come from field pendulum tests.</li>
+    <li>Bridge deck, cracks and shade come from the real camera frames, placed on the map. The detector misses much of the cracking in the opposite lane.</li>
+    <li>Probabilities: defensive-mixture importance sampling over 2,400 runs; moving a belief reweights the same runs. Intervals are ±1.96 standard errors of the self-normalised estimate; fewer than 100 effective runs triggers a warning.</li>
+    <li>Assumptions, not measurements: how often the deck ices (2 % to start), the spread of rain intensity, texture depths, and the far end of the deck (±3 m). Probabilities are for this one encounter, not crash rates for Pittsburgh.</li>
+    <li>Code: <a href="https://github.com/syeda-tamzida/KairoSim-dashcam-digital-twin">KairoSim on GitHub</a>. Camera frames, map and log: Argoverse 2 (Wilson et al., 2021), CC BY-NC-SA 4.0; images here are derived from it and shared under the same licence.</li>
   </ul>
- </div>
-</section>
+</details>
+
+</div>
 
 <script type="module">
-import { logWeights, estimate, CLASSES } from './risk.js';
+import { logWeights, estimate } from './risk.js';
 import { decode, frictionMap } from './friction.js';
 {
 const $ = id => document.getElementById(id);
-if (window.parent !== window) $('back').remove();
 const pct = (p, d = 2) => (100 * p).toFixed(d) + ' %';
-let D, R, IMG, FR = null, state = null;
+if (window.parent !== window) document.body.classList.add('embed');
+let D, R, IMG, FR = null, MU = null, state = null;
 
-// ---------- load with progress
 async function load() {
   const r = await fetch('data.json');
   const reader = r.body.getReader(); const parts = []; let got = 0;
@@ -199,15 +243,18 @@ async function load() {
 // ---------- beliefs
 const BASE = { rain: 0.15, bridge: 0.02, snow: 0.04, ice: 0.01, rainMed: 2.5, pg: 0.2, gMed: 1.0, react: 1.4 };
 const SL = [
+  ['Weather at this place'],
   ['rain', 'Rain, share of the time', 0, 0.4, 0.01, v => pct(v, 0)],
   ['bridge', 'Bridge deck iced, road not', 0, 0.15, 0.005, v => pct(v, 1)],
   ['snow', 'Snow on the whole road', 0, 0.15, 0.005, v => pct(v, 1)],
   ['ice', 'Ice on the whole road', 0, 0.1, 0.005, v => pct(v, 1)],
-  ['rainMed', 'Typical rain intensity (median)', 0.5, 15, 0.5, v => v.toFixed(1) + ' mm/h'],
-  ['pg', 'Chance the driver looks away on the approach', 0.02, 0.5, 0.01, v => pct(v, 0)],
-  ['gMed', 'Typical glance length (median)', 0.4, 2.0, 0.05, v => v.toFixed(2) + ' s'],
-  ['react', 'Driver reaction time (median)', 0.8, 2.2, 0.05, v => v.toFixed(2) + ' s'],
+  ['rainMed', 'Typical rain intensity', 0.5, 15, 0.5, v => v.toFixed(1) + ' mm/h'],
+  ['Camera-car driver'],
+  ['pg', 'Chance of looking away', 0.02, 0.5, 0.01, v => pct(v, 0)],
+  ['gMed', 'Typical glance length', 0.4, 2.0, 0.05, v => v.toFixed(2) + ' s'],
+  ['react', 'Reaction time', 0.8, 2.2, 0.05, v => v.toFixed(2) + ' s'],
 ];
+const SLV = SL.filter(r => r.length > 1);
 const PRESETS = [
   ['This study', {}],
   ['Summer', { snow: 0, ice: 0, bridge: 0 }],
@@ -222,75 +269,75 @@ function beliefs(s) {
            glance: { p: s.pg, median: s.gMed, sigma: D.pri.glance.sigma } };
 }
 function buildSliders() {
-  $('sliders').innerHTML = SL.map(([k, lab, lo, hi, st]) =>
-    `<div class="row"><label for="b_${k}">${lab}</label><output id="o_${k}"></output><input id="b_${k}" type="range" min="${lo}" max="${hi}" step="${st}"></div>`).join('');
+  $('sliders').innerHTML = SL.map(r => r.length === 1 ? `<p class="grp">${r[0]}</p>` :
+    `<div class="sl"><label for="b_${r[0]}">${r[1]}</label><output id="o_${r[0]}"></output><input id="b_${r[0]}" type="range" min="${r[2]}" max="${r[3]}" step="${r[4]}"></div>`).join('');
   $('presets').innerHTML = PRESETS.map(([n], i) => `<button data-i="${i}">${n}</button>`).join('');
-  for (const [k] of SL) $('b_' + k).addEventListener('input', e => { state.b[k] = +e.target.value; updateRisk(); save(); });
+  for (const [k] of SLV) $('b_' + k).addEventListener('input', e => { state.b[k] = +e.target.value; updateRisk(); save(); });
   $('presets').addEventListener('click', e => { const i = e.target.dataset.i; if (i === undefined) return; state.b = { ...BASE, ...PRESETS[i][1] }; syncSliders(); updateRisk(); save(); });
 }
-function syncSliders() { for (const [k] of SL) $('b_' + k).value = state.b[k]; }
+function syncSliders() { for (const [k] of SLV) $('b_' + k).value = state.b[k]; }
 
+const NAMES = ['Dry road', 'Rain', 'Bridge deck iced', 'Snow', 'Ice, whole road'];
 function updateRisk() {
   const s = state.b;
-  const tot = s.rain + s.bridge + s.snow + s.ice;
-  $('warn').textContent = tot > 1 ? 'The shares add up to more than 100 %; dry weather is set to 0.' : '';
-  for (const [k, , , , , f] of SL) $('o_' + k).textContent = f(s[k]);
+  $('warn').textContent = s.rain + s.bridge + s.snow + s.ice > 1 ? 'The weather shares add up to more than 100 %; dry weather is set to 0.' : '';
+  for (const [k, , , , , f] of SLV) $('o_' + k).textContent = f(s[k]);
   const e = estimate(D.runs, logWeights(D.runs, D.bounds, beliefs(s)));
-  const set = (id, x) => { $(id).textContent = pct(x.p); $(id + 'Ci').dataset.ci = `${pct(x.lo, 1)} to ${pct(x.hi, 1)}`; };
-  set('fRear', e.rear); set('fPed', e.ped); set('fAny', e.any);
+  $('fRear').textContent = pct(e.rear.p); $('fPed').textContent = pct(e.ped.p); $('fAny').textContent = pct(e.any.p);
   $('fRearCi').textContent = `Rear-end crash · ${pct(e.rear.lo, 1)} to ${pct(e.rear.hi, 1)}`;
   $('fPedCi').textContent = `SUV hits the pedestrian · ${pct(e.ped.lo, 1)} to ${pct(e.ped.hi, 1)}`;
-  $('fAnyCi').textContent = `Either crash · ${Math.round(e.ess)} effective runs`;
+  $('fAnyCi').textContent = `Either crash · ${pct(e.any.lo, 1)} to ${pct(e.any.hi, 1)}`;
   $('fBridge').textContent = pct(e.rearByWeather[2], 0);
   if (e.ess < 100) $('warn').textContent = `Only ${Math.round(e.ess)} effective runs: these beliefs are far from the ones the runs were drawn for, so the numbers are unreliable.`;
-  const names = ['Dry road', 'Rain', 'Bridge deck iced', 'Snow, whole road', 'Ice, whole road'];
+  $('pk').innerHTML = [['Rear-end', e.rear], ['SUV hits pedestrian', e.ped], ['Either', e.any]]
+    .map(([n, x]) => `<div class="kv">${n}<b>${pct(x.p)} <span style="color:var(--cmute);font-weight:400">${pct(x.lo, 1)}–${pct(x.hi, 1)}</span></b></div>`).join('')
+    + `<div class="kv">Effective runs<b>${Math.round(e.ess)} of ${D.runs.lq.length}</b></div>`;
   $('byW').innerHTML = e.rearByWeather.map((v, i) =>
-    `<div class="bar"><span>${names[i]}</span><div><i class="${i === 2 ? 'hot' : ''}" style="width:${(100 * v).toFixed(1)}%"></i></div><b>${pct(v, 0)}</b></div>`).join('');
-  const L = D.lit, mx = Math.max(L.paper.rear, L.grade.rear, 100 * e.rear.p);
-  $('versions').innerHTML = [['Flat road, one friction (paper)', L.paper.rear], ['Real grade only', L.grade.rear], ['Full pavement layer, your beliefs', 100 * e.rear.p]]
-    .map(([n, v], i) => `<div class="bar"><span>${n}</span><div><i class="${i === 2 ? 'hot' : ''}" style="width:${(100 * v / mx).toFixed(1)}%"></i></div><b>${v.toFixed(2)} %</b></div>`).join('');
+    `<div class="wb"><span>${NAMES[i]}</span><div><i class="${i === 2 ? 'hot' : ''}" style="width:${(100 * v).toFixed(1)}%"></i></div><b>${pct(v, 0)}</b></div>`).join('');
+  const L = D.lit, rows = [['Flat road, one friction (paper)', L.paper.rear], ['Real grade only', L.grade.rear], ['Full pavement layer, your beliefs', 100 * e.rear.p]];
+  const mx = Math.max(...rows.map(r => r[1]));
+  $('versions').innerHTML = rows.map(([n, v], i) =>
+    `<div class="vb"><span>${n}</span><div><i class="${i === 2 ? 'hot' : ''}" style="width:${(100 * v / mx).toFixed(1)}%"></i></div><b>${v.toFixed(2)} %</b></div>`).join('');
   drawSens();
 }
 
-// ---------- sensitivity chart
+// ---------- chart
 const sens = $('sens');
 function drawSens() {
-  const w = sens.clientWidth, h = sens.clientHeight, m = { l: 46, r: 14, t: 12, b: 34 };
+  const w = sens.clientWidth, h = sens.clientHeight, m = { l: 44, r: 16, t: 14, b: 36 };
+  if (!w) return;
   const xs = [], ys = [];
-  for (let b = 0; b <= 0.1001; b += 0.005) {
-    const s = { ...state.b, bridge: b };
-    const e = estimate(D.runs, logWeights(D.runs, D.bounds, beliefs(s)));
-    xs.push(b); ys.push(100 * e.rear.p);
-  }
-  const ymax = Math.ceil(Math.max(...ys) + 0.5);
+  for (let b = 0; b <= 0.1001; b += 0.005) { xs.push(b); ys.push(100 * estimate(D.runs, logWeights(D.runs, D.bounds, beliefs({ ...state.b, bridge: b }))).rear.p); }
+  const ymax = Math.ceil(Math.max(...ys) + 0.5), step = ymax > 8 ? 2 : 1;
   const X = v => m.l + (w - m.l - m.r) * v / 0.1, Y = v => h - m.b - (h - m.t - m.b) * v / ymax;
-  const cur = Math.min(state.b.bridge, 0.1), ce = estimate(D.runs, logWeights(D.runs, D.bounds, beliefs({ ...state.b, bridge: cur })));
+  const cur = Math.min(state.b.bridge, 0.1);
+  const cy = 100 * estimate(D.runs, logWeights(D.runs, D.bounds, beliefs({ ...state.b, bridge: cur }))).rear.p;
   let g = '';
-  for (let t = 0; t <= ymax; t += ymax > 6 ? 2 : 1) g += `<line x1="${m.l}" x2="${w - m.r}" y1="${Y(t)}" y2="${Y(t)}" stroke="var(--line)"/><text x="${m.l - 8}" y="${Y(t) + 4}" text-anchor="end" font-size="12" fill="var(--mute)">${t} %</text>`;
-  for (let t = 0; t <= 0.1001; t += 0.02) g += `<text x="${X(t)}" y="${h - m.b + 18}" text-anchor="middle" font-size="12" fill="var(--mute)">${Math.round(100 * t)} %</text>`;
-  g += `<text x="${(m.l + w - m.r) / 2}" y="${h - 2}" text-anchor="middle" font-size="12" fill="var(--mute)">share of the time the deck is iced, road not</text>`;
-  g += `<polyline fill="none" stroke="var(--sky)" stroke-width="2" points="${xs.map((x, i) => X(x) + ',' + Y(ys[i])).join(' ')}"/>`;
-  g += `<circle cx="${X(cur)}" cy="${Y(100 * ce.rear.p)}" r="6" fill="var(--org)" stroke="var(--bg)" stroke-width="2"/>`;
-  g += `<text x="${X(cur) + 10}" y="${Y(100 * ce.rear.p) - 8}" font-size="13" fill="var(--ink)">${(100 * ce.rear.p).toFixed(2)} %</text>`;
+  for (let t = 0; t <= ymax; t += step) g += `<line x1="${m.l}" x2="${w - m.r}" y1="${Y(t)}" y2="${Y(t)}" stroke="#eceef2"/><text x="${m.l - 8}" y="${Y(t) + 4}" text-anchor="end" font-size="12" font-family="JetBrains Mono,monospace" fill="#6b7079">${t}%</text>`;
+  for (let t = 0; t <= 0.1001; t += 0.02) g += `<text x="${X(t)}" y="${h - m.b + 18}" text-anchor="middle" font-size="12" font-family="JetBrains Mono,monospace" fill="#6b7079">${Math.round(100 * t)}%</text>`;
+  g += `<text x="${(m.l + w - m.r) / 2}" y="${h - 3}" text-anchor="middle" font-size="12" fill="#6b7079">share of the time the deck is iced while the road is not</text>`;
+  g += `<polyline fill="none" stroke="#14161a" stroke-width="2" points="${xs.map((x, i) => X(x) + ',' + Y(ys[i])).join(' ')}"/>`;
+  g += `<circle cx="${X(cur)}" cy="${Y(cy)}" r="6" fill="#ffc53d" stroke="#14161a" stroke-width="1.5"/>`;
+  g += `<text x="${X(cur) + 10}" y="${Y(cy) - 9}" font-size="13" font-weight="600" font-family="JetBrains Mono,monospace" fill="#14161a">${cy.toFixed(2)}%</text>`;
   sens.setAttribute('viewBox', `0 0 ${w} ${h}`); sens.innerHTML = g;
 }
-const ro = new ResizeObserver(() => { if (D) { drawSens(); drawBev(); } }); ro.observe(sens);
+const ro = new ResizeObserver(() => { if (D && state) { drawSens(); drawBev(); } }); ro.observe(document.body);
 
 // ---------- friction now
 function updateFriction() {
   const w = { rain: +$('wRain').value, mtdAsphalt: +$('wMtd').value, mtdPaint: 0.15, ice: $('wIce').value, muIce: +$('wMu').value };
   $('oRain').textContent = w.rain ? w.rain + ' mm/h' : 'dry'; $('oMu').textContent = w.muIce.toFixed(2); $('oMtd').textContent = w.mtdAsphalt.toFixed(2) + ' mm';
-  const { mu, depth } = frictionMap(R, w);
+  const { mu, depth } = frictionMap(R, w); MU = mu;
   const c = document.createElement('canvas'); c.width = R.w; c.height = R.h;
   const x = c.getContext('2d'), im = x.createImageData(R.w, R.h);
-  const ramp = [[122, 31, 0], [214, 90, 20], [255, 176, 112], [255, 241, 223]];
+  const ramp = [[122, 31, 0], [214, 90, 20], [255, 197, 61], [255, 246, 220]];
   let a = 0, na = 0, cw = 1, maxd = 0;
   for (let r = 0; r < R.h; r++) for (let q = 0; q < R.w; q++) {
-    const i = r * R.w + q, o = ((R.h - 1 - r) * R.w + q) * 4;            // raster rows run from the right edge up
+    const i = r * R.w + q, o = ((R.h - 1 - r) * R.w + q) * 4;
     if (R.kind[i] === 3) { im.data[o + 3] = 0; continue; }
     const t = Math.min(Math.max((mu[i] - 0.1) / 0.75, 0), 1) * 3, k = Math.min(Math.floor(t), 2), f = t - k;
     for (let j = 0; j < 3; j++) im.data[o + j] = ramp[k][j] + (ramp[k + 1][j] - ramp[k][j]) * f;
-    im.data[o + 3] = 150;
+    im.data[o + 3] = 140;
     if (R.kind[i] === 0) { a += mu[i]; na++; } if (R.kind[i] === 2) { cw = Math.min(cw, mu[i]); maxd = Math.max(maxd, depth[i]); }
   }
   x.putImageData(im, 0, 0); FR = c;
@@ -301,46 +348,65 @@ for (const id of ['wRain', 'wIce', 'wMu', 'wMtd']) $(id).addEventListener('input
 
 // ---------- plan view
 const bev = $('bev'), ctx = bev.getContext('2d');
-let t = 0, playing = false, wide = innerWidth > 820, last = 0;
+let t = 0, playing = false, wide = innerWidth > 900, last = 0;
+const layers = { fric: true, ice: false, dmg: true };
 const scen = () => D.scen[state.s];
-function view() { const W = D.grid.w_m; return wide ? [0, W] : [34, W]; }
+const view = () => wide ? [0, D.grid.w_m] : innerWidth < 600 ? [88, D.grid.w_m] : [34, D.grid.w_m];
+const COL = { 'Camera car': '#3b82f6', 'Maroon car': '#9b2c3c', 'White SUV': '#ffffff' };
+function muAt(s, n) {
+  const q = Math.floor(s / R.res), r = Math.floor(n / R.res);
+  return q >= 0 && q < R.w && r >= 0 && r < R.h ? MU[r * R.w + q] : null;
+}
 function drawBev() {
-  if (!D) return;
+  if (!D || !MU) return;
   const cssW = bev.clientWidth, [s0, s1] = view(), Hm = D.grid.h_m, sc = cssW / (s1 - s0), cssH = Math.round(Hm * sc);
   const dpr = devicePixelRatio || 1;
   if (bev.width !== Math.round(cssW * dpr) || bev.height !== Math.round(cssH * dpr)) { bev.width = Math.round(cssW * dpr); bev.height = Math.round(cssH * dpr); bev.style.height = cssH + 'px'; }
-  ctx.setTransform(dpr * sc, 0, 0, dpr * sc, -s0 * sc * dpr, 0);           // metres: x = s along the street, y = metres from the left edge
-  const px = D.grid.w_m / IMG.width;
-  ctx.drawImage(IMG, 0, 0, IMG.width * px, IMG.height * px);
-  if ($('lFric').checked && FR) { ctx.imageSmoothingEnabled = false; ctx.drawImage(FR, 0, 0, R.w * R.res, R.h * R.res); ctx.imageSmoothingEnabled = true; }
-  if ($('lIce').checked) {
-    ctx.fillStyle = 'rgba(79,179,232,.35)';
-    for (let r = 0; r < R.h; r++) for (let q = 0; q < R.w; q++) { const i = r * R.w + q; if (R.shade[i]) ctx.fillRect(q * R.res, Hm - (r + 1) * R.res, R.res, R.res); }
-    ctx.strokeStyle = '#ffd400'; ctx.lineWidth = 0.35; ctx.setLineDash([1.2, 0.8]); const [b0, b1] = D.grid.bridge; ctx.strokeRect(b0, 0.4, b1 - b0, Hm - 0.8); ctx.setLineDash([]);
-    ctx.fillStyle = '#ffd400'; ctx.font = '1.6px Inter, sans-serif'; ctx.fillText('bridge deck', b0 + 1, 2.2);
+  ctx.setTransform(dpr * sc, 0, 0, dpr * sc, -s0 * sc * dpr, 0);
+  ctx.drawImage(IMG, 0, 0, D.grid.w_m, IMG.height * D.grid.w_m / IMG.width);
+  if (layers.fric && FR) { ctx.imageSmoothingEnabled = false; ctx.drawImage(FR, 0, 0, R.w * R.res, R.h * R.res); ctx.imageSmoothingEnabled = true; }
+  if (layers.ice) {
+    ctx.fillStyle = 'rgba(59,130,246,.35)';
+    for (let r = 0; r < R.h; r++) for (let q = 0; q < R.w; q++) if (R.shade[r * R.w + q]) ctx.fillRect(q * R.res, Hm - (r + 1) * R.res, R.res, R.res);
+    const [b0, b1] = D.grid.bridge;
+    ctx.strokeStyle = '#ffc53d'; ctx.lineWidth = 0.3; ctx.setLineDash([1.2, 0.8]); ctx.strokeRect(b0, 0.4, b1 - b0, Hm - 0.8); ctx.setLineDash([]);
+    ctx.fillStyle = '#ffc53d'; ctx.font = '600 1.5px Inter, sans-serif'; ctx.fillText('bridge deck', b0 + 0.8, 2.2);
   }
-  if ($('lDmg').checked) {
-    ctx.lineWidth = 0.18; ctx.strokeStyle = '#ffe14d';
+  if (layers.dmg) {
+    ctx.lineWidth = 0.16; ctx.strokeStyle = '#b26bff';
     for (const d of D.damage) { ctx.beginPath(); d.pts.forEach(([s, n], i) => i ? ctx.lineTo(s, Hm - n) : ctx.moveTo(s, Hm - n)); ctx.closePath(); ctx.stroke(); }
   }
   const k = Math.min(Math.round(t * 10), 156);
-  ctx.font = '600 1.5px Inter, sans-serif';
+  ctx.font = '600 1.4px Inter, sans-serif';
+  let camMu = null;
   for (const a of scen().agents) {
     const p = a.p[k]; if (!p) continue;
     const [s, n, yaw] = p, y = Hm - n, main = !!a.id;
+    if (a.id === 'Camera car') camMu = muAt(s, n);
     ctx.save(); ctx.translate(s, y); ctx.rotate(-yaw);
-    if (a.kind === 'pedestrian') { ctx.beginPath(); ctx.arc(0, 0, 0.45, 0, 7); ctx.fillStyle = main ? '#ff7a1a' : '#cfd8e3'; ctx.fill(); ctx.lineWidth = 0.12; ctx.strokeStyle = '#10223a'; ctx.stroke(); }
+    if (a.kind === 'pedestrian') { ctx.beginPath(); ctx.arc(0, 0, 0.45, 0, 7); ctx.fillStyle = main ? '#ffc53d' : '#c9ced6'; ctx.fill(); ctx.lineWidth = 0.12; ctx.strokeStyle = '#0e1013'; ctx.stroke(); }
     else {
-      ctx.fillStyle = main ? ({ 'Camera car': '#4fb3e8', 'Maroon car': '#8b2b3a', 'White SUV': '#ffffff' })[a.id] || '#ccc' : 'rgba(200,210,222,.75)';
-      ctx.fillRect(-a.L / 2, -a.W / 2, a.L, a.W); ctx.lineWidth = 0.12; ctx.strokeStyle = '#10223a'; ctx.strokeRect(-a.L / 2, -a.W / 2, a.L, a.W);
-      ctx.fillStyle = '#10223a'; ctx.fillRect(a.L / 2 - 0.5, -a.W / 2, 0.5, a.W);
+      ctx.fillStyle = main ? COL[a.id] || '#ccc' : 'rgba(201,206,214,.7)';
+      ctx.fillRect(-a.L / 2, -a.W / 2, a.L, a.W); ctx.lineWidth = 0.12; ctx.strokeStyle = '#0e1013'; ctx.strokeRect(-a.L / 2, -a.W / 2, a.L, a.W);
+      ctx.fillStyle = '#0e1013'; ctx.fillRect(a.L / 2 - 0.5, -a.W / 2, 0.5, a.W);
     }
     ctx.restore();
-    if (main) { ctx.fillStyle = '#fff'; ctx.strokeStyle = '#10223a'; ctx.lineWidth = 0.35; ctx.strokeText(a.id, s - 2, y - 1.6); ctx.fillText(a.id, s - 2, y - 1.6); }
+    if (main) { ctx.fillStyle = '#fff'; ctx.strokeStyle = '#0e1013'; ctx.lineWidth = 0.35; ctx.strokeText(a.id, s - 2, y - 1.6); ctx.fillText(a.id, s - 2, y - 1.6); }
+  }
+  const hit = scen().crash.find(c => c.t <= t + 0.05);
+  if (hit) {
+    const a = scen().agents.find(x => hit.pair.includes(x.id) && x.p[k]);
+    if (a) { const [s, n] = a.p[k]; ctx.beginPath(); ctx.arc(s, Hm - n, 3, 0, 7); ctx.strokeStyle = '#ff4d4f'; ctx.lineWidth = 0.35; ctx.stroke(); }
   }
   ctx.setTransform(1, 0, 0, 1, 0, 0);
-  const cr = scen().crash.filter(c => c.t <= t + 0.05);
-  $('crash') && ($('crash').textContent = cr.length ? `Crash at ${cr[0].t.toFixed(1)} s: ${cr[0].pair}.` : '');
+  // caption under the camera
+  const ph = $('phase');
+  if (hit) { ph.textContent = `Crash at ${hit.t.toFixed(1)} s`; ph.className = 'bad'; }
+  else if (t >= 15.5) { ph.textContent = scen().crash.length ? 'Crash' : 'No crash'; ph.className = scen().crash.length ? 'bad' : 'ok'; }
+  else { ph.textContent = 'Driving'; ph.className = ''; }
+  const kind = camMu == null ? null : camMu <= 0.31 ? 'very slippery' : camMu < 0.6 ? 'wet' : 'dry grip';
+  $('under').innerHTML = camMu == null ? '<div class="kv">Camera car<b>outside the photographed road</b></div>'
+    : `<div class="kv">Grip under the camera car<b>${camMu.toFixed(2)} · ${kind}</b></div><div class="kv">On the bridge deck<b>${(() => { const a = scen().agents.find(x => x.id === 'Camera car'); const p = a && a.p[k]; return p && p[0] >= D.grid.bridge[0] && p[0] <= D.grid.bridge[1] ? 'yes' : 'no'; })()}</b></div>`;
 }
 function setT(v) {
   t = Math.max(0, Math.min(15.6, v)); $('scrub').value = t; $('clock').textContent = t.toFixed(1) + ' s';
@@ -351,35 +417,41 @@ function tick(now) {
   if (!playing) return;
   const dt = last ? (now - last) / 1000 : 0; last = now;
   setT(t + dt);
-  if (t >= 15.6) { playing = false; $('pp').textContent = 'Play'; $('vid').pause(); return; }
+  if (t >= 15.6) { stop(); return; }
   requestAnimationFrame(tick);
 }
+function stop() { playing = false; $('pp').textContent = '▶'; $('pp').setAttribute('aria-label', 'Play'); $('vid').pause(); }
 $('pp').addEventListener('click', () => {
-  playing = !playing; $('pp').textContent = playing ? 'Pause' : 'Play';
-  if (playing) { if (t >= 15.5) setT(0); last = 0; $('vid').play().catch(() => {}); requestAnimationFrame(tick); } else $('vid').pause();
+  if (playing) return stop();
+  playing = true; $('pp').textContent = '❚❚'; $('pp').setAttribute('aria-label', 'Pause');
+  if (t >= 15.5) setT(0); last = 0; $('vid').play().catch(() => {}); requestAnimationFrame(tick);
 });
-$('scrub').addEventListener('input', e => { playing = false; $('pp').textContent = 'Play'; $('vid').pause(); setT(+e.target.value); });
-$('zoom').addEventListener('click', () => { wide = !wide; $('zoom').textContent = wide ? 'Bridge and crossing' : 'Whole street'; drawBev(); });
-for (const id of ['lFric', 'lIce', 'lDmg']) $(id).addEventListener('change', () => { drawBev(); save(); });
+$('scrub').addEventListener('input', e => { stop(); setT(+e.target.value); });
+$('zoom').addEventListener('click', () => { wide = !wide; zoomLabel(); drawBev(); });
+const zoomLabel = () => $('zoom').textContent = wide ? 'Zoom to bridge and crossing' : 'Whole street';
+document.querySelector('.vbtn').addEventListener('click', e => {
+  const l = e.target.dataset.l; if (!l) return;
+  layers[l] = !layers[l]; e.target.setAttribute('aria-pressed', layers[l]); drawBev();
+});
 
 function pickScen(i) {
   state.s = i;
-  $('chips').querySelectorAll('button').forEach((b, j) => b.setAttribute('aria-pressed', j === i));
-  $('story').innerHTML = '';
-  const p = document.createElement('span'); p.textContent = D.scen[i].text + ' ';
-  const c = document.createElement('span'); c.id = 'crash';
-  $('story').append(p, c);
+  $('tabs').querySelectorAll('button').forEach((b, j) => b.setAttribute('aria-selected', j === i));
+  const sc = D.scen[i];
+  $('story').textContent = sc.text;
+  const v = $('verdict');
+  if (sc.crash.length) { v.className = 'pill crash'; v.textContent = `Crash · ${sc.crash[0].pair} at ${sc.crash[0].t.toFixed(1)} s`; }
+  else { v.className = 'pill safe'; v.textContent = 'No crash'; }
+  $('ticks').innerHTML = sc.crash.map(c => `<span class="tick" style="left:${(100 * c.t / 15.6).toFixed(2)}%"></span>`).join('');
   drawBev(); save();
 }
 
-// ---------- state across republishes
 function save() { window.claude?.hot?.snapshot?.(() => state); }
 function start(saved) {
   state = { s: 0, b: { ...BASE }, ...(saved && saved.b ? saved : {}) };
-  $('chips').innerHTML = D.scen.map((s, i) => `<button data-i="${i}" aria-pressed="false"></button>`).join('');
-  $('chips').querySelectorAll('button').forEach((b, i) => { b.textContent = D.scen[i].title; b.addEventListener('click', () => pickScen(i)); });
-  $('zoom').textContent = wide ? 'Bridge and crossing' : 'Whole street';
-  buildSliders(); syncSliders(); updateRisk(); updateFriction(); pickScen(state.s); setT(0);
+  $('tabs').innerHTML = D.scen.map(() => `<button role="tab" aria-selected="false"></button>`).join('');
+  $('tabs').querySelectorAll('button').forEach((b, i) => { b.textContent = D.scen[i].title; b.addEventListener('click', () => pickScen(i)); });
+  zoomLabel(); buildSliders(); syncSliders(); updateRisk(); updateFriction(); pickScen(state.s); setT(0);
 }
 load().then(() => window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {}))
   .catch(err => { $('load').textContent = 'Could not load the data: ' + err.message; });
