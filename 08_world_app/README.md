@@ -51,3 +51,14 @@ page keeps working without WebGL (no 3D, everything else).
 
 Limits: the street was filmed from one drive, so it looks right from road level and scattered from high
 above; cars and people are simple shapes, not the scanned ones; about 35 MB to download.
+
+## Crash risk on the real pavement (`risk/`)
+
+A second view of the same street, embedded at the end of the page and also at `risk/` on its own:
+the pavement layer (real grade from the ground-height raster, paint and crosswalks from the HD map,
+cracks, bridge deck and shade from the camera frames; rain on every 20 cm of road with Gallaway's
+water-depth equation; ice where the bridge deck freezes first) and the crash probability under any
+beliefs, recomputed in the browser by reweighting 2,400 stored runs (same estimates as the Python
+engine, to the second decimal). Files: `index.html`, `risk.js` (reweighting), `friction.js`
+(friction field), `data.json` (runs, scenarios, rasters), `road.jpg` (top-down photo of the road),
+`camera.mp4` (real front camera). Imagery derived from Argoverse 2, CC BY-NC-SA 4.0.

@@ -127,7 +127,7 @@ details.set summary{cursor:pointer;font-weight:600}
 <div class="wrap">
   <p class="eyebrow">KairoSim · Pittsburgh, Argoverse 2</p>
   <h1>Pittsburgh what-if world</h1>
-  <p class="lede">One real drive, rebuilt in 3D. Pick a what-if or type your own: an AI agent sets up the traffic simulator, which runs in your browser, and the future plays as a generated video, a live 3D twin and a map.</p>
+  <p class="lede">One real drive, rebuilt in 3D. Pick a what-if or type your own: an AI agent sets up the traffic simulator, which runs in your browser, and the future plays as a generated video, a live 3D twin and a map. <a href="#risk">How likely is a crash on the real pavement? ↓</a></p>
 
   <div class="tabsrow">
     <div class="tabs" role="tablist" aria-label="What-if futures" id="tabs"></div>
@@ -190,6 +190,26 @@ details.set summary{cursor:pointer;font-weight:600}
       <div class="msgs" id="msgs" aria-live="polite"></div>
     </div>
   </div>
+
+  <section class="riskbox" id="risk" aria-labelledby="riskH">
+    <h2 id="riskH">Crash risk on the real pavement</h2>
+    <p class="sub">The same street with its real grade, paint, cracks and truss bridge deck, rain on every 20 cm of road and ice where the deck freezes first. Move the beliefs and the crash probabilities are recomputed from 2,400 stored runs. <a href="risk/">Open on its own page</a></p>
+    <iframe id="riskFrame" src="risk/" title="Crash risk explorer" loading="lazy"></iframe>
+  </section>
+  <style>
+  .riskbox{margin:30px 0 10px}.riskbox h2{margin:0 0 6px}.riskbox .sub{margin:0 0 12px;color:var(--mute);max-width:110ch}
+  #riskFrame{width:100%;height:1800px;border:1px solid var(--line);border-radius:14px;background:#fff;display:block}
+  </style>
+  <script>
+  {
+    const f = document.getElementById('riskFrame');
+    const fit = () => { try { const h = f.contentDocument.documentElement.scrollHeight; if (h > 200) f.style.height = h + 'px'; } catch (e) {} };
+    f.addEventListener('load', () => {
+      fit();
+      try { const ro = new ResizeObserver(fit); ro.observe(f.contentDocument.body); } catch (e) {}
+    });
+  }
+  </script>
 
   <details class="set" id="setBox">
     <summary>Settings by hand</summary>
