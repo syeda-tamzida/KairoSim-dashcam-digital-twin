@@ -225,13 +225,14 @@ details.set summary{cursor:pointer;font-weight:600}
   </details>
 
   <p class="foot">The street is a 3D reconstruction (OmniRe, Gaussian splatting) of one Argoverse 2 drive in Pittsburgh (CC BY-NC-SA 4.0). Generated videos: NVIDIA Cosmos-Transfer2.5, guided by the 3D twin, then checked by a detector against the simulation. Four road users react to each other (camera car, maroon car, white SUV, one pedestrian); the rest replay the recording. Across plausible variations a human camera car crashes in about 2.6 % of cases, an automated one in under 0.4 %.
-  Method, code and checks: <a href="https://github.com/syeda-tamzida/KairoSim-dashcam-digital-twin">github.com/syeda-tamzida/KairoSim-dashcam-digital-twin</a></p>
+  Method, code and checks: <a href="https://github.com/syeda-tamzida/KairoSim-dashcam-digital-twin">github.com/syeda-tamzida/KairoSim-dashcam-digital-twin</a> Car models: <a href="https://sketchfab.com/3d-models/2005-sedan-psx-style-han66st-5d370d67172041dbae7d6f112255fdd9">“2005 Sedan PSX Style”</a> by Han66st and <a href="https://sketchfab.com/3d-models/suv-white-d902b23cfc9d42ca8a75fd3619e1a28d">“SUV White”</a> by zairiqzairiq, both CC BY 4.0; repainted and compressed for this page.</p>
 </div>
 
 <script type="importmap">{"imports":{"three":"./lib/three.module.min.js"}}</script>
 <script type="module">
 import * as THREE from 'three';
 import { OrbitControls } from './lib/OrbitControls.js';
+import { GLTFLoader } from './lib/GLTFLoader.js';
 {
 const $ = id => document.getElementById(id);
 const NAMES = { AV: 'camera car', '94dede14': 'maroon car', 'd73dc255': 'white SUV', 'dfaf0eb4': 'pedestrian' };
@@ -413,9 +414,33 @@ function car(L, W, H, color, extra) {
     const hl = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.36, 0.12), head); hl.position.set(L / 2 + 0.02, sy * (W / 2 - 0.32), H * 0.47); g.add(hl);
     const bl = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.34, 0.12), brake); bl.position.set(-L / 2 - 0.02, sy * (W / 2 - 0.3), H * 0.52); g.add(bl);
   }
-  g.userData.brake = brake;
+  g.userData.brake = brake; g.userData.spec = { L, W, H };
   if (extra === 'camera') { const cam = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.17, 0.2, 14), mat('#111')); cam.position.set(-L * 0.08, 0, H * 0.9 + 0.12); g.add(cam); }
   g.traverse(o => { if (o.isMesh) o.castShadow = true; }); return g;
+}
+// ---------------- real car models (Sketchfab, CC BY 4.0; credits in the page footer) ----------------
+// models/*.glb: Y up, front toward +Z. Each is turned to this scene's frame (X forward, Z up), centred, set on the ground
+// and scaled to the simulated car's length and width; the drawn car stays as the fallback if a model cannot load.
+const MODEL_FILES = { sedan_blue: 'models/sedan_blue.glb', sedan_maroon: 'models/sedan_maroon.glb', sedan_silver: 'models/sedan_silver.glb', sedan_dark: 'models/sedan_dark.glb', suv: 'models/suv.glb', suv_grey: 'models/suv.glb' };
+async function upgradeCars() {
+  const loader = new GLTFLoader(), protos = {};
+  const toScene = new THREE.Matrix4().set(0, 0, 1, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1);   // (x, y, z) -> (z, x, y)
+  await Promise.all([...new Set(Object.values(MODEL_FILES))].map(async f => {
+    try { const g = await loader.loadAsync(f); for (const [k, v] of Object.entries(MODEL_FILES)) if (v === f) protos[k] = g.scene; } catch (e) { console.warn('car model', f, e); }
+  }));
+  for (const o of Object.values(actors)) {
+    const key = o.userData.model, proto = protos[key], spec = o.userData.spec; if (!proto || !spec) continue;
+    const inner = proto.clone(true); inner.quaternion.setFromRotationMatrix(toScene);
+    const holder = new THREE.Group(); holder.add(inner); holder.updateMatrixWorld(true);
+    const box = new THREE.Box3().setFromObject(holder), size = box.getSize(new THREE.Vector3()), c = box.getCenter(new THREE.Vector3());
+    inner.position.set(-c.x, -c.y, -box.min.z);
+    const sx = spec.L / size.x, sy = spec.W / size.y; holder.scale.set(sx, sy, (sx + sy) / 2);
+    inner.traverse(m => { if (m.isMesh) { m.castShadow = true; m.receiveShadow = false;
+      if (key === 'suv_grey') { m.material = m.material.clone(); m.material.color.set('#9ea4ab'); } } });
+    const brakes = [];
+    for (const ch of o.children) if (ch.isMesh && ch.material.map !== blobTex) { if (ch.material === o.userData.brake) brakes.push(ch); ch.visible = false; }   // keep the soft ground shadow
+    o.userData.brakes = brakes; o.add(holder); o.userData.real = true;
+  }
 }
 function truck(L, W, H, color) {
   const g = new THREE.Group(), b = new THREE.Mesh(new THREE.BoxGeometry(L, W, H - 0.4), mat(color)); b.position.z = 0.4 + (H - 0.4) / 2; b.castShadow = true; g.add(b); return g;
@@ -437,14 +462,14 @@ function blob(L, W) {
   m.position.z = 0.06; m.renderOrder = 2; return m;
 }
 function makeActor(a, k) {
-  const id = a.id;
-  if (id === 'AV') return car(a.L, a.W, 1.5, '#1e6fd9', 'camera');
-  if (id === '94dede14') return car(a.L, a.W, 1.45, '#7b1e2e');
-  if (id === 'd73dc255') return car(a.L, a.W, 1.75, '#f3f2ee');
+  const id = a.id, tag = (o, m) => { o.userData.model = m; return o; };
+  if (id === 'AV') return tag(car(a.L, a.W, 1.5, '#1e6fd9', 'camera'), 'sedan_blue');
+  if (id === '94dede14') return tag(car(a.L, a.W, 1.45, '#7b1e2e'), 'sedan_maroon');
+  if (id === 'd73dc255') return tag(car(a.L, a.W, 1.75, '#f3f2ee'), 'suv');
   if (id === 'dfaf0eb4') return person('#ffb81c');
   if (a.kind === 'pedestrian') return person('#6c7a89');
   if (a.kind === 'cyclist') return person('#6c7a89', true);
-  if (a.kind === 'vehicle') return a.H > 2 ? truck(a.L, a.W, a.H, GREYS[k % GREYS.length]) : car(a.L, a.W, 1.5, GREYS[k % GREYS.length]);
+  if (a.kind === 'vehicle') return a.H > 2 ? truck(a.L, a.W, a.H, GREYS[k % GREYS.length]) : tag(car(a.L, a.W, 1.5, GREYS[k % GREYS.length]), ['sedan_silver', 'sedan_dark', 'suv_grey'][k % 3]);
   if (a.kind === 'device') return null;
   const s = new THREE.Mesh(new THREE.BoxGeometry(Math.max(a.L, 0.3), Math.max(a.W, 0.3), Math.max(a.H, 0.5)), mat('#e07b24')); s.position.z = a.H / 2; return s;
 }
@@ -696,7 +721,8 @@ function update() {
     o.visible = !!p; if (p) place(o, p, zAt(p[0], p[1]));
     if (p && o.userData.brake) {                     // brake light on while slowing harder than 1.2 m/s²
       const sp = k => { const q0 = poseAt(tr, k - 1), q1 = poseAt(tr, k + 1); return q0 && q1 ? Math.hypot(q1[0] - q0[0], q1[1] - q0[1]) / (2 * S.dt) : 0; };
-      const acc = (sp(t + 2) - sp(t - 2)) / (4 * S.dt); o.userData.brake.emissiveIntensity = acc < -1.2 ? 2.6 : 0.15;
+      const acc = (sp(t + 2) - sp(t - 2)) / (4 * S.dt), on = acc < -1.2; o.userData.brake.emissiveIntensity = on ? 2.6 : 0.15;
+      if (o.userData.real) for (const b of o.userData.brakes) b.visible = on;   // glow over the model's own tail lights
     }
     const gh = ghosts[a.id];
     if (gh) { const q = poseAt(a.tr, t), on = $('ghost').checked && q && p && Math.hypot(q[0] - p[0], q[1] - p[1]) > 0.4; gh.visible = !!on; if (on) place(gh, q, zAt(q[0], q[1])); }
@@ -911,6 +937,7 @@ buildSliders();
     const hx = e[0] - b[0], hy = e[1] - b[1], n = Math.hypot(hx, hy) || 1;
     FOCUS = [e[0] - hx / n * 8, e[1] - hy / n * 8, zAt(e[0], e[1]), hx / n, hy / n];
     sun.target.position.set(FOCUS[0], FOCUS[1], FOCUS[2]); sun.position.set(FOCUS[0] - 60, FOCUS[1] - 40, FOCUS[2] + 90); }
+  upgradeCars();
   const first = PRESETS.find(p => p.key === 'distracted') || PRESETS[0]; reqText = STORY[first.key][1];
   applyResult({ ...first, label: first.label }); resize(); setView('chase'); t = 0; playing = true; $('play').textContent = '❚❚';
   if (renderer) $('loading').remove(); else $('loading').textContent = 'This browser cannot show 3D (WebGL is off). The video, map and agent still work.';

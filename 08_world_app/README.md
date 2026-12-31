@@ -32,7 +32,7 @@ that moment; the red ring marks the impact.*
 | Road users | all 60 recorded road users; camera car, maroon car, white SUV and pedestrian `dfaf0eb4` are simulated, the rest replay |
 | Simulator | `03_pghsim` (`reactive.py`, `web_api.py`) running in Pyodide 0.26.4 with numpy and shapely, about 0.4 s per run natively |
 | Agent | Claude through the page's `sample` capability, with one tool (`run_scenario`); the visitor is asked for consent on first use |
-| 3D | three.js 0.160 and GaussianSplats3D 0.4.7 (both MIT, in `lib/`) |
+| 3D | three.js 0.160 with its GLTFLoader, and GaussianSplats3D 0.4.7 (all MIT, in `lib/`) |
 | Real street | `scripts/export_splat.py`: OmniRe background Gaussians (stage 2), moved into the page's coordinates on the CPU, top 848,639 by visibility, `.splat` format; stored as gzip + base64 in `street_part1.txt`, `street_part2.txt` because the page host serves text, not `.splat` |
 
 Checks: the scanned street lines up with the HD map (97 % of the camera car's path has scanned road within 0.5 m; scanned ground within about 0.15 m of the map's ground height); the browser engine gives the same results as the stage 5 code (e.g. the distracted-driver crash at
@@ -48,6 +48,7 @@ page keeps working without WebGL (no 3D, everything else).
 | `scripts/build_scene.py` | street, terrain and road users for the 3D view |
 | `lib/` | three.js, OrbitControls, GaussianSplats3D |
 | `road_aerial.webp` | the road photographed from the real camera frames (5 cm per pixel), with the off-road edge faded out; draped on the measured ground in the map version of the 3D view |
+| `models/` | car models: `sedan_*.glb` from “2005 Sedan PSX Style” by Han66st (https://sketchfab.com/3d-models/2005-sedan-psx-style-han66st-5d370d67172041dbae7d6f112255fdd9), `suv.glb` from “SUV White” by zairiqzairiq (https://sketchfab.com/3d-models/suv-white-d902b23cfc9d42ca8a75fd3619e1a28d), both CC BY 4.0; changed for this page: SUV ground-shadow card removed, sedan body repainted blue, maroon and silver, textures converted to WebP |
 | `street_part1.txt`, `street_part2.txt` | the street scan (gzip + base64), from `scripts/export_splat.py` |
 
 Limits: the street was filmed from one drive, so it looks right from road level and scattered from high
