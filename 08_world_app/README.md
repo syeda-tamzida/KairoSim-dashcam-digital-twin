@@ -47,6 +47,7 @@ page keeps working without WebGL (no 3D, everything else).
 | `scene.json`, `scene_states.json`, `py_src.json`, `presets.json` | data the page loads; rebuild with `scripts/make_web_data.py <av2 log folder> .` |
 | `scripts/build_scene.py` | street, terrain and road users for the 3D view |
 | `lib/` | three.js, OrbitControls, GaussianSplats3D |
+| `road_aerial.webp` | the road photographed from the real camera frames (5 cm per pixel), with the off-road edge faded out; draped on the measured ground in the map version of the 3D view |
 | `street_part1.txt`, `street_part2.txt` | the street scan (gzip + base64), from `scripts/export_splat.py` |
 
 Limits: the street was filmed from one drive, so it looks right from road level and scattered from high

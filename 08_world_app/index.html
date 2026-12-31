@@ -41,6 +41,10 @@ h1{font-size:34px;line-height:1.15;margin:0 0 6px;letter-spacing:-.02em}
 .nophoto b{display:block;color:var(--cink);font-size:15px;margin-bottom:4px}
 .pwait{position:absolute;right:10px;bottom:10px;background:rgba(20,22,26,.8);color:#ddd;font-size:12px;padding:4px 9px;border-radius:7px;display:none;z-index:3}
 #view{position:absolute;inset:0;width:100%;height:100%;display:block;background:#9fc3e6}
+.sload{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);z-index:3;background:rgba(20,22,26,.86);color:#fff;border-radius:12px;padding:10px 14px;width:min(340px,80%);font-size:13px;box-shadow:0 6px 18px rgba(0,0,0,.25)}
+.sload b{display:block;font-size:13px}.sload span{display:block;color:#c9ced6;font-size:12px;margin:2px 0 7px}
+.sload i{display:block;height:6px;border-radius:3px;background:#33373e;overflow:hidden}.sload u{display:block;height:100%;width:0;background:var(--amber);border-radius:3px;transition:width .2s}
+.sload.fail i{display:none}
 .vbtn{position:absolute;right:8px;top:8px;display:flex;gap:2px;background:rgba(20,22,26,.78);border-radius:9px;padding:3px;z-index:3}
 .vbtn button{border:0;background:none;color:#cfd3da;font-size:12px;padding:5px 9px;border-radius:6px;min-height:30px}
 .vbtn button[aria-pressed=true]{background:#fff;color:#111;font-weight:600}
@@ -146,6 +150,7 @@ details.set summary{cursor:pointer;font-weight:600}
         <div class="pane" id="viewPane">
           <canvas id="view"></canvas>
           <div class="loading" id="loading">Loading the street…</div>
+          <div class="sload" id="sload" hidden><b>Loading the real street scan</b><span id="sloadTxt">starting…</span><i><u id="sloadBar"></u></i></div>
           <div class="badges"><span class="badge">3D twin · live</span></div>
           <div class="vbtn" role="group" aria-label="3D camera">
             <button data-v="chase" aria-pressed="true">Behind</button><button data-v="dash" aria-pressed="false">Dashcam</button><button data-v="orbit" aria-pressed="false">Orbit</button><button data-v="top" aria-pressed="false">Above</button>
@@ -194,7 +199,7 @@ details.set summary{cursor:pointer;font-weight:600}
   <section class="riskbox" id="risk" aria-labelledby="riskH">
     <h2 id="riskH">Crash risk on the real pavement</h2>
     <p class="sub">The same street with its real grade, paint, cracks and truss bridge deck, rain on every 20 cm of road and ice where the deck freezes first. Move the beliefs and the crash probabilities are recomputed from 2,400 stored runs. <a href="risk/?v=2">Open on its own page</a></p>
-    <iframe id="riskFrame" src="risk/?v=2" title="Crash risk explorer" loading="lazy"></iframe>
+    <iframe id="riskFrame" src="risk/?v=3" title="Crash risk explorer" loading="lazy"></iframe>
   </section>
   <style>
   .riskbox{margin:30px 0 10px}.riskbox a{color:inherit}.riskbox h2{margin:0 0 6px}.riskbox .sub{margin:0 0 12px;color:var(--mute);max-width:110ch}
@@ -255,7 +260,10 @@ try {
   renderer.outputColorSpace = THREE.SRGBColorSpace;
 } catch (e) { renderer = null; }
 const scene = new THREE.Scene();
-scene.background = new THREE.Color('#a9cbe8'); scene.fog = new THREE.Fog('#c9dcea', 140, 420);
+{ const c = document.createElement('canvas'); c.width = 4; c.height = 256; const x = c.getContext('2d'), g = x.createLinearGradient(0, 0, 0, 256);
+  g.addColorStop(0, '#4a83c4'); g.addColorStop(0.6, '#9cbfdf'); g.addColorStop(1, '#d6e2ea'); x.fillStyle = g; x.fillRect(0, 0, 4, 256);
+  const bg = new THREE.CanvasTexture(c); bg.colorSpace = THREE.SRGBColorSpace; scene.background = bg; }
+scene.fog = new THREE.Fog('#d3dfe8', 120, 420);
 const camera = new THREE.PerspectiveCamera(48, 1, 0.3, 2000); camera.up.set(0, 0, 1);
 const controls = new OrbitControls(camera, canvas); controls.enableDamping = true; controls.maxPolarAngle = Math.PI * 0.49;
 scene.add(new THREE.HemisphereLight('#dcecff', '#6b6655', 1.1));
@@ -275,9 +283,9 @@ function makeTerrain(T) {
   // only where the ground height was measured (no invented cliffs)
   for (let j = 0; j < T.ny - 1; j++) for (let i = 0; i < T.nx - 1; i++) { const a = j * T.nx + i, b = a + 1, c = a + T.nx, d = c + 1; if (T.m[a] && T.m[b] && T.m[c] && T.m[d]) idx.push(a, b, d, a, d, c); }
   g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals();
-  const m = new THREE.Mesh(g, mat('#9a9b86', { roughness: 1, metalness: 0 })); m.receiveShadow = true;
+  const m = new THREE.Mesh(g, mat('#8d8f88', { roughness: 1, metalness: 0 })); m.receiveShadow = true;
   const lo = Math.min(...T.z.filter((z, k) => T.m[k]));
-  const far = new THREE.Mesh(new THREE.PlaneGeometry(3000, 3000), mat('#7f846f', { roughness: 1, metalness: 0 }));
+  const far = new THREE.Mesh(new THREE.PlaneGeometry(3000, 3000), mat('#767a72', { roughness: 1, metalness: 0 }));
   far.position.set(T.x0 + T.nx * T.step / 2, T.y0 + T.ny * T.step / 2, lo - 3);
   const grp = new THREE.Group(); grp.add(m, far); return grp;
 }
@@ -349,6 +357,22 @@ function buildRoad() {
 
 // ---------------- road users ----------------
 const GREYS = ['#9aa0a6', '#5f6368', '#c9c9c6', '#2b2f33', '#7d8a96', '#b3a89a'];
+// the road photographed from the real camera frames (5 cm per pixel), draped on the measured ground
+// grid frame of the image: world = C0 + (s + S0) * EX + (n + N0) * EY  (pghsim/experiments/pavement_vision/make_ortho.py)
+const AER = { C0: [-0.4672, 0.9985], EX: [-0.4282, 0.9037], EY: [-0.9037, -0.4282], S0: -8, N0: -12, W: 143.65, H: 24 };
+function buildAerial() {
+  const ns = 145, nn = 25, pos = [], uv = [], idx = [];
+  for (let j = 0; j < nn; j++) for (let i = 0; i < ns; i++) {
+    const s = AER.W * i / (ns - 1), n = AER.H * j / (nn - 1);
+    const x = AER.C0[0] + (s + AER.S0) * AER.EX[0] + (n + AER.N0) * AER.EY[0], y = AER.C0[1] + (s + AER.S0) * AER.EX[1] + (n + AER.N0) * AER.EY[1];
+    pos.push(x, y, zAt(x, y) + 0.1); uv.push(s / AER.W, n / AER.H);
+  }
+  for (let j = 0; j < nn - 1; j++) for (let i = 0; i < ns - 1; i++) { const a = j * ns + i, b = a + 1, c = a + ns, d = c + 1; idx.push(a, d, b, a, c, d); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals();
+  const tex = new THREE.TextureLoader().load('road_aerial.webp'); tex.colorSpace = THREE.SRGBColorSpace; if (renderer) tex.anisotropy = renderer.capabilities.getMaxAnisotropy();
+  const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ map: tex, transparent: true, roughness: 0.92, metalness: 0, depthWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2 }));
+  m.receiveShadow = true; m.renderOrder = 1; return m;
+}
 function label(text, color) {
   const c = document.createElement('canvas'), x = c.getContext('2d'); c.width = 256; c.height = 64;
   x.fillStyle = 'rgba(17,17,17,.82)'; x.beginPath(); x.roundRect(4, 8, 248, 48, 14); x.fill();
@@ -357,16 +381,41 @@ function label(text, color) {
   const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), depthTest: false }));
   s.scale.set(5.2, 1.3, 1); s.renderOrder = 10; return s;
 }
+const PROFILE = {   // side view, x from rear (-0.5) to front (0.5), z as a share of the height
+  sedan: [[-0.5, 0.2], [0.5, 0.2], [0.5, 0.44], [0.46, 0.52], [0.2, 0.56], [0.06, 0.86], [-0.22, 0.9], [-0.38, 0.63], [-0.5, 0.58]],
+  suv: [[-0.5, 0.2], [0.5, 0.2], [0.5, 0.46], [0.46, 0.55], [0.26, 0.6], [0.13, 0.9], [-0.47, 0.92], [-0.5, 0.84]],
+};
+const GLASS = {
+  sedan: [[0.17, 0.57], [0.05, 0.83], [-0.21, 0.865], [-0.35, 0.63]],
+  suv: [[0.23, 0.61], [0.12, 0.87], [-0.45, 0.885], [-0.47, 0.63]],
+};
+function extrudeSide(pts, L, H, depth, m, bevel) {
+  const sh = new THREE.Shape(pts.map(([x, z]) => new THREE.Vector2(x * L, z * H)));
+  const g = new THREE.ExtrudeGeometry(sh, { depth, bevelEnabled: true, bevelThickness: bevel, bevelSize: bevel, bevelSegments: 3, curveSegments: 4 });
+  g.translate(0, 0, -depth / 2); g.rotateX(Math.PI / 2);          // extrusion runs across the car (world y), profile up (world z)
+  return new THREE.Mesh(g, m);
+}
 function car(L, W, H, color, extra) {
-  const g = new THREE.Group(), body = mat(color), glass = mat('#1c2430', { roughness: 0.2, metalness: 0.4 });
-  const lower = new THREE.Mesh(new THREE.BoxGeometry(L, W, H * 0.5), body); lower.position.z = 0.3 + H * 0.25;
-  const cab = new THREE.Mesh(new THREE.BoxGeometry(L * 0.52, W * 0.88, H * 0.38), glass); cab.position.set(-L * 0.05, 0, 0.3 + H * 0.5 + H * 0.19);
-  const roof = new THREE.Mesh(new THREE.BoxGeometry(L * 0.5, W * 0.9, 0.06), body); roof.position.set(-L * 0.05, 0, 0.3 + H * 0.88);
-  g.add(lower, cab, roof);
-  const wg = new THREE.CylinderGeometry(0.33, 0.33, 0.24, 14), wm = mat('#111', { roughness: 0.9 });
-  for (const [sx, sy] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) { const w = new THREE.Mesh(wg, wm); w.position.set(sx * L * 0.33, sy * (W / 2 - 0.08), 0.33); g.add(w); }
-  if (extra === 'camera') { const cam = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.2, 0.22, 12), mat('#111')); cam.rotation.x = Math.PI / 2; cam.position.set(-L * 0.05, 0, 0.3 + H * 0.98); g.add(cam); }
-  g.traverse(o => { if (o.isMesh) { o.castShadow = true; } }); return g;
+  const g = new THREE.Group(), kind = H >= 1.7 ? 'suv' : 'sedan';
+  const body = mat(color, { roughness: 0.32, metalness: 0.55 }), glass = mat('#17202b', { roughness: 0.08, metalness: 0.85 });
+  g.add(extrudeSide(PROFILE[kind], L, H, W - 0.16, body, 0.07));
+  g.add(extrudeSide(GLASS[kind], L, H, W - 0.1, glass, 0.02));
+  const tire = new THREE.CylinderGeometry(0.34, 0.34, 0.24, 20), rim = new THREE.CylinderGeometry(0.2, 0.2, 0.25, 14);
+  const tm = mat('#0d0e10', { roughness: 0.9, metalness: 0 }), rm = mat('#9aa1aa', { roughness: 0.3, metalness: 0.8 });
+  for (const [sx, sy] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) {
+    const x = sx * L * 0.31, y = sy * (W / 2 - 0.1);
+    const t = new THREE.Mesh(tire, tm); t.position.set(x, y, 0.34); g.add(t);
+    const r = new THREE.Mesh(rim, rm); r.position.set(x, y + sy * 0.01, 0.34); g.add(r);
+  }
+  const head = new THREE.MeshStandardMaterial({ color: '#fff7df', emissive: '#fff2c8', emissiveIntensity: 0.9 });
+  const brake = new THREE.MeshStandardMaterial({ color: '#5a0d0d', emissive: '#ff2020', emissiveIntensity: 0.15 });
+  for (const sy of [1, -1]) {
+    const hl = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.36, 0.12), head); hl.position.set(L / 2 + 0.02, sy * (W / 2 - 0.32), H * 0.47); g.add(hl);
+    const bl = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.34, 0.12), brake); bl.position.set(-L / 2 - 0.02, sy * (W / 2 - 0.3), H * 0.52); g.add(bl);
+  }
+  g.userData.brake = brake;
+  if (extra === 'camera') { const cam = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.17, 0.2, 14), mat('#111')); cam.position.set(-L * 0.08, 0, H * 0.9 + 0.12); g.add(cam); }
+  g.traverse(o => { if (o.isMesh) o.castShadow = true; }); return g;
 }
 function truck(L, W, H, color) {
   const g = new THREE.Group(), b = new THREE.Mesh(new THREE.BoxGeometry(L, W, H - 0.4), mat(color)); b.position.z = 0.4 + (H - 0.4) / 2; b.castShadow = true; g.add(b); return g;
@@ -645,6 +694,10 @@ function update() {
     const o = actors[a.id]; if (!o) continue;
     const tr = curTracks[a.id] || a.tr, p = poseAt(tr, t);
     o.visible = !!p; if (p) place(o, p, zAt(p[0], p[1]));
+    if (p && o.userData.brake) {                     // brake light on while slowing harder than 1.2 m/s²
+      const sp = k => { const q0 = poseAt(tr, k - 1), q1 = poseAt(tr, k + 1); return q0 && q1 ? Math.hypot(q1[0] - q0[0], q1[1] - q0[1]) / (2 * S.dt) : 0; };
+      const acc = (sp(t + 2) - sp(t - 2)) / (4 * S.dt); o.userData.brake.emissiveIntensity = acc < -1.2 ? 2.6 : 0.15;
+    }
     const gh = ghosts[a.id];
     if (gh) { const q = poseAt(a.tr, t), on = $('ghost').checked && q && p && Math.hypot(q[0] - p[0], q[1] - p[1]) > 0.4; gh.visible = !!on; if (on) place(gh, q, zAt(q[0], q[1])); }
   }
@@ -745,7 +798,9 @@ async function streetBytes() {
     const r = await fetch(p); if (!r.ok) throw new Error(p + ': ' + r.status);
     const rd = r.body.getReader(), dec = new TextDecoder(); let txt = '';
     for (;;) { const { done, value } = await rd.read(); if (done) break; got += value.length; txt += dec.decode(value, { stream: true });
-      $('realPct').textContent = `(${Math.min(99, Math.round(got / TOTAL * 100))} % of ${(TOTAL / 1e6).toFixed(0)} MB)`; }
+      const pc = Math.min(99, Math.round(got / TOTAL * 100));
+      $('realPct').textContent = `(${pc} % of ${(TOTAL / 1e6).toFixed(0)} MB)`; $('sloadBar').style.width = pc + '%';
+      $('sloadTxt').textContent = `${pc} % of ${(TOTAL / 1e6).toFixed(0)} MB · the map version shows until it is ready`; }
     texts.push(txt + dec.decode());
   }
   $('realPct').textContent = '(unpacking…)';
@@ -756,15 +811,20 @@ async function streetBytes() {
 async function loadStreet() {
   if (!renderer) return;
   try {
-    $('realPct').textContent = '(loading…)';
+    $('realPct').textContent = '(loading…)'; $('sload').hidden = false;
     const GS = await import('./lib/gaussian-splats-3d.module.js');
     const bytes = await streetBytes();
-    $('realPct').textContent = '(preparing…)';
+    $('realPct').textContent = '(preparing…)'; $('sloadTxt').textContent = 'Unpacking 848,639 splats…'; $('sloadBar').style.width = '100%';
     street = new GS.DropInViewer({ sharedMemoryForWorkers: false, gpuAcceleratedSort: false, antialiased: true, dynamicScene: false, sphericalHarmonicsDegree: 0 });
     const buf = await GS.SplatLoader.loadFromFileData(bytes, 5, 0, true);
     await street.viewer.addSplatBuffers([buf], [{ splatAlphaRemovalThreshold: 5 }], true, false, false, false, false);
-    scene.add(street); $('real').disabled = false; $('real').checked = true; $('realPct').textContent = ''; showReal(true);
-  } catch (e) { console.warn(e); $('realPct').textContent = '(could not load here)'; }
+    scene.add(street); $('real').disabled = false; $('real').checked = true; $('realPct').textContent = ''; showReal(true); $('sload').hidden = true;
+  } catch (e) {
+    console.warn(e); $('realPct').textContent = '(could not load here)';
+    const b = $('sload'); b.hidden = false; b.classList.add('fail'); b.querySelector('b').textContent = 'Showing the map version';
+    $('sloadTxt').textContent = 'The real street scan could not load in this browser. A desktop browser with a graphics card usually works.';
+    setTimeout(() => { b.hidden = true; }, 9000);
+  }
 }
 $('real').addEventListener('change', e => showReal(e.target.checked));
 // ---------------- AI agent ----------------
@@ -842,7 +902,7 @@ buildSliders();
   S = sj; PRESETS = pj; zAt = makeZ(S.terrain); MAR_L = S.agents.find(a => a.id === '94dede14').L;
   $('scrub').max = S.steps - 1;
   prepMap(); sizeMap();
-  mapGroup.add(makeTerrain(S.terrain)); buildRoad();
+  mapGroup.add(makeTerrain(S.terrain)); buildRoad(); mapGroup.add(buildAerial());
   S.agents.forEach((a, k) => {
     const o = makeActor(a, k); if (!o) return; o.add(blob(Math.max(a.L, 0.6), Math.max(a.W, 0.6))); actors[a.id] = o; scene.add(o);
     if (NAMES[a.id]) { const l = label(NAMES[a.id], { AV: '#1e6fd9', '94dede14': '#b0304a', d73dc255: '#f3f2ee', dfaf0eb4: '#ffb81c' }[a.id]); l.position.z = a.kind === 'pedestrian' ? 2.6 : 3.0; l.userData.id = a.id; o.add(l); labels.push(l); ghosts[a.id] = ghostOf(a); scene.add(ghosts[a.id]); }
