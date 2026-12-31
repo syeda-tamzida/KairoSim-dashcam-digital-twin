@@ -88,6 +88,22 @@ PRELOAD=cuda ITERS=30000 RUN=full_30k bash <this repo>/02_omnire/scripts/train_p
 The av2 API is not needed on the pod: training reads the preprocessed scene. Billing runs while the pod exists, so
 copy the results back and terminate it. The container disk is erased when the pod stops.
 
+## C. Seven-camera rebuild (one script, rented GPU)
+
+The first twin was trained on the front camera only (`dataset=argoverse/1cams`), so everything off the driving line
+(building sides, the bridge truss) came out as stretched Gaussians. `scripts/retrain_7cams.sh` repeats the whole
+pipeline with all seven ring cameras (`argoverse/7cams`, sky masks for every camera, LiDAR initialisation and depth
+loss as before), then exports the street for the world app (`street_part1.txt`, `street_part2.txt`). On a RunPod
+"PyTorch 2.8" pod with an RTX 4090 and an 80 GB container disk:
+
+```bash
+git clone -q https://github.com/syeda-tamzida/KairoSim-dashcam-digital-twin.git /workspace/kairosim
+bash /workspace/kairosim/02_omnire/scripts/retrain_7cams.sh      # runs in the background
+tail -n 20 /workspace/retrain.log                                 # progress
+```
+
+It skips finished steps when run again, and ends by printing the `runpodctl send` line for the results.
+
 ## Problems and fixes
 
 | Symptom | Cause | Fix |
