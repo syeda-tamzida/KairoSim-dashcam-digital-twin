@@ -112,7 +112,7 @@ body.embed .head{display:none}
     <canvas id="bev" height="260" aria-label="Top-down view of the street with the road users"></canvas>
     <div class="badges"><span class="badge">Plan view · simulated</span></div>
     <div class="vbtn" role="group" aria-label="Layers">
-      <button data-l="fric" aria-pressed="true">Friction</button><button data-l="ice" aria-pressed="false">Deck and shade</button><button data-l="dmg" aria-pressed="true">Cracks</button>
+      <button data-l="photo" aria-pressed="false">Aerial photo</button><button data-l="fric" aria-pressed="true">Friction</button><button data-l="ice" aria-pressed="false">Deck and shade</button><button data-l="dmg" aria-pressed="true">Cracks</button>
     </div>
   </div>
   <div class="lower">
@@ -135,7 +135,7 @@ body.embed .head{display:none}
     <button class="z" id="zoom"></button>
   </div>
 </div>
-<p class="caption">Plan view: the road photographed from the real camera frames, 5 cm per pixel. Friction is drawn for the weather set under “Pavement right now”.</p>
+<p class="caption">Plan view: lanes, crosswalk and road edges from the Argoverse 2 map; turn on “Aerial photo” for the road photographed from the real camera frames at 5 cm per pixel. Friction is drawn for the weather set under “Pavement right now”.</p>
 
 <style>
 .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:start}
@@ -152,7 +152,7 @@ body.embed .head{display:none}
 .grp{font-size:11px;font-weight:600;letter-spacing:.1em;color:var(--mute);text-transform:uppercase;margin:10px 0 0;grid-column:1/-1}
 #warn{color:#c0262a;font-size:13px;min-height:1.3em;margin:6px 0 0}
 .legend{display:flex;align-items:center;gap:8px;font:500 12px var(--mono);color:var(--mute);margin-top:10px}
-.legend i{flex:1;height:10px;border-radius:5px;background:linear-gradient(90deg,#7a1f00,#d65a14,#ffc53d,#fff6dc)}
+.legend i{flex:1;height:10px;border-radius:5px;background:linear-gradient(90deg,#ff4d4f,#ff8c3c,#ffc53d,#22b07d)}
 .note{font-size:13px;color:var(--mute);margin:8px 0 0}
 </style>
 <div class="two">
@@ -330,14 +330,14 @@ function updateFriction() {
   const { mu, depth } = frictionMap(R, w); MU = mu;
   const c = document.createElement('canvas'); c.width = R.w; c.height = R.h;
   const x = c.getContext('2d'), im = x.createImageData(R.w, R.h);
-  const ramp = [[122, 31, 0], [214, 90, 20], [255, 197, 61], [255, 246, 220]];
+  const ramp = [[255, 77, 79], [255, 140, 60], [255, 197, 61], [34, 176, 125]];
   let a = 0, na = 0, cw = 1, maxd = 0;
   for (let r = 0; r < R.h; r++) for (let q = 0; q < R.w; q++) {
     const i = r * R.w + q, o = ((R.h - 1 - r) * R.w + q) * 4;
     if (R.kind[i] === 3) { im.data[o + 3] = 0; continue; }
     const t = Math.min(Math.max((mu[i] - 0.1) / 0.75, 0), 1) * 3, k = Math.min(Math.floor(t), 2), f = t - k;
     for (let j = 0; j < 3; j++) im.data[o + j] = ramp[k][j] + (ramp[k + 1][j] - ramp[k][j]) * f;
-    im.data[o + 3] = 140;
+    im.data[o + 3] = Math.round(175 - 35 * t);            // slippery cells stand out, dry grip stays a light tint
     if (R.kind[i] === 0) { a += mu[i]; na++; } if (R.kind[i] === 2) { cw = Math.min(cw, mu[i]); maxd = Math.max(maxd, depth[i]); }
   }
   x.putImageData(im, 0, 0); FR = c;
@@ -349,54 +349,104 @@ for (const id of ['wRain', 'wIce', 'wMu', 'wMtd']) $(id).addEventListener('input
 // ---------- plan view
 const bev = $('bev'), ctx = bev.getContext('2d');
 let t = 0, playing = false, wide = innerWidth > 900, last = 0;
-const layers = { fric: true, ice: false, dmg: true };
+const layers = { photo: false, fric: true, ice: false, dmg: true };
 const scen = () => D.scen[state.s];
-const view = () => wide ? [0, D.grid.w_m] : innerWidth < 600 ? [88, D.grid.w_m] : [34, D.grid.w_m];
+const view = () => wide ? [-4, D.grid.w_m + 14] : innerWidth < 600 ? [88, D.grid.w_m + 10] : [34, D.grid.w_m + 12];
 const COL = { 'Camera car': '#3b82f6', 'Maroon car': '#9b2c3c', 'White SUV': '#ffffff' };
 function muAt(s, n) {
   const q = Math.floor(s / R.res), r = Math.floor(n / R.res);
   return q >= 0 && q < R.w && r >= 0 && r < R.h ? MU[r * R.w + q] : null;
 }
+function speedAcc(a) {                  // m/s and m/s² per frame, cached on the agent
+  if (a._v) return a;
+  const n = a.p.length, v = new Float32Array(n), ac = new Float32Array(n);
+  for (let k = 0; k < n; k++) { const i0 = Math.max(k - 1, 0), i1 = Math.min(k + 1, n - 1), p0 = a.p[i0], p1 = a.p[i1]; if (a.p[k] && p0 && p1 && i1 > i0) v[k] = Math.hypot(p1[0] - p0[0], p1[1] - p0[1]) / (0.1 * (i1 - i0)); }
+  for (let k = 0; k < n; k++) { const k0 = Math.max(k - 2, 0), k1 = Math.min(k + 2, n - 1); ac[k] = (v[k1] - v[k0]) / (0.1 * Math.max(k1 - k0, 1)); }
+  a._v = v; a._a = ac; return a;
+}
+function chip(x, y, text, col, px) {    // a dark label pill, in metres
+  ctx.font = `700 ${1.25 * px}px Inter, sans-serif`;
+  const w = ctx.measureText(text).width + 1.1 * px, h = 1.9 * px;
+  ctx.fillStyle = 'rgba(10,11,14,.82)'; ctx.beginPath(); ctx.roundRect(x, y - h, w, h, 0.5 * px); ctx.fill();
+  ctx.strokeStyle = 'rgba(255,255,255,.14)'; ctx.lineWidth = 0.08 * px; ctx.stroke();
+  ctx.fillStyle = col; ctx.textBaseline = 'middle'; ctx.fillText(text, x + 0.55 * px, y - h / 2 + 0.05 * px); ctx.textBaseline = 'alphabetic';
+}
 function drawBev() {
   if (!D || !MU) return;
   const cssW = bev.clientWidth, [s0, s1] = view(), Hm = D.grid.h_m, sc = cssW / (s1 - s0), cssH = Math.round(Hm * sc);
-  const dpr = devicePixelRatio || 1;
+  const dpr = devicePixelRatio || 1, px = Math.max(1, 9 / sc);          // px: metres per ~9 screen pixels, for text and strokes
   if (bev.width !== Math.round(cssW * dpr) || bev.height !== Math.round(cssH * dpr)) { bev.width = Math.round(cssW * dpr); bev.height = Math.round(cssH * dpr); bev.style.height = cssH + 'px'; }
-  ctx.setTransform(dpr * sc, 0, 0, dpr * sc, -s0 * sc * dpr, 0);
-  ctx.drawImage(IMG, 0, 0, D.grid.w_m, IMG.height * D.grid.w_m / IMG.width);
-  if (layers.fric && FR) { ctx.imageSmoothingEnabled = false; ctx.drawImage(FR, 0, 0, R.w * R.res, R.h * R.res); ctx.imageSmoothingEnabled = true; }
-  if (layers.ice) {
-    ctx.fillStyle = 'rgba(59,130,246,.35)';
-    for (let r = 0; r < R.h; r++) for (let q = 0; q < R.w; q++) if (R.shade[r * R.w + q]) ctx.fillRect(q * R.res, Hm - (r + 1) * R.res, R.res, R.res);
-    const [b0, b1] = D.grid.bridge;
-    ctx.strokeStyle = '#ffc53d'; ctx.lineWidth = 0.3; ctx.setLineDash([1.2, 0.8]); ctx.strokeRect(b0, 0.4, b1 - b0, Hm - 0.8); ctx.setLineDash([]);
-    ctx.fillStyle = '#ffc53d'; ctx.font = '600 1.5px Inter, sans-serif'; ctx.fillText('bridge deck', b0 + 0.8, 2.2);
+  ctx.setTransform(dpr * sc, 0, 0, dpr * sc, -s0 * sc * dpr, 0);           // metres: x = s along the street, y = Hm - n
+  const P = (pts, close) => { ctx.beginPath(); pts.forEach(([s, n], i) => i ? ctx.lineTo(s, Hm - n) : ctx.moveTo(s, Hm - n)); if (close) ctx.closePath(); };
+  ctx.fillStyle = '#0f1216'; ctx.fillRect(s0 - 2, -2, s1 - s0 + 4, Hm + 4);
+  ctx.strokeStyle = 'rgba(255,255,255,.035)'; ctx.lineWidth = 0.06;
+  for (let s = Math.ceil(s0 / 5) * 5; s < s1; s += 5) { ctx.beginPath(); ctx.moveTo(s, 0); ctx.lineTo(s, Hm); ctx.stroke(); }
+  for (let n = 0; n <= Hm; n += 5) { ctx.beginPath(); ctx.moveTo(s0, n); ctx.lineTo(s1, n); ctx.stroke(); }
+  ctx.fillStyle = '#22272f'; for (const p of D.map.drive) { P(p, true); ctx.fill(); }
+  if (layers.photo) { ctx.globalAlpha = 0.85; ctx.drawImage(IMG, 0, 0, D.grid.w_m, IMG.height * D.grid.w_m / IMG.width); ctx.globalAlpha = 1; }
+  if (layers.fric && FR) { ctx.imageSmoothingEnabled = false; ctx.globalAlpha = layers.photo ? 1 : 0.8; ctx.drawImage(FR, 0, 0, R.w * R.res, R.h * R.res); ctx.globalAlpha = 1; ctx.imageSmoothingEnabled = true; }
+  const [b0, b1] = D.grid.bridge;
+  ctx.fillStyle = layers.ice ? 'rgba(124,196,255,.16)' : 'rgba(124,196,255,.06)'; ctx.fillRect(b0, 0.3, b1 - b0, Hm - 0.6);
+  if (layers.ice) { ctx.fillStyle = 'rgba(59,130,246,.45)'; for (let r = 0; r < R.h; r++) for (let q = 0; q < R.w; q++) if (R.shade[r * R.w + q]) ctx.fillRect(q * R.res, Hm - (r + 1) * R.res, R.res, R.res); }
+  ctx.strokeStyle = 'rgba(255,197,61,.75)'; ctx.lineWidth = 0.14 * px; ctx.setLineDash([0.9 * px, 0.7 * px]); ctx.strokeRect(b0, 0.3, b1 - b0, Hm - 0.6); ctx.setLineDash([]);
+  ctx.fillStyle = 'rgba(255,197,61,.95)'; ctx.font = `600 ${1.2 * px}px Inter, sans-serif`; ctx.fillText('bridge deck', b0 + 0.6 * px, 1.7 * px);
+  for (const p of D.map.cross) {                                          // zebra crossing
+    ctx.save(); P(p, true); ctx.clip(); ctx.fillStyle = 'rgba(232,236,241,.6)';
+    const xs = p.map(q => q[0]), ys = p.map(q => Hm - q[1]), x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+    if (y1 - y0 > x1 - x0) for (let y = y0; y < y1; y += 0.9) ctx.fillRect(x0, y, x1 - x0, 0.45); else for (let x = x0; x < x1; x += 0.9) ctx.fillRect(x, y0, 0.45, y1 - y0);
+    ctx.restore();
+  }
+  for (const l of D.map.lanes) {
+    if (l.t === 'DOUBLE_SOLID_YELLOW') {
+      ctx.strokeStyle = '#e8b42c'; ctx.lineWidth = 0.13;
+      for (const o of [-0.14, 0.14]) { P(l.p.map(([s, n], i, Q) => { const j = Math.min(i + 1, Q.length - 1), h = Math.max(i - 1, 0), ds = Q[j][0] - Q[h][0], dn = Q[j][1] - Q[h][1], L = Math.hypot(ds, dn) || 1; return [s - dn / L * o, n + ds / L * o]; })); ctx.stroke(); }
+    } else if (l.t === 'SOLID_WHITE') { ctx.strokeStyle = '#e9edf2'; ctx.lineWidth = 0.13; P(l.p); ctx.stroke(); }
   }
   if (layers.dmg) {
-    ctx.lineWidth = 0.16; ctx.strokeStyle = '#b26bff';
-    for (const d of D.damage) { ctx.beginPath(); d.pts.forEach(([s, n], i) => i ? ctx.lineTo(s, Hm - n) : ctx.moveTo(s, Hm - n)); ctx.closePath(); ctx.stroke(); }
+    for (const d of D.damage) { P(d.pts.map(([s, n]) => [s, n]), true); ctx.fillStyle = 'rgba(178,107,255,.28)'; ctx.fill(); ctx.strokeStyle = '#c99bff'; ctx.lineWidth = 0.07 * px; ctx.stroke(); }
   }
   const k = Math.min(Math.round(t * 10), 156);
-  ctx.font = '600 1.4px Inter, sans-serif';
-  let camMu = null;
+  const cam = scen().agents.find(a => a.id === 'Camera car');
+  ctx.strokeStyle = 'rgba(59,130,246,.55)'; ctx.lineWidth = 0.22 * px; ctx.beginPath();
+  for (let i = 0; i <= k; i++) { const p = cam.p[i]; if (p) i ? ctx.lineTo(p[0], Hm - p[1]) : ctx.moveTo(p[0], Hm - p[1]); } ctx.stroke();
+  const cp = cam.p[k];
+  if (cp) {                                                              // the camera's view cone
+    const [s, n, yaw] = cp, rr = 26, g = ctx.createRadialGradient(s, Hm - n, 0, s, Hm - n, rr);
+    g.addColorStop(0, 'rgba(255,255,255,.14)'); g.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(s, Hm - n);
+    for (let a = -0.55; a <= 0.551; a += 0.055) ctx.lineTo(s + rr * Math.cos(yaw + a), Hm - (n + rr * Math.sin(yaw + a)));
+    ctx.closePath(); ctx.fill();
+  }
+  let camMu = null; const labels = [];
   for (const a of scen().agents) {
     const p = a.p[k]; if (!p) continue;
     const [s, n, yaw] = p, y = Hm - n, main = !!a.id;
     if (a.id === 'Camera car') camMu = muAt(s, n);
     ctx.save(); ctx.translate(s, y); ctx.rotate(-yaw);
-    if (a.kind === 'pedestrian') { ctx.beginPath(); ctx.arc(0, 0, 0.45, 0, 7); ctx.fillStyle = main ? '#ffc53d' : '#c9ced6'; ctx.fill(); ctx.lineWidth = 0.12; ctx.strokeStyle = '#0e1013'; ctx.stroke(); }
-    else {
-      ctx.fillStyle = main ? COL[a.id] || '#ccc' : 'rgba(201,206,214,.7)';
-      ctx.fillRect(-a.L / 2, -a.W / 2, a.L, a.W); ctx.lineWidth = 0.12; ctx.strokeStyle = '#0e1013'; ctx.strokeRect(-a.L / 2, -a.W / 2, a.L, a.W);
-      ctx.fillStyle = '#0e1013'; ctx.fillRect(a.L / 2 - 0.5, -a.W / 2, 0.5, a.W);
-    }
+    if (a.kind === 'vehicle') {
+      ctx.fillStyle = main ? COL[a.id] || '#ccc' : '#5b626e';
+      ctx.beginPath(); ctx.roundRect(-a.L / 2, -a.W / 2, a.L, a.W, 0.45); ctx.fill();
+      ctx.fillStyle = 'rgba(0,0,0,.38)'; ctx.fillRect(a.L * 0.08, -a.W * 0.4, a.L * 0.2, a.W * 0.8);   // windscreen
+      if (speedAcc(a)._a[k] < -1.2) { ctx.fillStyle = '#ff3030'; ctx.fillRect(-a.L / 2 - 0.12, -a.W / 2 + 0.1, 0.22, a.W - 0.2); }
+      if (main) { ctx.strokeStyle = 'rgba(255,255,255,.55)'; ctx.lineWidth = 0.07 * px; ctx.beginPath(); ctx.roundRect(-a.L / 2, -a.W / 2, a.L, a.W, 0.45); ctx.stroke(); }
+    } else { ctx.beginPath(); ctx.arc(0, 0, Math.max(0.45, 0.42 * px), 0, 7); ctx.fillStyle = main ? '#ffc53d' : '#f39b3a'; ctx.fill(); }
     ctx.restore();
-    if (main) { ctx.fillStyle = '#fff'; ctx.strokeStyle = '#0e1013'; ctx.lineWidth = 0.35; ctx.strokeText(a.id, s - 2, y - 1.6); ctx.fillText(a.id, s - 2, y - 1.6); }
+    if (main) labels.push([a.id, s, y]);
+  }
+  const placed = [];                                                     // labels above the car, or below it if that spot is taken
+  for (const [id, s, y] of labels) {
+    ctx.font = `700 ${1.25 * px}px Inter, sans-serif`;
+    const w = ctx.measureText(id).width + 1.1 * px, h = 1.9 * px, x = s - 1.5 * px;
+    let by = y - 1.9 * px;
+    const hits = yy => placed.some(r => x < r[0] + r[2] && x + w > r[0] && yy - h < r[1] && yy > r[1] - r[3]);
+    if (hits(by)) by = y + 1.6 * px + h;
+    placed.push([x, by, w, h]);
+    chip(x, by, id, id === 'White SUV' ? '#f2f2f2' : id === 'Maroon car' ? '#ff8a9a' : id === 'Pedestrian' ? '#ffc53d' : '#7fb0ff', px);
   }
   const hit = scen().crash.find(c => c.t <= t + 0.05);
   if (hit) {
-    const a = scen().agents.find(x => hit.pair.includes(x.id) && x.p[k]);
-    if (a) { const [s, n] = a.p[k]; ctx.beginPath(); ctx.arc(s, Hm - n, 3, 0, 7); ctx.strokeStyle = '#ff4d4f'; ctx.lineWidth = 0.35; ctx.stroke(); }
+    const two = scen().agents.filter(x => x.id && hit.pair.includes(x.id) && x.p[k]);   // ring at the contact point
+    if (two.length) { const s = two.reduce((q, x) => q + x.p[k][0], 0) / two.length, n = two.reduce((q, x) => q + x.p[k][1], 0) / two.length; ctx.beginPath(); ctx.arc(s, Hm - n, 3.2, 0, 7); ctx.strokeStyle = '#ff4d4f'; ctx.lineWidth = 0.3 * px; ctx.stroke(); ctx.fillStyle = 'rgba(255,77,79,.18)'; ctx.fill(); }
   }
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   // caption under the camera
