@@ -225,7 +225,7 @@ details.set summary{cursor:pointer;font-weight:600}
   </details>
 
   <p class="foot">The street is a 3D reconstruction (OmniRe, Gaussian splatting) of one Argoverse 2 drive in Pittsburgh (CC BY-NC-SA 4.0). Generated videos: NVIDIA Cosmos-Transfer2.5, guided by the 3D twin, then checked by a detector against the simulation. Four road users react to each other (camera car, maroon car, white SUV, one pedestrian); the rest replay the recording. Across plausible variations a human camera car crashes in about 2.6 % of cases, an automated one in under 0.4 %.
-  Method, code and checks: <a href="https://github.com/syeda-tamzida/KairoSim-dashcam-digital-twin">github.com/syeda-tamzida/KairoSim-dashcam-digital-twin</a> Car models: <a href="https://sketchfab.com/3d-models/2005-sedan-psx-style-han66st-5d370d67172041dbae7d6f112255fdd9">“2005 Sedan PSX Style”</a> by Han66st and <a href="https://sketchfab.com/3d-models/suv-white-d902b23cfc9d42ca8a75fd3619e1a28d">“SUV White”</a> by zairiqzairiq, both CC BY 4.0; repainted and compressed for this page.</p>
+  Method, code and checks: <a href="https://github.com/syeda-tamzida/KairoSim-dashcam-digital-twin">github.com/syeda-tamzida/KairoSim-dashcam-digital-twin</a> Car models: <a href="https://sketchfab.com/3d-models/2005-sedan-psx-style-han66st-5d370d67172041dbae7d6f112255fdd9">“2005 Sedan PSX Style”</a> by Han66st and <a href="https://sketchfab.com/3d-models/suv-white-d902b23cfc9d42ca8a75fd3619e1a28d">“SUV White”</a> by zairiqzairiq, both CC BY 4.0; repainted and compressed for this page. Pedestrian: <a href="https://sketchfab.com/3d-models/man-walking-2b677d0b5d714a54af3726c9388fa69d">“Man walking”</a> by Ace-of_spades, CC BY 4.0; made to walk on the spot, recoloured and compressed.</p>
 </div>
 
 <script type="importmap">{"imports":{"three":"./lib/three.module.min.js"}}</script>
@@ -233,6 +233,7 @@ details.set summary{cursor:pointer;font-weight:600}
 import * as THREE from 'three';
 import { OrbitControls } from './lib/OrbitControls.js';
 import { GLTFLoader } from './lib/GLTFLoader.js';
+import * as SkeletonUtils from './lib/SkeletonUtils.js';
 {
 const $ = id => document.getElementById(id);
 const NAMES = { AV: 'camera car', '94dede14': 'maroon car', 'd73dc255': 'white SUV', 'dfaf0eb4': 'pedestrian' };
@@ -441,6 +442,37 @@ async function upgradeCars() {
     for (const ch of o.children) if (ch.isMesh && ch.material.map !== blobTex) { if (ch.material === o.userData.brake) brakes.push(ch); ch.visible = false; }   // keep the soft ground shadow
     o.userData.brakes = brakes; o.add(holder); o.userData.real = true;
   }
+  upgradePeople();
+}
+// ---------------- real pedestrians: "Man walking" by Ace-of_spades (Sketchfab, CC BY 4.0) ----------------
+// models/pedestrian.glb walks on the spot (the forward drift was taken out of the hips); its walk cycle covers
+// about 2.8 m in 2 s at full size, so playback speed follows the simulated walking speed and the feet do not slide.
+const WALK_REF = 1.41, PED_H = 1.74, SHIRTS = ['#5c6b7a', '#7a5c4f', '#4f6b5a', '#8a8f96', '#3f4a66'];
+const mixers = [];
+async function upgradePeople() {
+  let gltf; try { gltf = await new GLTFLoader().loadAsync('models/pedestrian.glb'); } catch (e) { console.warn('pedestrian model', e); return; }
+  const clip = gltf.animations[0], toScene = new THREE.Matrix4().set(0, 0, 1, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1);
+  let k = 0;
+  for (const [id, o] of Object.entries(actors)) {
+    const key = o.userData.model; if (key !== 'ped' && key !== 'ped_main') continue;
+    const inner = SkeletonUtils.clone(gltf.scene); inner.quaternion.setFromRotationMatrix(toScene);
+    const holder = new THREE.Group(); holder.add(inner); holder.updateMatrixWorld(true);
+    const box = new THREE.Box3().setFromObject(holder), c = box.getCenter(new THREE.Vector3()), s = PED_H / (box.max.z - box.min.z);
+    inner.position.set(-c.x, -c.y, -box.min.z); holder.scale.setScalar(s);
+    inner.traverse(m => { if (!m.isMesh) return; m.castShadow = true; m.frustumCulled = false;
+      if (/^(Sweater|Collar)/.test(m.name)) { m.material = m.material.clone(); m.material.color.set(key === 'ped_main' ? '#ffc23a' : SHIRTS[k % SHIRTS.length]); } });
+    for (const ch of o.children) if (ch.isMesh && ch.material.map !== blobTex) ch.visible = false;
+    const mixer = new THREE.AnimationMixer(inner), act = mixer.clipAction(clip); act.play(); act.time = (k * 0.37) % clip.duration;
+    mixers.push({ mixer, act, id }); o.add(holder); k++;
+  }
+}
+function walkPeople(dt) {                      // dt in seconds of real time
+  for (const w of mixers) {
+    const tr = curTracks[w.id] || S.agents.find(a => a.id === w.id)?.tr, q0 = tr && poseAt(tr, t - 1), q1 = tr && poseAt(tr, t + 1);
+    const v = q0 && q1 ? Math.hypot(q1[0] - q0[0], q1[1] - q0[1]) / (2 * S.dt) : 0;
+    w.act.timeScale = v < 0.15 ? 0 : Math.min(v / WALK_REF, 2);
+    w.mixer.update(playing ? dt * speed : 0);
+  }
 }
 function truck(L, W, H, color) {
   const g = new THREE.Group(), b = new THREE.Mesh(new THREE.BoxGeometry(L, W, H - 0.4), mat(color)); b.position.z = 0.4 + (H - 0.4) / 2; b.castShadow = true; g.add(b); return g;
@@ -466,8 +498,8 @@ function makeActor(a, k) {
   if (id === 'AV') return tag(car(a.L, a.W, 1.5, '#1e6fd9', 'camera'), 'sedan_blue');
   if (id === '94dede14') return tag(car(a.L, a.W, 1.45, '#7b1e2e'), 'sedan_maroon');
   if (id === 'd73dc255') return tag(car(a.L, a.W, 1.75, '#f3f2ee'), 'suv');
-  if (id === 'dfaf0eb4') return person('#ffb81c');
-  if (a.kind === 'pedestrian') return person('#6c7a89');
+  if (id === 'dfaf0eb4') return tag(person('#ffb81c'), 'ped_main');
+  if (a.kind === 'pedestrian') return tag(person('#6c7a89'), 'ped');
   if (a.kind === 'cyclist') return person('#6c7a89', true);
   if (a.kind === 'vehicle') return a.H > 2 ? truck(a.L, a.W, a.H, GREYS[k % GREYS.length]) : tag(car(a.L, a.W, 1.5, GREYS[k % GREYS.length]), ['sedan_silver', 'sedan_dark', 'suv_grey'][k % 3]);
   if (a.kind === 'device') return null;
@@ -750,7 +782,7 @@ let last = performance.now();
 function loop(now) {
   const dt = Math.min(0.1, (now - last) / 1000); last = now;
   if (playing && S) { t += dt * speed / S.dt; if (t >= S.steps - 1) { t = S.steps - 1; playing = false; $('play').textContent = '▶'; } }
-  if (S && current) { syncPhoto(); update(); chase(); drawMap(); }
+  if (S && current) { syncPhoto(); update(); walkPeople(dt); chase(); drawMap(); }
   if (view === 'orbit' || view === 'top') controls.update();
   if (renderer) renderer.render(scene, camera);
   requestAnimationFrame(loop);
