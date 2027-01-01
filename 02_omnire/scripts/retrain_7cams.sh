@@ -71,7 +71,7 @@ step "3/7  Argoverse 2 loader (built with a 2023 Rust compiler, see SETUP.md)"
 if ! python -c "from av2.datasets.sensor.sensor_dataloader import SensorDataloader" 2> /dev/null; then
   [ -x "$HOME/.cargo/bin/rustup" ] || curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y -q
   source "$HOME/.cargo/env"
-  rustup toolchain install -q nightly-2023-12-01 --profile minimal
+  rustup toolchain install nightly-2023-12-01 --profile minimal
   [ -d $W/av2-api ] || git clone -q https://github.com/ziyc/av2-api.git $W/av2-api
   (cd $W/av2-api && { git checkout -- Cargo.lock 2> /dev/null || rm -f Cargo.lock; } \
      && python -m pip install -q "maturin>=0.14,<0.15" && RUSTUP_TOOLCHAIN=nightly-2023-12-01 python -m pip install -q --no-build-isolation .)
