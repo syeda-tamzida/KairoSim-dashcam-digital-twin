@@ -44,6 +44,7 @@ step "1/7  CUDA 12.9 compiler and a Python 3.10 environment (see 02_omnire/SETUP
 [ -x $W/venv/bin/python ] || { pip install -q uv && uv venv -q -p 3.10 $W/venv; }
 source $W/venv/bin/activate
 export CUDA_HOME=/usr/local/cuda-12.9 PATH=/usr/local/cuda-12.9/bin:$PATH TORCH_CUDA_ARCH_LIST="$CAP" MAX_JOBS=8 FORCE_CUDA=1
+export HF_HUB_ENABLE_HF_TRANSFER=0   # the RunPod template turns this on without installing hf_transfer
 python -c "import torch" 2> /dev/null || uv pip install -q torch==2.8.0 torchvision==0.23.0 --index-url https://download.pytorch.org/whl/cu129
 python -c "import torch; print('torch', torch.__version__, 'cuda', torch.cuda.is_available())"
 
@@ -81,8 +82,11 @@ python -c "from av2.datasets.sensor.sensor_dataloader import SensorDataloader; p
 step "4/7  Project patches, then download (about 1.1 GB) and preprocess all seven cameras, with sky masks"
 bash "$HERE/patch_drivestudio.sh"
 P=data/argoverse/processed/training/$SCENE_IDX
-if [ "$(ls $P/sky_masks/*_6.png 2> /dev/null | wc -l)" -lt 100 ]; then
+if [ "$(ls $P/images/*_6.jpg 2> /dev/null | wc -l)" -lt 100 ]; then
   SKY_CAMS=0,1,2,3,4,5,6 RAW=$RAW LOG_ID=$LOG_ID SCENE_IDX=$SCENE_IDX bash "$HERE/prepare_pittsburgh.sh"
+elif [ "$(ls $P/sky_masks/*_6.png 2> /dev/null | wc -l)" -lt 100 ]; then
+  echo "scene already preprocessed: making the sky masks only"
+  python "$HERE/make_sky_masks.py" "$P" 0,1,2,3,4,5,6
 fi
 echo "images per camera:"; for c in 0 1 2 3 4 5 6; do printf "  cam %s: %s\n" $c "$(ls $P/images/*_$c.jpg | wc -l)"; done
 [ "${SKIP_TRAIN:-0}" = 1 ] && { echo "SKIP_TRAIN=1: stopping before training"; exit 0; }
