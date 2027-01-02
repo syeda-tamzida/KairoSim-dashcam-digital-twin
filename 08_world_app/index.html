@@ -177,6 +177,7 @@ details.set summary{cursor:pointer;font-weight:600}
       <select id="speed" aria-label="Playback speed"><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option></select>
       <label class="lbl"><input type="checkbox" id="ghost" checked> real drive as ghost</label>
       <label class="lbl"><input type="checkbox" id="real" disabled> real street in 3D <span id="realPct"></span></label>
+      <select id="scan" aria-label="Street scan" title="The same street rebuilt from one camera or from all seven"><option value="7">7-camera scan</option><option value="1">front-camera scan</option></select>
     </div>
   </div>
   <p class="caption" id="caption"></p>
@@ -846,19 +847,26 @@ async function runAndShow(settings, label) {
 }
 
 // ---------------- real street: the OmniRe reconstruction as Gaussian splats ----------------
-let street = null; const STREET_TEXT_BYTES = 34903284;
-function showReal(on) { if (street) street.visible = on; mapGroup.visible = !on; scene.fog.near = on ? 200 : 140; }
-async function streetBytes() {
-  // the street is stored as gzip, in two base64 text parts (the host serves text, not .splat files)
-  const parts = ['street_part1.txt', 'street_part2.txt'], TOTAL = STREET_TEXT_BYTES; let got = 0;
+// Two reconstructions of the same drive, in the same coordinates (road surfaces agree within about 10 cm):
+//   7: trained on all seven ring cameras (02_omnire/scripts/retrain_7cams.sh): sides of the street filled in
+//   1: trained on the front camera only (the first twin): a little sharper straight ahead, smeared off the driving line
+const SCANS = {
+  7: { parts: ['street7_part1.txt', 'street7_part2.txt'], bytes: 26224384, n: '640,254' },
+  1: { parts: ['street_part1.txt', 'street_part2.txt'], bytes: 34903284, n: '848,639' },
+};
+const streets = {}; let street = null, scanKey = '7', loadingScan = null;
+function showReal(on) { for (const s of Object.values(streets)) s.visible = false; if (street) street.visible = on; mapGroup.visible = !(on && street); scene.fog.near = on && street ? 200 : 140; }
+async function streetBytes(scan) {
+  // each scan is stored as gzip, in two base64 text parts (the host serves text, not .splat files)
+  const TOTAL = scan.bytes, MB = (TOTAL / 1e6).toFixed(0); let got = 0;
   const texts = [];
-  for (const p of parts) {
+  for (const p of scan.parts) {
     const r = await fetch(p); if (!r.ok) throw new Error(p + ': ' + r.status);
     const rd = r.body.getReader(), dec = new TextDecoder(); let txt = '';
     for (;;) { const { done, value } = await rd.read(); if (done) break; got += value.length; txt += dec.decode(value, { stream: true });
       const pc = Math.min(99, Math.round(got / TOTAL * 100));
-      $('realPct').textContent = `(${pc} % of ${(TOTAL / 1e6).toFixed(0)} MB)`; $('sloadBar').style.width = pc + '%';
-      $('sloadTxt').textContent = `${pc} % of ${(TOTAL / 1e6).toFixed(0)} MB · the map version shows until it is ready`; }
+      $('realPct').textContent = `(${pc} % of ${MB} MB)`; $('sloadBar').style.width = pc + '%';
+      $('sloadTxt').textContent = `${pc} % of ${MB} MB · ${street ? 'the current scan' : 'the map version'} shows until it is ready`; }
     texts.push(txt + dec.decode());
   }
   $('realPct').textContent = '(unpacking…)';
@@ -866,24 +874,31 @@ async function streetBytes() {
   const stream = new Blob(bins).stream().pipeThrough(new DecompressionStream('gzip'));
   return await new Response(stream).arrayBuffer();
 }
-async function loadStreet() {
+async function loadStreet(key = scanKey) {
   if (!renderer) return;
+  if (streets[key]) { street = streets[key]; scanKey = key; $('real').checked = true; showReal(true); return; }   // loaded before: switch at once
+  if (loadingScan) return; loadingScan = key; $('scan').disabled = true;
+  const scan = SCANS[key], b = $('sload');
   try {
-    $('realPct').textContent = '(loading…)'; $('sload').hidden = false;
+    $('realPct').textContent = '(loading…)'; b.hidden = false; b.classList.remove('fail');
+    b.querySelector('b').textContent = `Loading the ${key === '7' ? '7-camera' : 'front-camera'} street scan`;
     const GS = await import('./lib/gaussian-splats-3d.module.js');
-    const bytes = await streetBytes();
-    $('realPct').textContent = '(preparing…)'; $('sloadTxt').textContent = 'Unpacking 848,639 splats…'; $('sloadBar').style.width = '100%';
-    street = new GS.DropInViewer({ sharedMemoryForWorkers: false, gpuAcceleratedSort: false, antialiased: true, dynamicScene: false, sphericalHarmonicsDegree: 0 });
+    const bytes = await streetBytes(scan);
+    $('realPct').textContent = '(preparing…)'; $('sloadTxt').textContent = `Unpacking ${scan.n} splats…`; $('sloadBar').style.width = '100%';
+    const s = new GS.DropInViewer({ sharedMemoryForWorkers: false, gpuAcceleratedSort: false, antialiased: true, dynamicScene: false, sphericalHarmonicsDegree: 0 });
     const buf = await GS.SplatLoader.loadFromFileData(bytes, 5, 0, true);
-    await street.viewer.addSplatBuffers([buf], [{ splatAlphaRemovalThreshold: 5 }], true, false, false, false, false);
-    scene.add(street); $('real').disabled = false; $('real').checked = true; $('realPct').textContent = ''; showReal(true); $('sload').hidden = true;
+    await s.viewer.addSplatBuffers([buf], [{ splatAlphaRemovalThreshold: 5 }], true, false, false, false, false);
+    scene.add(s); streets[key] = s; street = s; scanKey = key;
+    $('real').disabled = false; $('real').checked = true; $('realPct').textContent = ''; showReal(true); b.hidden = true;
   } catch (e) {
-    console.warn(e); $('realPct').textContent = '(could not load here)';
-    const b = $('sload'); b.hidden = false; b.classList.add('fail'); b.querySelector('b').textContent = 'Showing the map version';
-    $('sloadTxt').textContent = 'The real street scan could not load in this browser. A desktop browser with a graphics card usually works.';
+    console.warn(e); $('realPct').textContent = street ? '' : '(could not load here)';
+    b.hidden = false; b.classList.add('fail'); b.querySelector('b').textContent = street ? 'Kept the current scan' : 'Showing the map version';
+    $('sloadTxt').textContent = 'That street scan could not load in this browser. A desktop browser with a graphics card usually works.';
+    $('scan').value = street ? scanKey : key;
     setTimeout(() => { b.hidden = true; }, 9000);
-  }
+  } finally { loadingScan = null; $('scan').disabled = false; }
 }
+$('scan').addEventListener('change', e => loadStreet(e.target.value));
 $('real').addEventListener('change', e => showReal(e.target.checked));
 // ---------------- AI agent ----------------
 const SYSTEM = `You are the guide of an interactive 3D traffic scene rebuilt from one real drive in Pittsburgh (Argoverse 2). A traffic simulator can replay the scene with changed settings. Your job: turn the visitor's what-if into settings, run the simulator with the run_scenario tool, and explain what happened.

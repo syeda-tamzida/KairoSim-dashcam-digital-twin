@@ -16,7 +16,7 @@ that moment; the red ring marks the impact.*
   the driver look away before a crash?". The agent runs the simulator (up to 4 times, e.g. to find a
   threshold) through a `run_scenario` tool, then explains: who crashed, when, how fast, how close.
   It says so when a request is outside what the scene can change.
-- **The real street in 3D**: the OmniRe reconstruction of the street (848,639 Gaussian splats: road, buildings, poles)
+- **The real street in 3D**: the OmniRe reconstruction of the street as Gaussian splats (road, buildings, poles), in two versions you can switch between: trained on all seven ring cameras (640,254 splats, the default: the sides of the street are filled in) or on the front camera only (848,639 splats, the first twin: a little sharper straight ahead, smeared off the driving line)
   with the simulated cars driving through it; a toggle switches to the plain HD-map view.
 - **3D views**: behind the camera car (default; closest to how the street was filmed), orbit, from above, the
   camera car's dashcam, following the white SUV; timeline and playback speed; the real drive shown as a ghost;
@@ -49,7 +49,8 @@ page keeps working without WebGL (no 3D, everything else).
 | `lib/` | three.js, OrbitControls, GaussianSplats3D |
 | `road_aerial.webp` | the road photographed from the real camera frames (5 cm per pixel), with the off-road edge faded out; draped on the measured ground in the map version of the 3D view |
 | `models/` | car models: `sedan_*.glb` from “2005 Sedan PSX Style” by Han66st (https://sketchfab.com/3d-models/2005-sedan-psx-style-han66st-5d370d67172041dbae7d6f112255fdd9), `suv.glb` from “SUV White” by zairiqzairiq (https://sketchfab.com/3d-models/suv-white-d902b23cfc9d42ca8a75fd3619e1a28d), both CC BY 4.0; changed for this page: SUV ground-shadow card removed, sedan body repainted blue, maroon and silver, textures converted to WebP; `pedestrian.glb` from “Man walking” by Ace-of_spades (https://sketchfab.com/3d-models/man-walking-2b677d0b5d714a54af3726c9388fa69d), CC BY 4.0: made to walk on the spot (forward drift removed from the hips so the simulator sets the position), simplified to about 20k triangles, 1K textures, normal map dropped, recoloured shirts; its walk speed follows the simulated walking speed |
-| `street_part1.txt`, `street_part2.txt` | the street scan (gzip + base64), from `scripts/export_splat.py` |
+| `street7_part1.txt`, `street7_part2.txt` | the seven-camera street scan (gzip + base64), from `../02_omnire/scripts/retrain_7cams.sh` (40,000 steps on an RTX A6000) |
+| `street_part1.txt`, `street_part2.txt` | the front-camera street scan (gzip + base64), from `scripts/export_splat.py` |
 
 Limits: the street was filmed from one drive, so it looks right from road level and scattered from high
 above; cars and people are simple shapes, not the scanned ones; about 35 MB to download.
