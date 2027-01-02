@@ -226,7 +226,7 @@ details.set summary{cursor:pointer;font-weight:600}
   </details>
 
   <p class="foot">The street is a 3D reconstruction (OmniRe, Gaussian splatting) of one Argoverse 2 drive in Pittsburgh (CC BY-NC-SA 4.0). Generated videos: NVIDIA Cosmos-Transfer2.5, guided by the 3D twin, then checked by a detector against the simulation. Four road users react to each other (camera car, maroon car, white SUV, one pedestrian); the rest replay the recording. Across plausible variations a human camera car crashes in about 2.6 % of cases, an automated one in under 0.4 %.
-  Method, code and checks: <a href="https://github.com/syeda-tamzida/KairoSim-dashcam-digital-twin">github.com/syeda-tamzida/KairoSim-dashcam-digital-twin</a> Car models: <a href="https://sketchfab.com/3d-models/2005-sedan-psx-style-han66st-5d370d67172041dbae7d6f112255fdd9">“2005 Sedan PSX Style”</a> by Han66st and <a href="https://sketchfab.com/3d-models/suv-white-d902b23cfc9d42ca8a75fd3619e1a28d">“SUV White”</a> by zairiqzairiq, both CC BY 4.0; repainted and compressed for this page. Pedestrian: <a href="https://sketchfab.com/3d-models/man-walking-2b677d0b5d714a54af3726c9388fa69d">“Man walking”</a> by Ace-of_spades, CC BY 4.0; made to walk on the spot, recoloured and compressed.</p>
+  Method, code and checks: <a href="https://github.com/syeda-tamzida/KairoSim-dashcam-digital-twin">github.com/syeda-tamzida/KairoSim-dashcam-digital-twin</a> Car models: <a href="https://sketchfab.com/3d-models/2005-sedan-psx-style-han66st-5d370d67172041dbae7d6f112255fdd9">“2005 Sedan PSX Style”</a> by Han66st and <a href="https://sketchfab.com/3d-models/suv-white-d902b23cfc9d42ca8a75fd3619e1a28d">“SUV White”</a> by zairiqzairiq, both CC BY 4.0; repainted and compressed for this page. Pedestrian: <a href="https://sketchfab.com/3d-models/man-walking-2b677d0b5d714a54af3726c9388fa69d">“Man walking”</a> by Ace-of_spades, CC BY 4.0; made to walk on the spot, recoloured and compressed. Cyclist: <a href="https://sketchfab.com/3d-models/urban-cyclist-with-backpack-9bbcb7c17ffc412c9f07c975adb2c440">“Urban Cyclist With Backpack”</a> by restore50, CC BY 4.0; simplified and compressed.</p>
 </div>
 
 <script type="importmap">{"imports":{"three":"./lib/three.module.min.js"}}</script>
@@ -443,7 +443,7 @@ async function upgradeCars() {
     for (const ch of o.children) if (ch.isMesh && ch.material.map !== blobTex) { if (ch.material === o.userData.brake) brakes.push(ch); ch.visible = false; }   // keep the soft ground shadow
     o.userData.brakes = brakes; o.add(holder); o.userData.real = true;
   }
-  upgradePeople();
+  upgradePeople(); upgradeCyclists();
 }
 // ---------------- real pedestrians: "Man walking" by Ace-of_spades (Sketchfab, CC BY 4.0) ----------------
 // models/pedestrian.glb walks on the spot (the forward drift was taken out of the hips); its walk cycle covers
@@ -465,6 +465,22 @@ async function upgradePeople() {
     for (const ch of o.children) if (ch.isMesh && ch.material.map !== blobTex) ch.visible = false;
     const mixer = new THREE.AnimationMixer(inner), act = mixer.clipAction(clip); act.play(); act.time = (k * 0.37) % clip.duration;
     mixers.push({ mixer, act, id }); o.add(holder); k++;
+  }
+}
+// ---------------- real cyclists: "Urban Cyclist With Backpack" by restore50 (Sketchfab, CC BY 4.0) ----------------
+// a 3D scan at real size (1.8 m long), simplified to about 73k triangles; it has no pedalling animation
+async function upgradeCyclists() {
+  let gltf; try { gltf = await new GLTFLoader().loadAsync('models/cyclist.glb'); } catch (e) { console.warn('cyclist model', e); return; }
+  const toScene = new THREE.Matrix4().set(0, 0, 1, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1);   // front +Z, up +Y -> front +X, up +Z
+  for (const o of Object.values(actors)) {
+    if (o.userData.model !== 'cyc') continue;
+    const inner = gltf.scene.clone(true); inner.quaternion.setFromRotationMatrix(toScene);
+    const holder = new THREE.Group(); holder.add(inner); holder.updateMatrixWorld(true);
+    const box = new THREE.Box3().setFromObject(holder), c = box.getCenter(new THREE.Vector3());
+    inner.position.set(-c.x, -c.y, -box.min.z);
+    inner.traverse(m => { if (m.isMesh) m.castShadow = true; });
+    for (const ch of o.children) if (ch.isMesh && ch.material.map !== blobTex) ch.visible = false;
+    o.add(holder);
   }
 }
 function walkPeople(dt) {                      // dt in seconds of real time
@@ -501,7 +517,7 @@ function makeActor(a, k) {
   if (id === 'd73dc255') return tag(car(a.L, a.W, 1.75, '#f3f2ee'), 'suv');
   if (id === 'dfaf0eb4') return tag(person('#ffb81c'), 'ped_main');
   if (a.kind === 'pedestrian') return tag(person('#6c7a89'), 'ped');
-  if (a.kind === 'cyclist') return person('#6c7a89', true);
+  if (a.kind === 'cyclist') return tag(person('#6c7a89', true), 'cyc');
   if (a.kind === 'vehicle') return a.H > 2 ? truck(a.L, a.W, a.H, GREYS[k % GREYS.length]) : tag(car(a.L, a.W, 1.5, GREYS[k % GREYS.length]), ['sedan_silver', 'sedan_dark', 'suv_grey'][k % 3]);
   if (a.kind === 'device') return null;
   const s = new THREE.Mesh(new THREE.BoxGeometry(Math.max(a.L, 0.3), Math.max(a.W, 0.3), Math.max(a.H, 0.5)), mat('#e07b24')); s.position.z = a.H / 2; return s;
