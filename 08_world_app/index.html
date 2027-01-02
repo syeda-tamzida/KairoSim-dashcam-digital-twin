@@ -783,10 +783,11 @@ function setView(v) {
   view = v; document.querySelectorAll('.vbtn button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === v));
   controls.enabled = v === 'orbit' || v === 'top';
   const [cx, cy, cz, hx, hy] = FOCUS;
-  if (v === 'orbit') { camera.position.set(cx - hx * 40 - hy * 30, cy - hy * 40 + hx * 30, cz + 32); controls.target.set(cx, cy, cz); }
+  if (v === 'orbit') { camera.position.set(cx - hx * 34 - hy * 24, cy - hy * 34 + hx * 24, cz + 17); controls.target.set(cx, cy, cz); }
   if (v === 'top') { camera.position.set(cx + 0.01, cy, cz + 120); controls.target.set(cx, cy, cz); }
   labels.forEach(l => l.visible = v !== 'dash' && !(v === 'chase' && l.userData.id === 'AV'));
   if (v === 'chase' || v === 'dash') chase();
+  showReal($('real').checked);
   controls.update();
 }
 function chase() {
@@ -866,12 +867,24 @@ async function runAndShow(settings, label) {
 // Two reconstructions of the same drive, in the same coordinates (road surfaces agree within about 10 cm):
 //   7: trained on all seven ring cameras (02_omnire/scripts/retrain_7cams.sh): sides of the street filled in
 //   1: trained on the front camera only (the first twin): a little sharper straight ahead, smeared off the driving line
+// Both were cleaned with 08_world_app/scripts/clean_splat.py (oversized and fog-like blobs, splinters above the rooftops,
+// splats under the road or far off the street, isolated floating specks): 2.6 % and 6 % of the splats removed.
 const SCANS = {
-  7: { parts: ['street7_part1.txt', 'street7_part2.txt'], bytes: 26224384, n: '640,254' },
-  1: { parts: ['street_part1.txt', 'street_part2.txt'], bytes: 34903284, n: '848,639' },
+  7: { parts: ['street7_part1.txt', 'street7_part2.txt'], bytes: 24688944, n: '601,852' },
+  1: { parts: ['street_part1.txt', 'street_part2.txt'], bytes: 34004044, n: '826,902' },
 };
 const streets = {}; let street = null, scanKey = '7', loadingScan = null;
-function showReal(on) { for (const s of Object.values(streets)) s.visible = false; if (street) street.visible = on; mapGroup.visible = !(on && street); scene.fog.near = on && street ? 200 : 140; }
+function showReal(on) {
+  const real = on && street && view !== 'top';            // from above the scan is mostly guesswork: use the map version
+  for (const s of Object.values(streets)) s.visible = false; if (street) street.visible = real;
+  mapGroup.visible = !real || view === 'orbit';          // in Orbit the aerial road fills thin spots in the scan
+  scene.fog.near = real ? 200 : 140;
+  camera.near = real && view === 'orbit' ? 3 : 0.3; camera.updateProjectionMatrix();   // no splat blob filling the screen
+  controls.minPolarAngle = real && view === 'orbit' ? 0.95 : 0;                          // stay low, near where it was filmed
+  controls.maxDistance = real && view === 'orbit' ? 70 : Infinity;
+  if (on && street && view === 'top') $('realPct').textContent = '(map view from above)';
+  else if ($('realPct').textContent === '(map view from above)') $('realPct').textContent = '';
+}
 async function streetBytes(scan) {
   // each scan is stored as gzip, in two base64 text parts (the host serves text, not .splat files)
   const TOTAL = scan.bytes, MB = (TOTAL / 1e6).toFixed(0); let got = 0;
